@@ -90,22 +90,21 @@ impl ContextAssembler {
         S: RelatedChunkStore,
     {
         let direct_results_count = results.len();
+        let allows_path = |path: &str| {
+            (config.include_docs || !is_doc_path(path))
+                && config
+                    .scope
+                    .as_deref()
+                    .is_none_or(|scope| path_in_scope(path, scope))
+        };
+        // Excluded hits must not set the relevance scale for the requested scope.
+        let mut results = results;
+        results.retain(|result| allows_path(&result.rel_path));
         let max_raw_score = max_hybrid_score(&results);
         let mut threshold_filtered = false;
         let mut direct = Vec::new();
 
         for mut result in results {
-            if !config.include_docs && is_doc_path(&result.rel_path) {
-                continue;
-            }
-            if config
-                .scope
-                .as_deref()
-                .is_some_and(|scope| !path_in_scope(&result.rel_path, scope))
-            {
-                continue;
-            }
-
             result.relevance_score = normalized_score(result.relevance_score, max_raw_score);
             if result.relevance_score < config.min_relevance {
                 threshold_filtered = true;
@@ -131,7 +130,7 @@ impl ContextAssembler {
             && let Some(related) = &related
         {
             let expanded = RelatedExpander::new()
-                .expand(&direct, related.query_vec, related.store)
+                .expand_filtered(&direct, related.query_vec, related.store, allows_path)
                 .await?;
             chunks.extend(expanded);
         }
@@ -220,7 +219,12 @@ fn allocate_budget(
     let mut estimate_used = 0usize;
     let mut files = HashSet::new();
 
-    for chunk in chunks {
+    for mut chunk in chunks {
+        let prefix_len = chunk.content.len() - source_window(&chunk).len();
+        chunk.content.drain(..prefix_len);
+        if chunk.content.trim().is_empty() {
+            continue;
+        }
         if !files.contains(chunk.rel_path.as_str()) && files.len() >= config.max_files {
             remaining.push(chunk);
             continue;
@@ -273,7 +277,7 @@ fn truncate_to_budget(chunks: &mut Vec<ContextChunk>, token_budget: usize) -> Re
         }
 
         let last_index = chunks.len() - 1;
-        let original = chunks[last_index].content.clone();
+        let original = std::mem::take(&mut chunks[last_index].content);
         let char_count = original.chars().count();
         if char_count == 0 {
             chunks.pop();
@@ -293,12 +297,36 @@ fn truncate_to_budget(chunks: &mut Vec<ContextChunk>, token_budget: usize) -> Re
             }
         }
 
-        if low == 0 {
+        let last = &mut chunks[last_index];
+        last.content = original.chars().take(low).collect();
+        if last.content.trim().is_empty() {
             chunks.pop();
-        } else {
-            chunks[last_index].content = original.chars().take(low).collect();
+            continue;
         }
+        if let Some((_, tail)) = last.content.rsplit_once('\n')
+            && tail.trim().is_empty()
+        {
+            last.content.truncate(last.content.len() - tail.len());
+        }
+        let offset = last.content.lines().count().saturating_sub(1) as u64;
+        last.lines.1 = last.lines.1.min(last.lines.0.saturating_add(offset));
+        last.reason.push_str("; trimmed to fit the token budget");
     }
+}
+
+// Oversized AST chunks repeat the symbol header before the cited source window.
+// Keep that header for retrieval, but never count or cite it as source.
+fn source_window(chunk: &ContextChunk) -> &str {
+    let content = chunk.content.as_str();
+    let offset = chunk.lines.1.saturating_sub(chunk.lines.0);
+    if content.lines().count() as u64 <= offset.saturating_add(1) {
+        return content;
+    }
+    // AST windows join their lines with LF; a final empty line also counts.
+    content
+        .rmatch_indices('\n')
+        .nth(offset as usize)
+        .map_or(content, |(i, _)| &content[i + 1..])
 }
 
 fn package_text(chunks: &[ContextChunk]) -> String {
@@ -619,6 +647,67 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn excluded_paths_do_not_suppress_the_best_allowed_hit() {
+        let assembler = ContextAssembler::with_now_and_status(1_700_000_100, "full");
+        let mut config = config();
+        config.scope = Some("src/auth".into());
+        config.include_docs = false;
+        let results = vec![
+            hit("other", "src/authz/lib.rs", 1, 5, 10.0),
+            hit("readme", "src/auth/README.md", 1, 5, 9.0),
+            hit("best", "src/auth/lib.rs", 1, 5, 1.0),
+        ];
+
+        let package = assembler
+            .assemble::<FakeRelatedStore>(results, &config, None)
+            .await
+            .expect("assemble");
+
+        assert_eq!(package.files_included, ["src/auth/lib.rs"]);
+        assert_ne!(
+            package.budget_gap_reason,
+            Some(GapReason::ThresholdFiltered)
+        );
+    }
+
+    #[tokio::test]
+    async fn related_expansion_respects_directory_and_exact_file_scope() {
+        let store = FakeRelatedStore::default()
+            .with_hits(
+                "tests/test_auth.py",
+                vec![vector_hit("outside", "tests/test_auth.py", 0.25)],
+            )
+            .with_hits(
+                "src/auth/mod.rs",
+                vec![vector_hit("sibling", "src/auth/mod.rs", 0.25)],
+            );
+        let assembler = ContextAssembler::with_now_and_status(1_700_000_100, "full");
+        let mut config = config();
+        config.include_related = true;
+        config.min_relevance = 0.9;
+
+        for (scope, expected) in [
+            ("src/auth", vec!["src/auth/jwt.py", "src/auth/mod.rs"]),
+            ("src/auth/jwt.py", vec!["src/auth/jwt.py"]),
+        ] {
+            config.scope = Some(scope.into());
+            let package = assembler
+                .assemble(
+                    vec![hit("jwt", "src/auth/jwt.py", 1, 5, 10.0)],
+                    &config,
+                    Some(RelatedExpansion {
+                        query_vec: &[1.0, 0.0],
+                        store: &store,
+                    }),
+                )
+                .await
+                .expect("assemble");
+
+            assert_eq!(package.files_included, expected, "scope={scope}");
+        }
+    }
+
+    #[tokio::test]
     async fn recency_boost_respects_min_score_gate() {
         let assembler = ContextAssembler::with_now_and_status(1_700_000_000, "full");
         let mut recent = hit("recent", "src/recent.rs", 1, 5, 1.0);
@@ -701,6 +790,103 @@ mod tests {
             .expect("clusters");
 
         assert_eq!(package.clusters.len(), 3);
+    }
+
+    #[test]
+    fn trimmed_citations_end_on_the_last_visible_line() {
+        for expected in ["hello\n", "hello\r\n", "hello\nβ"] {
+            let mut chunk = context_chunk_from_hybrid(hit("code", "src/lib.rs", 42, 44, 1.0));
+            chunk.content = format!("{expected} tail of the line\nmore source");
+            let budget = TokenCounter::count_exact(expected).expect("exact count");
+            let mut chunks = vec![chunk];
+            truncate_to_budget(&mut chunks, budget).expect("trim to budget");
+
+            assert_eq!(chunks[0].content, expected);
+            assert_eq!(
+                chunks[0].lines,
+                (42, if expected.ends_with('\n') { 42 } else { 43 })
+            );
+            assert!(chunks[0].reason.contains("trimmed"));
+        }
+    }
+
+    #[tokio::test]
+    async fn direct_and_related_windows_only_charge_for_cited_source() {
+        let mut direct = hit("jwt", "src/auth/jwt.py", 151, 153, 1.0);
+        direct.content = "a\nb\nc\nd\ne\nhello\nworld\n".into();
+        let mut related = vector_hit("test", "tests/test_auth.py", 0.25);
+        related.start_line = 151;
+        related.end_line = 151;
+        related.content = "a\nb\nc\nd\ne\nassert valid".into();
+        let store = FakeRelatedStore::default().with_hits("tests/test_auth.py", vec![related]);
+        let mut config = config();
+        config.include_related = true;
+        config.token_budget =
+            TokenCounter::count_exact("hello\nworld\n\nassert valid").expect("exact count");
+
+        let package = ContextAssembler::new()
+            .assemble(
+                vec![direct],
+                &config,
+                Some(RelatedExpansion {
+                    query_vec: &[1.0, 0.0],
+                    store: &store,
+                }),
+            )
+            .await
+            .expect("assemble");
+
+        assert_eq!(package.chunks.len(), 2);
+        assert_eq!(package.chunks[0].content, "hello\nworld\n");
+        assert_eq!(package.chunks[0].lines, (151, 153));
+        assert_eq!(package.chunks[1].content, "assert valid");
+        assert_eq!(package.chunks[1].lines, (151, 151));
+        assert_eq!(package.total_tokens, config.token_budget);
+    }
+
+    #[test]
+    fn ast_window_is_cited_without_its_header_whether_trimmed_or_not() {
+        let mut chunk = context_chunk_from_hybrid(hit("code", "src/lib.rs", 151, 153, 1.0));
+        chunk.content = "a\nb\nc\nd\ne\nhello\nworld\n".to_string();
+        let mut config = config();
+        let full = allocate_budget(vec![chunk.clone()], &config).expect("full budget");
+        assert_eq!(full[0].content, "hello\nworld\n");
+        assert_eq!(full[0].lines, (151, 153));
+        assert!(!full[0].reason.contains("trimmed"));
+
+        config.token_budget = TokenCounter::count_exact("hello\n").expect("exact count");
+        let chunks = allocate_budget(vec![chunk], &config).expect("trim to budget");
+        assert_eq!(chunks[0].content, "hello\n");
+        assert_eq!(chunks[0].lines, (151, 151));
+    }
+
+    #[test]
+    fn clipped_indentation_does_not_extend_the_citation() {
+        let mut chunk = context_chunk_from_hybrid(hit("code", "src/lib.rs", 151, 152, 1.0));
+        chunk.content = "    x = 151\n    x = 152".into();
+        let mut config = config();
+        config.token_budget = TokenCounter::count_exact("    x = 151\n    ").expect("exact count");
+
+        let chunks = allocate_budget(vec![chunk], &config).expect("trim to budget");
+        assert_eq!(chunks[0].content, "    x = 151\n");
+        assert_eq!(chunks[0].lines, (151, 151));
+    }
+
+    #[tokio::test]
+    async fn blank_windows_and_indentation_only_prefixes_are_not_citations() {
+        for (text, budget) in [("    x = 151", 1), ("a\nb\nc\nd\ne\n   ", 100)] {
+            let mut result = hit("code", "src/lib.rs", 151, 151, 1.0);
+            result.content = text.into();
+            let mut config = config();
+            config.token_budget = budget;
+            let package = ContextAssembler::new()
+                .assemble::<FakeRelatedStore>(vec![result], &config, None)
+                .await
+                .expect("assemble");
+            assert!(package.chunks.is_empty());
+            assert!(package.files_included.is_empty());
+            assert_eq!(package.total_tokens, 0);
+        }
     }
 
     #[tokio::test]

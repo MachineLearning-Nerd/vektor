@@ -798,7 +798,9 @@ When multiple chunks overlap (common with sliding window fallback), deduplicate 
 1. Sort chunks by file path + start_line
 2. Check overlap ratio: only merge if overlap exceeds **50%** of the smaller chunk's line range
    — this prevents merging semantically distinct co-located functions (v2.2 fix)
-3. When merging: keep the higher-scoring chunk, extend line range to cover both
+3. Use the combined line range only to group further overlaps. Keep the higher-scoring
+   chunk’s own content and line range together; if the budget clips the excerpt, cite
+   through its last visible source line and mark the chunk as trimmed.
 4. Content is carried from search results (already in memory), NOT re-read from disk
 
 #### RelatedExpander
@@ -1401,12 +1403,11 @@ Response:
 }
 ```
 
-**`scope` parameter (v2.3):** Optional workspace-relative path to bias results toward a
-specific package/directory. Critical for monorepos where agents work in one package at a time.
-When set, results from the scoped path get a 1.5x score boost, and related expansion is
-limited to the scope and its direct dependencies. Without scoping, a 200K-file monorepo
-produces noisy cross-package results. Workspace roots are auto-detected (Cargo workspaces,
-npm workspaces, Go modules).
+**`scope` parameter (v2.3):** Optional workspace-relative file or directory.
+Both direct results and related context must match that file or fall under that
+directory. For example, `src/auth` includes `src/auth/jwt.py` but excludes
+`src/authz/jwt.py` and `tests/test_auth.py`. Filtering happens before relevance
+normalization, including when the search results come from the cache.
 
 **Confidence signaling (v2.3):** The `result_confidence`, `budget_gap_reason`, and
 `suggested_action` fields enable agents to make informed decisions:
@@ -2189,8 +2190,8 @@ pub trait Embedder: Send + Sync {
 
 **Function CA.2: `Deduplicator::deduplicate(chunks: Vec<SearchResult>) -> Vec<SearchResult>`**
 - Sort by file path + start_line
-- Merge overlapping line ranges from same file (keep higher-scoring chunk)
-- Recalculate content from merged line range
+- Group overlapping line ranges from the same file internally
+- Keep the winning chunk’s content and line range together
 - Pure function — no I/O, easy to unit test
 - What you learn: interval merging algorithm, sorting with custom comparators
 
@@ -2520,7 +2521,7 @@ Goal: Extended language support, packaging, benchmarks, advanced retrieval.
 | Embedding dimension mismatch when switching models | Medium | Store (model_name, dim) in project metadata. Detect mismatch → force clean re-index with user warning. (v2.2) |
 | Arrow version coupling across lancedb and independent pins | High | **v2.3 fix:** Do not independently pin arrow versions. Let `lancedb` dictate via transitive dependency. Use `cargo tree -d` to detect duplicate arrow versions. (v2.3) |
 | SQLite `power()` function unavailable in standard builds | High | **v2.3 fix:** Compute feedback decay in Rust, not SQL. Fetch raw records, apply `0.5_f64.powf()` in code. Avoids `-DSQLITE_ENABLE_MATH_FUNCTIONS` build flag dependency. (v2.3) |
-| Monorepo cross-package noise at 200K+ files | High | **v2.3 fix:** `scope` parameter on `get_context_for_prompt` biases results to active package. Auto-detect workspace roots. (v2.3) |
+| Monorepo cross-package noise at 200K+ files | High | **v2.3 fix:** `scope` parameter on `get_context_for_prompt` restricts direct and related context to the requested file or directory. (v2.3) |
 | LanceDB ANN degradation at 100K+ chunks without explicit index | Medium | Build IVF_PQ index after initial indexing. Rebuild via `index_stats` churn tracking at 10% threshold (Section 4.2). Skip IVF_PQ for <50K chunks. (v2.2.1) |
 | `report_context_quality` — agents won't voluntarily call this | Low | Phase 3: infer quality passively (re-query within 30s = unhelpful, file edit after result = helpful). For now, rely on explicit SKILL.md instructions. (v2.2) |
 
@@ -2579,7 +2580,7 @@ Goal: Extended language support, packaging, benchmarks, advanced retrieval.
 - [ ] Embedding dimension mismatch detected on startup with clear user message (v2.2)
 - [ ] Cross-encoder re-ranking improves Precision@5 to >0.78 (v2.3 — moved from Phase 3)
 - [ ] `result_confidence` calibration improves with benchmarks and feedback signals (v2.3)
-- [ ] `scope` parameter correctly biases monorepo results to scoped package (v2.3)
+- [ ] `scope` parameter excludes direct and related results outside the requested file or directory (v2.3)
 - [ ] Chunk-level expansion returns only relevant chunks from related files, not entire files (v2.3)
 - [ ] Language-specific token estimation error <15% across Python, Rust, Go, TypeScript (v2.3)
 - [ ] Header preservation: sub-chunked functions include parent signature in each sub-chunk (v2.3)

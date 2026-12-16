@@ -102,7 +102,13 @@ fn get_context_for_prompt_schema() -> JsonObject {
                 "bypass_cache",
                 json!({ "type": "boolean", "default": false }),
             ),
-            ("scope", json!({ "type": "string" })),
+            (
+                "scope",
+                json!({
+                    "type": "string",
+                    "description": "Restrict direct and related results to this workspace-relative file or directory. Omit to allow results across directories."
+                }),
+            ),
         ],
         ["query", "path"],
     )
