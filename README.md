@@ -115,7 +115,7 @@ If you opt into a remote OpenAI-compatible embedding backend, it receives text f
 
 ## Can the right file still miss the right lines?
 
-Yes. In a local BGE CLS development run on Flask issue `5014`, the raw pool contained **35 of 39** previously unseen annotated lines. The normal relevance threshold removed all 35 even though the file ranked in the top 20. Reordering the survivors delivered none. An experimental second pass recovered all 35 at both 2,000 and 8,000 rendered tokens. That improvement did **not** transfer: both methods delivered 0 of 114 unseen lines at either budget on two new snapshots. The default stays unchanged. [See the native arena, regressions, and transfer status](benchmarks/ranking/ARENA.md).
+Yes. In a local BGE CLS development run on Flask issue `5014`, the raw pool contained **35 of 39** previously unseen annotated lines. The normal relevance threshold removed all 35 even though the file ranked in the top 20. Reordering the survivors delivered none. An experimental second pass recovered all 35 at both 2,000 and 8,000 rendered tokens. That improvement did **not** transfer: both methods delivered 0 of 114 unseen lines at either budget on two new snapshots. On the first locked ContextBench case, xarray-2905, the experiment displaced all 30 useful baseline lines at 8k. We stopped after 1 of 24 locked cases and kept the other 23 unscored. The default stays unchanged. [See the native arena, regressions, and transfer status](benchmarks/ranking/ARENA.md).
 
 ## Do graph links improve retrieval?
 

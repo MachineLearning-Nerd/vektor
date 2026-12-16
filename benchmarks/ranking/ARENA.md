@@ -137,6 +137,38 @@ shared CPU. The four queries plus validation per case took 12.61,
 11.93 and 10.92 seconds in table order. These timings exclude archive
 downloads and are not a production latency benchmark.
 
+### Early veto: 30 reachable lines dropped at 8k
+
+Do **not** promote the rescue policy. In the [first completed locked
+pair](arena-locked.jsonl), `pydata__xarray-2905`, the baseline delivered
+30 of 183 unseen annotated lines at 8k. Rescue delivered none. Both
+delivered zero at 2k.
+
+| Stage | Baseline | Rescue |
+|---|---:|---:|
+| Raw candidate hits | 157 | 157 |
+| After ordinary threshold | 30 | 30 |
+| After extra admissions | 30 | 30 |
+| Ready to pack | 30 | 30 |
+| 2k hits / tokens | 0 / 1,988 | 0 / 1,988 |
+| 8k hits / tokens | 30 / 7,999 | 0 / 7,991 |
+
+The prepack top 20 files covered 50% of the target files in both arms.
+Interleaving eight additions preserved the order of the original spans,
+but not the lines that fit. It admitted no new annotated lines and
+displaced every useful baseline line. At 8k, recall fell from 16.39% to
+0% and precision from 4.21% to 0%. The smaller packet is not a win.
+
+Indexing the 265 files produced 5,403 embeddings in 1,462.68 seconds.
+Four calls and validation took 26.71 seconds. We stopped the rejected arm early:
+**1 of 24** locked issues scored, 23 unscored with their labels
+preserved. Sphinx index preparation did not read its labels. This
+single pair is not a final 24-case estimate. With all 23 missing pairs
+contributing zero to both arms, the 8k recall utility difference on
+the planned denominator is −0.68 percentage points, versus −16.39
+points for the only observed pair. Do not tune against this case or
+reuse it as a fresh test.
+
 ## How scoring works
 
 The retrieved text comes from a pinned base checkout. Only the issue or
