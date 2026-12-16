@@ -1,6 +1,9 @@
 # Benchmarks
 
-This baseline measures keyword retrieval on a small, checked-in Rust fixture.
+- [Live ranking and packet audit](benchmarks/ranking/README.md): real MCP delivery,
+  matched-source BM25 and Aider-style RepoMap, and replayable line-level scores.
+- [Graph pilot](benchmarks/graph/README.md): hybrid, exact symbols and one-hop links.
+- The launch baseline below measures keyword retrieval on a small Rust fixture.
 
 ## v0.4.0 launch baseline
 

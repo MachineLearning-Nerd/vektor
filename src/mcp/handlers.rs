@@ -1021,7 +1021,7 @@ async fn run_context_with_embedder_cached(
 ) -> Result<Value, String> {
     tracing::info!(
         path = %root.display(),
-        query = %request.query,
+        query_bytes = request.query.len(),
         max_files = request.max_files,
         min_relevance = request.min_relevance,
         include_docs = request.include_docs,
@@ -1052,12 +1052,33 @@ async fn run_context_with_embedder_cached(
         health.coverage_pct,
         run.cache_hit,
     );
+    #[cfg(feature = "ranking-trace")]
+    let trace = request.trace_candidates.then(|| {
+        run.results
+            .iter()
+            .filter(|hit| {
+                allows_context_path(
+                    &hit.rel_path,
+                    request.include_docs,
+                    request.scope.as_deref(),
+                )
+            })
+            .map(|hit| json!([hit.rel_path, hit.start_line, hit.end_line]))
+            .collect::<Vec<_>>()
+    });
     let package = assembler
         .assemble(run.results, &assembly_config, related)
         .await
         .map_err(|e| e.to_string())?;
 
-    Ok(context_package_to_json(&package, health.warnings))
+    let response = context_package_to_json(&package, health.warnings);
+    #[cfg(feature = "ranking-trace")]
+    if let Some(candidates) = trace {
+        let mut response = response;
+        response["metadata"]["ranked_spans"] = Value::Array(candidates);
+        return Ok(response);
+    }
+    Ok(response)
 }
 
 // Share one query embedding across backfill and related expansion, without
@@ -1367,6 +1388,8 @@ struct ContextToolRequest {
     min_relevance: f32,
     include_docs: bool,
     bypass_cache: bool,
+    #[cfg(feature = "ranking-trace")]
+    trace_candidates: bool,
     scope: Option<String>,
 }
 
@@ -1403,6 +1426,8 @@ fn parse_context_tool_request(args: Option<JsonObject>) -> Result<ContextToolReq
         min_relevance,
         include_docs,
         bypass_cache,
+        #[cfg(feature = "ranking-trace")]
+        trace_candidates: parse_bool_arg(&args, "trace_candidates", false)?,
         scope,
     })
 }

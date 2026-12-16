@@ -161,6 +161,7 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
             .any(|chunk| chunk["file"] == "src/auth/jwt.py"),
         "context should include the queried source file: {content:#}"
     );
+    assert!(metadata.get("ranked_spans").is_none());
     assert_eq!(metadata["cache_hit"], false);
     assert!(metadata["files_included"].is_number());
     assert!(metadata["total_tokens"].is_number());
@@ -188,6 +189,7 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
                     "path": repo.to_string_lossy(),
                     "query": "validate stage5jwt token",
                     "scope": "./src/auth",
+                    "trace_candidates": true,
                     "include_related": true,
                     "min_relevance": 0.0
                 }
@@ -206,6 +208,21 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
     );
     assert_eq!(scoped["metadata"]["cache_hit"], true);
     assert_eq!(scoped["metadata"]["files_included"], 1);
+    #[cfg(feature = "ranking-trace")]
+    {
+        let spans = scoped["metadata"]["ranked_spans"]
+            .as_array()
+            .expect("trace");
+        assert!(!spans.is_empty());
+        for span in spans {
+            let fields = span.as_array().expect("path, start, end");
+            assert_eq!(fields.len(), 3);
+            assert_eq!(fields[0], "src/auth/jwt.py");
+            assert!(fields[1].is_u64() && fields[2].is_u64());
+        }
+    }
+    #[cfg(not(feature = "ranking-trace"))]
+    assert!(scoped["metadata"].get("ranked_spans").is_none());
 
     std::fs::rename(
         repo.join("src/auth/jwt.py"),
