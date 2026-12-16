@@ -212,6 +212,13 @@ impl IndexLease {
             .open(dir.join("index.lock"))?;
         file.try_lock()
             .map_err(|e| VektorError::State(format!("cannot lock project for indexing: {e}")))?;
+        // Both CLI and MCP must reject old vectors before a shallow write,
+        // a Pending mark, or an unchanged scan that never builds an embedder.
+        if let Some(meta) = VectorStore::load_meta(&root, config)?
+            && let Some(warning) = meta.legacy_pooling_warning(&root, config)?
+        {
+            return Err(VektorError::Storage(warning));
+        }
         Ok(Self { _file: file, root })
     }
 }
@@ -261,11 +268,11 @@ pub(crate) async fn index_path_with_options(
                         embedder.dim(),
                     )));
                 }
-                if embedder.name() != meta_model {
+                if embedder.index_identity() != meta_model {
                     return Err(VektorError::Storage(format!(
                         "embedding model changed ({meta_model} -> {}); re-index required: \
                          delete {lance_dir} and run `vektor index` again",
-                        embedder.name(),
+                        embedder.index_identity(),
                     )));
                 }
                 Ok(embedder)
@@ -284,7 +291,8 @@ pub(crate) async fn index_path_with_options(
         }
         Err(_) => {
             let embedder = build_embedder(config)?;
-            let store = VectorStore::new(&root, config, embedder.dim(), embedder.name()).await?;
+            let store =
+                VectorStore::new(&root, config, embedder.dim(), embedder.index_identity()).await?;
             let mut text_index = TextIndex::new(&root, config)?;
             let was_text_index_ready = text_index.is_ready();
             let run_options = IndexRunOptions::from_index_options(

@@ -59,6 +59,8 @@ vektor index "$PWD"
 
 Check the summary for `failed: 0` and a nonzero file count. Run the index command again after edits, or use `index_codebase` from your agent. To index a different repository, run the same command from its root.
 
+**Upgrading a local BGE small v1.5 index?** Vektor now uses [CLS pooling](https://huggingface.co/BAAI/bge-small-en-v1.5/blob/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a/1_Pooling/config.json) for queries and documents. Existing mean-pooled BGE vectors cannot be mixed with the new vectors. Stop Vektor, move the entire project index directory named in the error to an unused backup location outside the checkout, and run `vektor index "$PWD"` from the project root with the same BGE configuration. Restart the MCP server after indexing. Do not move the source tree, shared model directory, or just the `lance/` subfolder. `--force` alone can reuse old vectors. Keyword search remains available on the old complete index with a warning. Default Jina v2 indexes need no migration.
+
 ### 3. Connect one client
 
 Preview the config path before writing. This example uses Codex CLI; replace `codex` with `claude` or `cursor` for a different client.
@@ -113,7 +115,7 @@ If you opt into a remote OpenAI-compatible embedding backend, it receives text f
 
 **Keep the graph experimental.** On eight Python tasks, a one-hop lookup improved line recall over exact symbols on only **one Click task at each budget**. Saving the same links in SQLite produced identical packets to looking them up on demand and added 84–200 KiB per snapshot. The link variants found no annotated lines on four of six Click tasks, even at 8,000 tokens.
 
-The table shows **mean per-task recall of previously unseen annotated lines**. We used [Vektor 57cc016](https://github.com/MachineLearning-Nerd/vektor/tree/57cc01640a39edd8df9c188d7a05770a959fa43f) with local BGE small, a common 32-candidate packer and a limit on the rendered text including citation headers. All variants start from the same hybrid results. Exact adds matching Python definitions. Both link variants add one hop from exact and hybrid results.
+The table shows **mean per-task recall of previously unseen annotated lines**. We used [Vektor 57cc016](https://github.com/MachineLearning-Nerd/vektor/tree/57cc01640a39edd8df9c188d7a05770a959fa43f) with local BGE small **using the old mean pooling, not CLS**, a common 32-candidate packer and a limit on the rendered text including citation headers. All variants start from the same hybrid results. Exact adds matching Python definitions. Both link variants add one hop from exact and hybrid results.
 
 | Tasks | Token cap | Hybrid | + Exact | + On-demand links | + Stored links |
 |---|---:|---:|---:|---:|---:|

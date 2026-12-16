@@ -40,6 +40,11 @@ pub trait Embedder: Send + Sync {
     /// Human-readable model identifier (e.g. `"jina-embeddings-v2-base-code"`).
     fn name(&self) -> &str;
 
+    /// Vector-space identity. A pooling change is incompatible even at the same dimension.
+    fn index_identity(&self) -> &str {
+        self.name()
+    }
+
     /// Prefix to prepend to every document (chunk) before embedding.
     ///
     /// Jina v2 code: `"search_document: "`.  Backends without task prefixes: `""`.

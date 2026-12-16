@@ -682,11 +682,11 @@ async fn run_search_request_with_status(
         }
     }
 
-    apply_indexed_backend(root, config)?;
     if request.mode == SearchMode::Keyword {
         return run_search_keyword_only_cached(request, root, config, Some(health_cache)).await;
     }
 
+    apply_indexed_backend(root, config)?;
     ensure_vector_index_exists(root, config)?;
     let embedder = embedder_cache.get(config).await?;
 
@@ -735,10 +735,18 @@ async fn run_search_keyword_only_cached(
         },
     );
     let IndexHealth {
-        status,
+        mut status,
         coverage_pct,
         mut warnings,
     } = index_health_for(root, config, health_cache).await;
+    if let Some(meta) = VectorStore::load_meta(root, config).map_err(|e| e.to_string())?
+        && let Some(warning) = meta
+            .legacy_pooling_warning(root, config)
+            .map_err(|e| e.to_string())?
+    {
+        status = "partial".to_owned();
+        warnings.push(warning);
+    }
     if request.bypass_cache {
         warnings.push(
             "`bypass_cache` was accepted, but Phase 4 does not implement query caching".to_string(),
@@ -1079,7 +1087,7 @@ impl<'a> ContextHybrid<'a> {
                     root,
                     config,
                     self.embedder.dim(),
-                    self.embedder.name(),
+                    self.embedder.index_identity(),
                 )
                 .await
                 .map_err(|e| e.to_string())?;
@@ -1108,7 +1116,12 @@ async fn context_candidates(
     };
     let generation = TextIndex::generation(root, config);
     let cache = cache.filter(|_| generation.is_some());
-    let project = format!("{}:{}", project_key(root), generation.unwrap_or_default());
+    let identity = hybrid.map_or("", |h| h.embedder.index_identity());
+    let project = format!(
+        "{}:{}:{identity}",
+        project_key(root),
+        generation.unwrap_or_default()
+    );
     let mut depth = expanded_search_limit(request.max_files.saturating_mul(4).max(8), true);
     let mut cache_hit = true;
     let mut search_time_ms = 0;
@@ -1210,8 +1223,13 @@ async fn search_project(
     embedder: &dyn Embedder,
 ) -> crate::error::Result<(Vec<HybridResult>, u128)> {
     let started_at = Instant::now();
-    let store =
-        VectorStore::open_existing_for_model(root, config, embedder.dim(), embedder.name()).await?;
+    let store = VectorStore::open_existing_for_model(
+        root,
+        config,
+        embedder.dim(),
+        embedder.index_identity(),
+    )
+    .await?;
     let mut search_config = HybridSearchConfig::new(mode, top_k);
     search_config.filter = filter;
     let results = if mode == SearchMode::Semantic {
@@ -1246,9 +1264,17 @@ fn apply_indexed_backend(root: &Path, config: &mut Config) -> Result<(), String>
         return Ok(());
     };
 
+    if let Some(warning) = meta
+        .legacy_pooling_warning(root, config)
+        .map_err(|e| e.to_string())?
+    {
+        return Err(warning);
+    }
     if meta.model_name == config.embedding.openai_model {
         config.embedding.backend = "openai".to_string();
-    } else if meta.model_name == config.embedding.onnx_model {
+    } else if meta.model_name
+        == crate::embedder::OnnxEmbedder::index_model(&config.embedding.onnx_model)
+    {
         config.embedding.backend = "onnx".to_string();
     }
 
@@ -3079,6 +3105,63 @@ mod tests {
             .expect("searching the same file path should find its parent-scoped index");
         let results = response["results"].as_array().expect("results array");
         assert_eq!(results[0]["file"], "lib.rs");
+    }
+
+    #[tokio::test]
+    async fn legacy_bge_rejects_writes_and_vector_reads_but_preserves_keyword_search() {
+        let fixture = indexed_fixture(&[("billing.py", "def billingneedle(): return 1\n")]).await;
+        let root = &fixture.repo;
+        let mut config = fixture.config;
+        let bge = &crate::models::BGE_SMALL_EN_V1_5;
+        config.embedding.onnx_model = bge.model_name.into();
+        let path = crate::state::project_data_dir(root, &config)
+            .unwrap()
+            .join("vector_meta.json");
+        let mut meta = VectorStore::load_meta(root, &config).unwrap().unwrap();
+        meta.model_name = bge.model_name.into();
+        meta.embedding_dim = bge.dim;
+        let legacy = serde_json::to_vec(&meta).unwrap();
+        std::fs::write(&path, &legacy).unwrap();
+        for force in [false, true] {
+            let err = crate::cli::index_path(root, &config, force)
+                .await
+                .unwrap_err();
+            assert!(err.to_string().contains("BGE pooling changed"), "{err}");
+        }
+        let mut args = search_args(root, "billingneedle");
+        for mode in ["semantic", "hybrid"] {
+            args.insert("mode".into(), json!(mode));
+            let request = parse_search_tool_request(Some(args.clone())).unwrap();
+            let error = run_search_request(
+                &request,
+                root,
+                &mut config,
+                &EmbedderCache::default(),
+                &IndexHealthCache::default(),
+            )
+            .await
+            .unwrap_err();
+            assert!(error.contains("BGE pooling changed"), "{error}");
+        }
+        args.insert("mode".into(), json!("keyword"));
+        let request = parse_search_tool_request(Some(args)).unwrap();
+        let result = run_search_keyword_only(&request, root, &config)
+            .await
+            .unwrap();
+        assert_eq!(result["metadata"]["index_status"], "partial");
+        assert_eq!(result["results"][0]["file"], "billing.py");
+        assert!(
+            result["metadata"]["missing_context_warnings"]
+                .to_string()
+                .contains("BGE pooling changed")
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), legacy);
+
+        meta.model_name = crate::embedder::OnnxEmbedder::index_model(bge.model_name).into();
+        std::fs::write(&path, serde_json::to_vec(&meta).unwrap()).unwrap();
+        config.embedding.backend = "openai".into();
+        apply_indexed_backend(root, &mut config).unwrap();
+        assert_eq!(config.embedding.backend, "onnx");
     }
 
     #[tokio::test]
