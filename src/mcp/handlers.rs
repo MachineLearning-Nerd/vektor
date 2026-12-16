@@ -13,15 +13,15 @@ use crate::{
     cli::{IndexOptions, IndexStats},
     config::Config,
     context::{
-        assembler::{ContextAssembler, RelatedExpansion},
-        cache::QueryCache,
+        assembler::{ContextAssembler, RelatedExpansion, allows_context_path},
+        cache::{CacheKey, QueryCache},
         types::{AssemblyConfig, ChunkSource, Confidence, ContextChunk, ContextPackage, GapReason},
     },
     embedder::{Embedder, build_embedder},
     index_status::{IndexPhase, IndexStatusTracker, phase_from_disk, project_key},
     search::hybrid::{
-        HybridResult, HybridSearchConfig, SearchMode, search_hybrid, search_keyword_only,
-        search_semantic_only,
+        HybridResult, HybridSearchConfig, SearchMode, search_hybrid, search_hybrid_by_vector,
+        search_keyword_only, search_semantic_only,
     },
     secrets::SecretDetector,
     shallow_indexer::ShallowIndexer,
@@ -898,52 +898,13 @@ async fn run_context_tool_with_status(
                 .await;
             }
             IndexPhase::Partial => {
-                let search_limit =
-                    expanded_search_limit(request.max_files.saturating_mul(4).max(8), true);
-                let project_hash = project_hash(&root);
-                let mut cache_hit = false;
-                let results = if !request.bypass_cache {
-                    cached_context_results(
-                        Some(context_cache),
-                        &request.query,
-                        SearchMode::Keyword,
-                        &project_hash,
-                    )
-                    .await
-                } else {
-                    None
-                };
-                let (results, search_time_ms) = if let Some(results) = results {
-                    cache_hit = true;
-                    (results, 0)
-                } else {
-                    let (results, elapsed_ms) = search_project_text_index_only(
-                        &request.query,
-                        search_limit,
-                        &root,
-                        &config,
-                    )
-                    .map_err(|e| e.to_string())?;
-                    put_context_results(
-                        Some(context_cache),
-                        &request.query,
-                        SearchMode::Keyword,
-                        &project_hash,
-                        results.clone(),
-                    )
-                    .await;
-                    (results, elapsed_ms)
-                };
+                let run =
+                    context_candidates(&request, &root, &config, Some(context_cache), None).await?;
                 return assemble_context_from_results(
                     &request,
                     &root,
                     &config,
-                    ContextAssemblyRun {
-                        results,
-                        search_time_ms,
-                        cache_hit,
-                        phase: IndexPhase::Partial,
-                    },
+                    run,
                     Some(health_cache),
                 )
                 .await;
@@ -1031,47 +992,8 @@ async fn run_context_with_embedder_cached(
         "get_context_for_prompt requested via MCP"
     );
 
-    let search_limit = expanded_search_limit(request.max_files.saturating_mul(4).max(8), true);
-    let project_hash = project_hash(root);
-    let mut cache_hit = false;
-    let mut search_time_ms = 0;
-    let results = if !request.bypass_cache {
-        cached_context_results(
-            context_cache,
-            &request.query,
-            SearchMode::Hybrid,
-            &project_hash,
-        )
-        .await
-    } else {
-        None
-    };
-    let results = if let Some(results) = results {
-        cache_hit = true;
-        results
-    } else {
-        let (results, elapsed_ms) = search_project(
-            &request.query,
-            SearchMode::Hybrid,
-            search_limit,
-            None,
-            root,
-            config,
-            embedder,
-        )
-        .await
-        .map_err(|e| e.to_string())?;
-        search_time_ms = elapsed_ms;
-        put_context_results(
-            context_cache,
-            &request.query,
-            SearchMode::Hybrid,
-            &project_hash,
-            results.clone(),
-        )
-        .await;
-        results
-    };
+    let hybrid = ContextHybrid::new(embedder);
+    let run = context_candidates(request, root, config, context_cache, Some(&hybrid)).await?;
     let health = index_health_for(root, config, health_cache).await;
     let assembly_config = AssemblyConfig {
         token_budget: request.token_budget,
@@ -1082,88 +1004,135 @@ async fn run_context_with_embedder_cached(
         include_docs: request.include_docs,
         scope: request.scope.clone(),
     };
-    let related_store = if request.include_related {
-        Some(
-            VectorStore::open_existing_for_model(root, config, embedder.dim(), embedder.name())
-                .await
-                .map_err(|e| e.to_string())?,
-        )
-    } else {
-        None
-    };
-    let query_vec = if related_store.is_some() {
-        Some(
-            embedder
-                .embed_query(&request.query)
-                .await
-                .map_err(|e| e.to_string())?,
-        )
+    let related = if request.include_related {
+        let (store, query_vec) = hybrid.prepare(root, config, &request.query).await?;
+        Some(RelatedExpansion { query_vec, store })
     } else {
         None
     };
     let assembler = ContextAssembler::with_status(&health.status).with_metadata(
-        search_time_ms,
+        run.search_time_ms,
         health.coverage_pct,
-        cache_hit,
+        run.cache_hit,
     );
-    let package =
-        if let (Some(store), Some(query_vec)) = (related_store.as_ref(), query_vec.as_ref()) {
-            assembler
-                .assemble(
-                    results,
-                    &assembly_config,
-                    Some(RelatedExpansion { query_vec, store }),
-                )
-                .await
-                .map_err(|e| e.to_string())?
-        } else {
-            assembler
-                .assemble::<VectorStore>(results, &assembly_config, None)
-                .await
-                .map_err(|e| e.to_string())?
-        };
+    let package = assembler
+        .assemble(run.results, &assembly_config, related)
+        .await
+        .map_err(|e| e.to_string())?;
 
     Ok(context_package_to_json(&package, health.warnings))
 }
 
-async fn cached_context_results(
-    cache: Option<&ContextQueryCache>,
-    query: &str,
-    mode: SearchMode,
-    project_hash: &str,
-) -> Option<Vec<HybridResult>> {
-    let cache = cache?;
-    cache
-        .inner
-        .lock()
-        .await
-        .get(query, mode, project_hash)
-        .cloned()
+// Share one query embedding across backfill and related expansion, without
+// opening the vector store for a cache hit that needs neither.
+struct ContextHybrid<'a> {
+    embedder: &'a dyn Embedder,
+    prepared: tokio::sync::OnceCell<(VectorStore, Vec<f32>)>,
 }
 
-async fn put_context_results(
+impl<'a> ContextHybrid<'a> {
+    fn new(embedder: &'a dyn Embedder) -> Self {
+        Self {
+            embedder,
+            prepared: tokio::sync::OnceCell::new(),
+        }
+    }
+
+    async fn prepare(
+        &self,
+        root: &Path,
+        config: &Config,
+        query: &str,
+    ) -> Result<&(VectorStore, Vec<f32>), String> {
+        self.prepared
+            .get_or_try_init(|| async {
+                let store = VectorStore::open_existing_for_model(
+                    root,
+                    config,
+                    self.embedder.dim(),
+                    self.embedder.name(),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+                let vector = self
+                    .embedder
+                    .embed_query(query)
+                    .await
+                    .map_err(|e| e.to_string())?;
+                Ok((store, vector))
+            })
+            .await
+    }
+}
+
+async fn context_candidates(
+    request: &ContextToolRequest,
+    root: &Path,
+    config: &Config,
     cache: Option<&ContextQueryCache>,
-    query: &str,
-    mode: SearchMode,
-    project_hash: &str,
-    results: Vec<HybridResult>,
-) {
-    let Some(cache) = cache else {
-        return;
+    hybrid: Option<&ContextHybrid<'_>>,
+) -> Result<ContextAssemblyRun, String> {
+    let (mode, phase) = if hybrid.is_some() {
+        (SearchMode::Hybrid, IndexPhase::Full)
+    } else {
+        (SearchMode::Keyword, IndexPhase::Partial)
     };
-    let files_included = results
-        .iter()
-        .map(|result| result.rel_path.clone())
-        .collect::<HashSet<_>>();
-    cache
-        .inner
-        .lock()
-        .await
-        .put(query, mode, project_hash, results, files_included);
-}
+    let project = project_key(root);
+    let mut depth = expanded_search_limit(request.max_files.saturating_mul(4).max(8), true);
+    let mut cache_hit = true;
+    let mut search_time_ms = 0;
+    loop {
+        let key = CacheKey::new(&request.query, mode, &project, depth);
+        let cached = match cache {
+            Some(cache) if !request.bypass_cache => cache.inner.lock().await.get(&key),
+            _ => None,
+        };
+        let results = if let Some(cached) = cached {
+            cached
+        } else {
+            cache_hit = false;
+            let start = Instant::now();
+            let results = if let Some(hybrid) = hybrid {
+                let (store, vector) = hybrid.prepare(root, config, &request.query).await?;
+                let index = TextIndex::open_readonly(root, config).map_err(|e| e.to_string())?;
+                search_hybrid_by_vector(&request.query, vector, depth, store, &index)
+                    .await
+                    .map_err(|e| e.to_string())?
+            } else {
+                search_project_text_index_only(&request.query, depth, root, config)
+                    .map_err(|e| e.to_string())?
+                    .0
+            };
+            search_time_ms += start.elapsed().as_millis();
+            let results = Arc::new(results);
+            if let Some(cache) = cache {
+                cache.inner.lock().await.put(key, Arc::clone(&results));
+            }
+            results
+        };
 
-fn project_hash(root: &Path) -> String {
-    project_key(root)
+        // A full global pool can hide every allowed path. Don't widen for a
+        // token or relevance cutoff, or beyond the existing retrieval cap.
+        if depth < FILTERED_SEARCH_CANDIDATE_LIMIT
+            && results.len() == depth
+            && !results.iter().any(|hit| {
+                allows_context_path(
+                    &hit.rel_path,
+                    request.include_docs,
+                    request.scope.as_deref(),
+                )
+            })
+        {
+            depth = (depth * 2).min(FILTERED_SEARCH_CANDIDATE_LIMIT);
+            continue;
+        }
+        return Ok(ContextAssemblyRun {
+            results: Arc::unwrap_or_clone(results),
+            search_time_ms,
+            cache_hit,
+            phase,
+        });
+    }
 }
 
 fn search_project_text_index_only(
@@ -1443,6 +1412,9 @@ fn parse_scope(args: &JsonObject) -> Result<Option<String>, String> {
     if scope.is_empty() {
         return Err("`scope` must not be empty".to_string());
     }
+    if scope.split('/').any(|part| part == "..") {
+        return Err("`scope` must not contain parent directory components".to_string());
+    }
     Ok(Some(scope))
 }
 
@@ -1450,9 +1422,10 @@ fn normalize_scope(scope: &str) -> String {
     scope
         .trim()
         .replace('\\', "/")
-        .trim_start_matches('/')
-        .trim_end_matches('/')
-        .to_string()
+        .split('/')
+        .filter(|part| !part.is_empty() && *part != ".")
+        .collect::<Vec<_>>()
+        .join("/")
 }
 
 fn canonical_project_root(path: &str) -> Result<PathBuf, String> {
@@ -3379,6 +3352,57 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn partial_context_backfills_displaced_paths_and_caches_by_depth() {
+        let docs = (0..=MIN_FILTERED_SEARCH_CANDIDATES)
+            .map(|i| {
+                format!(
+                    "def navmatch{i}():\n    return 'fixtureterm fixtureterm fixtureterm {i}'\n\n"
+                )
+            })
+            .collect::<String>();
+        let fixture = indexed_fixture(&[
+            ("docs/bulk.py", &docs),
+            ("src/target.py", "def targetvariant():\n    return 'fixtureterm added to each return entry on this alternate path'\n"),
+        ]).await;
+        let tracker = IndexStatusTracker::default();
+        tracker.mark_partial(&project_key(&fixture.repo.canonicalize().unwrap()));
+        let cache = ContextQueryCache::default();
+        let query = async |max_files: usize, options: Value| {
+            let mut args = search_args(&fixture.repo, "fixtureterm");
+            args.insert("max_files".into(), json!(max_files));
+            args.insert("min_relevance".into(), json!(0.0));
+            args.insert("token_budget".into(), json!(64));
+            args.extend(options.as_object().unwrap().clone());
+            let response = run_context_tool_with_status(
+                Some(args),
+                fixture.config.clone(),
+                &EmbedderCache::default(),
+                &IndexHealthCache::default(),
+                &cache,
+                Some(&tracker),
+            )
+            .await
+            .expect("partial context");
+            assert_eq!(response["metadata"]["index_status"], "partial");
+            response
+        };
+
+        let broad = query(1, json!({})).await;
+        assert_eq!(broad["context"][0]["file"], "docs/bulk.py");
+        let deeper = query(10, json!({"scope": "src"})).await;
+        assert_eq!(deeper["metadata"]["cache_hit"], false);
+        assert_eq!(deeper["context"][0]["file"], "src/target.py");
+        let narrow = query(1, json!({"include_docs": false})).await;
+        assert_eq!(narrow["context"][0]["file"], "src/target.py");
+        let warm = query(2, json!({"scope": "./src/target.py"})).await;
+        assert_eq!(warm["metadata"]["cache_hit"], true);
+        assert_eq!(warm["context"], narrow["context"]);
+        let fresh = query(1, json!({"scope": "src", "bypass_cache": true})).await;
+        assert_eq!(fresh["metadata"]["cache_hit"], false);
+        assert_eq!(fresh["context"], narrow["context"]);
+    }
+
+    #[tokio::test]
     async fn get_context_cache_hit_and_bypass() {
         let fixture = indexed_fixture(&[(
             "src/auth.rs",
@@ -3413,6 +3437,20 @@ mod tests {
         .await
         .expect("second context");
 
+        let mut shallow_args = args.clone();
+        shallow_args.insert("max_files".into(), json!(1));
+        let shallow = run_context_with_embedder_cached(
+            &parse_context_tool_request(Some(shallow_args)).unwrap(),
+            &root,
+            &fixture.config,
+            &embedder,
+            Some(&health_cache),
+            Some(&query_cache),
+        )
+        .await
+        .expect("different retrieval depth");
+        assert_eq!(shallow["metadata"]["cache_hit"], false);
+
         let mut bypass_args = args;
         bypass_args.insert("bypass_cache".into(), Value::Bool(true));
         let bypass_request =
@@ -3431,6 +3469,21 @@ mod tests {
         assert_eq!(first["metadata"]["cache_hit"], false);
         assert_eq!(second["metadata"]["cache_hit"], true);
         assert_eq!(bypass["metadata"]["cache_hit"], false);
+    }
+
+    #[test]
+    fn scope_preserves_literal_components_and_rejects_traversal() {
+        let scope = |value: &str| {
+            let mut args = JsonObject::new();
+            args.insert("scope".into(), json!(value));
+            parse_scope(&args)
+        };
+        assert_eq!(
+            scope("./.github//./path%_/").unwrap().as_deref(),
+            Some(".github/path%_")
+        );
+        assert!(scope("./").is_err());
+        assert!(scope(r"src\..\other").is_err());
     }
 
     #[test]

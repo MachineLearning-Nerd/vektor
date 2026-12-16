@@ -90,13 +90,8 @@ impl ContextAssembler {
         S: RelatedChunkStore,
     {
         let direct_results_count = results.len();
-        let allows_path = |path: &str| {
-            (config.include_docs || !is_doc_path(path))
-                && config
-                    .scope
-                    .as_deref()
-                    .is_none_or(|scope| path_in_scope(path, scope))
-        };
+        let allows_path =
+            |path: &str| allows_context_path(path, config.include_docs, config.scope.as_deref());
         // Excluded hits must not set the relevance scale for the requested scope.
         let mut results = results;
         results.retain(|result| allows_path(&result.rel_path));
@@ -349,6 +344,10 @@ fn normalized_score(score: f32, max_score: f32) -> f32 {
         return 0.0;
     }
     (score / max_score).clamp(0.0, 1.0)
+}
+
+pub(crate) fn allows_context_path(path: &str, include_docs: bool, scope: Option<&str>) -> bool {
+    (include_docs || !is_doc_path(path)) && scope.is_none_or(|scope| path_in_scope(path, scope))
 }
 
 fn is_doc_path(rel_path: &str) -> bool {

@@ -242,22 +242,44 @@ async fn search_hybrid_with_optional_embedder(
                 semantic,
                 embedder,
             );
-            let keyword_future = async { keyword_hits(query, candidate_limit, keyword) };
-            let (semantic_hits, keyword_hits) = tokio::join!(semantic_future, keyword_future);
-            let semantic_hits = semantic_hits?;
-            let keyword_hits = keyword_hits?;
-
-            let weights = AdaptiveWeights::compute(query);
-            let hydrated =
-                hydrate_missing_keyword_content(&semantic_hits, &keyword_hits, semantic).await?;
-            Ok(
-                fuse_hits_with_weights(&semantic_hits, &keyword_hits, &hydrated, weights)
-                    .into_iter()
-                    .take(config.top_k)
-                    .collect(),
-            )
+            fuse_candidates(query, config, semantic, keyword, semantic_future).await
         }
     }
+}
+
+pub(crate) async fn search_hybrid_by_vector(
+    query: &str,
+    query_vec: &[f32],
+    top_k: usize,
+    store: &VectorStore,
+    text_index: &TextIndex,
+) -> Result<Vec<HybridResult>> {
+    let config = HybridSearchConfig::new(SearchMode::Hybrid, top_k);
+    let semantic = store.search_semantic(query_vec, config.candidate_limit(), None);
+    fuse_candidates(query, &config, store, text_index, semantic).await
+}
+
+async fn fuse_candidates(
+    query: &str,
+    config: &HybridSearchConfig,
+    semantic: &dyn SemanticRetriever,
+    keyword: &dyn KeywordRetriever,
+    semantic_future: impl Future<Output = Result<Vec<VectorSearchResult>>>,
+) -> Result<Vec<HybridResult>> {
+    let candidate_limit = config.candidate_limit();
+    let keyword_future = async { keyword_hits(query, candidate_limit, keyword) };
+    let (semantic_hits, keyword_hits) = tokio::join!(semantic_future, keyword_future);
+    let semantic_hits = semantic_hits?;
+    let keyword_hits = keyword_hits?;
+
+    let weights = AdaptiveWeights::compute(query);
+    let hydrated = hydrate_missing_keyword_content(&semantic_hits, &keyword_hits, semantic).await?;
+    Ok(
+        fuse_hits_with_weights(&semantic_hits, &keyword_hits, &hydrated, weights)
+            .into_iter()
+            .take(config.top_k)
+            .collect(),
+    )
 }
 
 fn required_embedder(embedder: Option<&dyn Embedder>) -> Result<&dyn Embedder> {
