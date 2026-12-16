@@ -25,22 +25,27 @@
 //! - Output: `outputs[0].try_extract_tensor::<f32>()? -> (&Shape, &[f32])`; the embedding dimension is the last entry of that shape.
 //! - Introspection: `session.inputs()` / `session.outputs()` yield `&[Outlet]`; `outlet.name()` drives whether we pass `token_type_ids`.
 
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use ort::session::Session;
 use ort::session::builder::GraphOptimizationLevel;
 use ort::value::Tensor;
-use tokenizers::Tokenizer;
+use tokenizers::{Encoding, Tokenizer};
 
 use crate::config::Config;
 use crate::embedder::Embedder;
 use crate::error::{Result, VektorError};
 
-/// Maximum number of texts fed to the ONNX session in a single forward pass.
-/// Bounds peak memory and tensor size; larger inputs are chunked into batches
-/// of at most this many rows. Matches the warm-up batch size in task 3.2.
+/// Maximum rows per forward pass and number of inputs held as encodings at once.
 const MAX_BATCH_SIZE: usize = 32;
+
+/// Soft limit on padded attention work (rows × sequence_length²). Allow a full
+/// batch at 512 tokens, but fewer rows when inputs are longer. This estimates
+/// relative attention pressure, not a bound on process memory. A single row
+/// can exceed the budget; it is embedded alone without further truncation.
+const PADDED_ATTENTION_WORK_BUDGET: usize = MAX_BATCH_SIZE * 512 * 512;
 
 /// Local ONNX-backed embedder.
 ///
@@ -192,24 +197,18 @@ impl OnnxEmbedder {
         self.has_token_type_ids
     }
 
-    /// Embed one batch of at most [`MAX_BATCH_SIZE`] already-prefixed texts.
+    /// Embed one batch of at most [`MAX_BATCH_SIZE`] already-tokenized texts.
     ///
-    /// Tokenizes the batch, builds the padded `input_ids` / `attention_mask`
+    /// Builds the padded `input_ids` / `attention_mask`
     /// (and `token_type_ids` when the model needs them), runs the session, then
     /// masked-mean-pools and L2-normalizes the resulting token embeddings.
     ///
     /// The session `run` is blocking; we hold the `Mutex<Session>` guard for the
     /// duration of the forward pass. The caller wraps the whole batched loop in
     /// `block_in_place` so this never starves the async runtime (see `embed`).
-    fn embed_batch(&self, texts: &[String]) -> Result<Vec<Vec<f32>>> {
-        debug_assert!(texts.len() <= MAX_BATCH_SIZE);
+    fn embed_batch(&self, encodings: &[Encoding], budget: usize) -> Result<Vec<Vec<f32>>> {
+        debug_assert!(!encodings.is_empty() && encodings.len() <= MAX_BATCH_SIZE);
         let batch_started = std::time::Instant::now();
-
-        let encodings = self
-            .tokenizer
-            .encode_batch(texts.to_vec(), true)
-            .map_err(|error| VektorError::Embedding(format!("tokenization failed: {error}")))?;
-        let tokenize_ms = batch_started.elapsed().as_millis();
 
         // Pad every row to the batch's longest sequence so the tensor is
         // rectangular. `seq_len >= 1` keeps tensor construction valid even if a
@@ -221,10 +220,20 @@ impl OnnxEmbedder {
             .unwrap_or(0)
             .max(1);
         let rows = encodings.len();
+        let attention_work = padded_attention_work(rows, seq_len);
+        debug_assert!(rows == 1 || attention_work <= budget);
+        tracing::debug!(
+            rows,
+            seq_len,
+            attention_work,
+            attention_work_budget = budget,
+            over_soft_budget = attention_work > budget,
+            "starting ONNX embedding batch"
+        );
 
         let mut input_ids: Vec<i64> = Vec::with_capacity(rows * seq_len);
         let mut attention_mask: Vec<i64> = Vec::with_capacity(rows * seq_len);
-        for enc in &encodings {
+        for enc in encodings {
             let ids = enc.get_ids();
             let mask = enc.get_attention_mask();
             for col in 0..seq_len {
@@ -305,12 +314,38 @@ impl OnnxEmbedder {
             rows,
             seq_len,
             rows_at_cap,
-            tokenize_ms,
             forward_ms,
             total_ms = batch_started.elapsed().as_millis(),
             "embed_batch profile"
         );
         Ok(vectors)
+    }
+
+    fn embed_with_budget(&self, texts: &[String], budget: usize) -> Result<Vec<Vec<f32>>> {
+        // Byte length is a cheap bucketing heuristic. The planner checks the
+        // actual tokenized width, so an unexpectedly long encoding still
+        // cannot turn a full batch into an oversized forward pass.
+        let order = length_sorted_order(texts);
+        let mut sorted_out = Vec::with_capacity(texts.len());
+        for group in order.chunks(MAX_BATCH_SIZE) {
+            let started = std::time::Instant::now();
+            let inputs: Vec<&str> = group.iter().map(|&i| texts[i].as_str()).collect();
+            let encodings = self
+                .tokenizer
+                .encode_batch(inputs, true)
+                .map_err(|error| VektorError::Embedding(format!("tokenization failed: {error}")))?;
+            let lengths: Vec<_> = encodings.iter().map(|enc| enc.get_ids().len()).collect();
+            tracing::debug!(
+                rows = encodings.len(),
+                tokenize_ms = started.elapsed().as_millis(),
+                "tokenized ONNX embedding group"
+            );
+
+            for batch in plan_batches(&lengths, budget) {
+                sorted_out.extend(self.embed_batch(&encodings[batch], budget)?);
+            }
+        }
+        Ok(restore_input_order(&order, sorted_out))
     }
 }
 
@@ -319,8 +354,8 @@ impl Embedder for OnnxEmbedder {
     /// Embed already-prefixed texts (see [`Embedder::embed`]).
     ///
     /// Empty input short-circuits without touching ONNX. Otherwise inputs are
-    /// processed in batches of at most [`MAX_BATCH_SIZE`]; each batch is
-    /// tokenized, run through the session, masked-mean-pooled, and
+    /// tokenized in small groups and divided into forward passes by both
+    /// row count and padded attention work, then masked-mean-pooled and
     /// L2-normalized.
     ///
     /// `Session::run` is blocking. On the multi-threaded runtime (the app's
@@ -334,19 +369,7 @@ impl Embedder for OnnxEmbedder {
             return Ok(Vec::new());
         }
 
-        let run_batches = || -> Result<Vec<Vec<f32>>> {
-            // Embed in length-sorted order so each ONNX batch pads only to
-            // ITS longest member (see `length_sorted_order`), then scatter
-            // results back to input positions.
-            let order = length_sorted_order(texts);
-            let sorted_texts: Vec<String> = order.iter().map(|&i| texts[i].clone()).collect();
-
-            let mut sorted_out: Vec<Vec<f32>> = Vec::with_capacity(texts.len());
-            for batch in sorted_texts.chunks(MAX_BATCH_SIZE) {
-                sorted_out.extend(self.embed_batch(batch)?);
-            }
-            Ok(restore_input_order(&order, sorted_out))
-        };
+        let run_batches = || self.embed_with_budget(texts, PADDED_ATTENTION_WORK_BUDGET);
 
         let on_multi_thread = tokio::runtime::Handle::try_current().is_ok_and(|handle| {
             handle.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread
@@ -551,6 +574,36 @@ fn max_seq_len_for_model(model_name: &str) -> usize {
     }
 }
 
+fn padded_attention_work(rows: usize, seq_len: usize) -> usize {
+    let width = seq_len.max(1); // matches tensor construction
+    rows.saturating_mul(width).saturating_mul(width)
+}
+
+/// Greedy, order-preserving partition of tokenized inputs. A row that exceeds
+/// the soft budget by itself always makes progress as a singleton.
+fn plan_batches(lengths: &[usize], budget: usize) -> Vec<Range<usize>> {
+    let mut batches = Vec::new();
+    let mut start = 0;
+    let mut width = 0;
+    for (i, &len) in lengths.iter().enumerate() {
+        let rows = i - start;
+        let next_width = width.max(len);
+        if rows > 0
+            && (rows >= MAX_BATCH_SIZE || padded_attention_work(rows + 1, next_width) > budget)
+        {
+            batches.push(start..i);
+            start = i;
+            width = len;
+        } else {
+            width = next_width;
+        }
+    }
+    if start < lengths.len() {
+        batches.push(start..lengths.len());
+    }
+    batches
+}
+
 /// Indices of `texts` sorted by ascending byte length (stable).
 ///
 /// ONNX pads every batch to its longest member and attention cost grows
@@ -641,7 +694,7 @@ fn warm_up(
 ) -> Result<Option<usize>> {
     let mut derived_dim = None;
 
-    for &batch_size in &[1usize, 32usize] {
+    for batch_size in [1, MAX_BATCH_SIZE] {
         let dim = forward_dummy(session, tokenizer, has_token_type_ids, batch_size)?;
         // Prefer the first concrete dim observed; both batches should agree.
         if derived_dim.is_none() {
@@ -679,6 +732,16 @@ fn forward_dummy(
         .max(1);
 
     let rows = encodings.len();
+    // A custom tokenizer can pad even the short dummy input to a fixed width.
+    // Skip that wide multi-row warm-up; the singleton already probed dim.
+    if rows > 1 && padded_attention_work(rows, seq_len) > PADDED_ATTENTION_WORK_BUDGET {
+        tracing::debug!(
+            rows,
+            seq_len,
+            "skipping ONNX batch warm-up over soft budget"
+        );
+        return Ok(None);
+    }
     let mut input_ids: Vec<i64> = Vec::with_capacity(rows * seq_len);
     let mut attention_mask: Vec<i64> = Vec::with_capacity(rows * seq_len);
 
@@ -1255,35 +1318,96 @@ mod tests {
         }
     }
 
-    // -----------------------------------------------------------------------
-    // Embedder::embed — empty-input short-circuit (no ONNX, no model needed)
-    // -----------------------------------------------------------------------
-
-    /// Empty input returns an empty Vec and must NOT construct/lock a session.
-    /// Building an embedder requires a model, so we exercise the documented
-    /// short-circuit contract directly: the loop body only runs for non-empty
-    /// input, so an empty slice yields an empty result without ONNX.
-    #[tokio::test(flavor = "multi_thread")]
-    async fn onnx_embedder_embed_empty_input_short_circuits() {
-        // We cannot build a real OnnxEmbedder without a downloaded model, so
-        // assert the invariant the `embed` body relies on: chunking an empty
-        // slice produces zero batches, hence zero ONNX calls.
-        let texts: Vec<String> = Vec::new();
-        let batches: Vec<&[String]> = texts.chunks(MAX_BATCH_SIZE).collect();
-        assert!(batches.is_empty());
+    #[test]
+    fn onnx_batch_planner_respects_row_limit_for_short_texts() {
+        assert!(plan_batches(&[], PADDED_ATTENTION_WORK_BUDGET).is_empty());
+        assert_eq!(
+            plan_batches(&[512; 33], PADDED_ATTENTION_WORK_BUDGET),
+            vec![0..32, 32..33]
+        );
     }
 
-    /// Batching invariant: every chunk has at most `MAX_BATCH_SIZE` rows and the
-    /// row count is preserved across chunking.
     #[test]
-    fn onnx_embedder_chunks_respect_max_batch_size() {
-        let texts: Vec<String> = (0..70).map(|i| format!("t{i}")).collect();
-        let chunks: Vec<&[String]> = texts.chunks(MAX_BATCH_SIZE).collect();
-        assert_eq!(chunks.len(), 3); // 32 + 32 + 6
-        assert!(chunks.iter().all(|c| c.len() <= MAX_BATCH_SIZE));
-        assert_eq!(chunks.iter().map(|c| c.len()).sum::<usize>(), 70);
-        assert_eq!(chunks[0].len(), 32);
-        assert_eq!(chunks[2].len(), 6);
+    fn onnx_batch_planner_uses_padded_width_not_sum_of_individual_widths() {
+        let budget = 3 * 16 * 16;
+        assert_eq!(
+            plan_batches(&[1, 3, 16], budget).as_slice(),
+            std::slice::from_ref(&(0..3))
+        );
+        assert_eq!(plan_batches(&[1, 3, 17], budget), vec![0..2, 2..3]);
+        assert_eq!(plan_batches(&[1, 3, 16, 1], budget), vec![0..3, 3..4]);
+        assert_eq!(plan_batches(&[0, 0], 1), vec![0..1, 1..2]);
+    }
+
+    #[test]
+    fn onnx_batch_planner_isolates_oversized_rows_and_keeps_order() {
+        let lengths = [8, 33, 34, 1, 8, usize::MAX, 8];
+        let budget = 1000;
+        let batches = plan_batches(&lengths, budget);
+        assert_eq!(batches, vec![0..1, 1..2, 2..3, 3..5, 5..6, 6..7]);
+        assert_eq!(
+            batches.into_iter().flatten().collect::<Vec<_>>(),
+            (0..lengths.len()).collect::<Vec<_>>()
+        );
+        assert_eq!(padded_attention_work(32, usize::MAX), usize::MAX);
+    }
+
+    #[test]
+    fn onnx_batch_planner_splits_reconstructed_wide_jina_batch() {
+        // Model a failing pass by its padded shape, not its original texts.
+        let lengths = [1823; 32];
+        let batches = plan_batches(&lengths, PADDED_ATTENTION_WORK_BUDGET);
+        assert_eq!(batches.len(), 16);
+        assert!(batches.iter().all(|batch| batch.len() == 2));
+    }
+
+    #[test]
+    #[ignore = "requires the default Jina model; run after `vektor models download`"]
+    fn onnx_embedder_adaptive_real_model_matches_singletons() {
+        let config = Config::load(None).expect("load config");
+        let embedder = OnnxEmbedder::new(&config).expect("construct onnx embedder");
+        assert_eq!(embedder.name(), Config::default().embedding.onnx_model);
+        let docs = [
+            "fn parse_timestamp() { let unix_seconds = 0; }",
+            "fn add(a: i32, b: i32) -> i32 { a + b }",
+            "fn main() { println!(\"hello\"); }",
+            "fn shutdown() { drop(socket_listener); }",
+        ];
+        let texts: Vec<_> = docs
+            .iter()
+            .map(|doc| format!("{}{doc}", embedder.doc_prefix()))
+            .collect();
+        let order = length_sorted_order(&texts);
+        let inputs: Vec<_> = order.iter().map(|&i| texts[i].as_str()).collect();
+        let encodings = embedder
+            .tokenizer
+            .encode_batch(inputs, true)
+            .expect("tokenize docs");
+        let widths: Vec<_> = encodings.iter().map(|enc| enc.get_ids().len()).collect();
+        let widest = *widths.iter().max().expect("nonempty");
+        // Force a boundary dictated by real token widths rather than row count.
+        let budget = padded_attention_work(2, widest);
+        let batches = plan_batches(&widths, budget);
+        assert!(batches.len() > 1 && batches.iter().any(|b| b.len() > 1));
+        let vectors = embedder
+            .embed_with_budget(&texts, budget)
+            .expect("embed docs");
+        assert_eq!(vectors.len(), docs.len());
+        for (text, vector) in texts.iter().zip(&vectors) {
+            let singleton = embedder
+                .embed_with_budget(std::slice::from_ref(text), budget)
+                .expect("embed singleton");
+            assert_eq!(vector.len(), 768);
+            assert!(vector.iter().all(|x| x.is_finite()));
+            let norm_sq = vector.iter().map(|x| x * x).sum::<f32>();
+            let dot = vector
+                .iter()
+                .zip(&singleton[0])
+                .map(|(x, y)| x * y)
+                .sum::<f32>();
+            assert!((norm_sq - 1.0).abs() < 1e-5, "norm²={norm_sq}");
+            assert!(dot > 0.99999, "batch and singleton cosine: {dot}");
+        }
     }
 
     /// Full real-model embed smoke test: prefix-through-tokenization plus the
