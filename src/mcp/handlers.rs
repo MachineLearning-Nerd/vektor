@@ -507,6 +507,25 @@ pub(crate) async fn handle_search_code_with_state(
     }
 }
 
+pub(crate) async fn handle_resolve_python_symbol(
+    args: Option<JsonObject>,
+    config: Config,
+) -> Value {
+    let result = tokio::task::spawn_blocking(move || {
+        let args = args.ok_or("missing arguments")?;
+        if args.values().any(Value::is_null) {
+            return Err("null arguments are not supported");
+        }
+        let request =
+            serde_json::from_value::<crate::context::symbol::Request>(Value::Object(args))
+                .map_err(|_| "expected path, file, symbol and valid options")?;
+        request.resolve(&config)
+    })
+    .await
+    .unwrap_or(Err("symbol lookup unavailable"));
+    result.unwrap_or_else(|error| json!({"status": "error", "error": error}))
+}
+
 pub(crate) async fn handle_get_context_for_error(
     args: Option<JsonObject>,
     config: Config,

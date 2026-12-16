@@ -100,7 +100,8 @@ fn mcp_stdio_initialize_list_and_call() {
             "index_codebase",
             "search_code",
             "get_context_for_prompt",
-            "get_context_for_error"
+            "get_context_for_error",
+            "resolve_python_symbol"
         ]
     );
     assert_tool_schema_property(tools, "index_codebase", "force_full");
@@ -184,6 +185,24 @@ fn mcp_stdio_initialize_list_and_call() {
         assert!(evidence["content"].as_str().unwrap().contains(expected));
         assert!(result["metadata"]["tokens_used"].as_u64().unwrap() <= 32);
     }
+    std::fs::write(&source, "class Order:\n    def save(self): return 1\nclass Invoice:\n    def save(self): return 1\n").unwrap();
+    send(
+        &mut stdin,
+        json!({
+            "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+            "params": {"name":"resolve_python_symbol", "arguments":{
+                "path":project.path(), "file":"app.py", "symbol":"Invoice.save"
+            }}
+        }),
+    );
+    let response = read_response(&line_rx, "Python definition");
+    let result = &response["result"]["structuredContent"];
+    assert_eq!(result["status"], "resolved");
+    assert_eq!(result["context"][0]["lines"], "4-4");
+    assert_eq!(
+        result["context"][0]["content"],
+        "    def save(self): return 1"
+    );
     drop(stdin);
     wait_or_kill(&mut child);
     reader_handle.join().expect("stdout reader join");

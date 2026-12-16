@@ -3,7 +3,7 @@ use std::{
     collections::{BTreeSet, HashMap, HashSet},
     fs::File,
     io::Read,
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
     sync::LazyLock,
 };
 
@@ -15,7 +15,7 @@ use super::{assembler::allows_context_path, budget::TokenCounter};
 use crate::{
     chunker::{Language, parse_ast},
     config::Config,
-    discovery::discover_files,
+    discovery::{discover_files, relative},
     secrets::SecretDetector,
 };
 
@@ -183,17 +183,6 @@ impl Request {
         }
         pack(&files, anchors, budget, max_files, gaps)
     }
-}
-
-fn relative(s: &str) -> bool {
-    !s.trim().is_empty()
-        && !s.chars().any(char::is_control)
-        && s.len() <= 1024
-        && !s.contains(['\\', ':'])
-        && s.split('/').all(|p| !p.is_empty() && p != "." && p != "..")
-        && Path::new(s)
-            .components()
-            .all(|c| matches!(c, Component::Normal(_)))
 }
 
 #[derive(PartialEq)]
