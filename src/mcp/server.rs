@@ -130,6 +130,11 @@ impl ServerHandler for VektorServer {
                 self.status_tracker.clone(),
             )
             .await),
+            "get_context_for_error" => Ok(handlers::handle_get_context_for_error(
+                request.arguments,
+                self.config.clone(),
+            )
+            .await),
             other => Err(ErrorData::invalid_params(
                 format!("unknown tool: {other}"),
                 None,

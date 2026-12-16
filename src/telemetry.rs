@@ -10,7 +10,11 @@ pub fn init(verbose: u8, format: Format) {
     let filter = EnvFilter::try_from_env("VEKTOR_LOG")
         .unwrap_or_else(|_| EnvFilter::new(format!("vektor={}", default_level_directive(verbose))));
 
-    let registry = tracing_subscriber::registry().with(filter);
+    // rmcp logs complete request arguments and responses at debug and trace.
+    let privacy = tracing_subscriber::filter::filter_fn(|meta| {
+        !meta.target().starts_with("rmcp::") || *meta.level() <= tracing::Level::INFO
+    });
+    let registry = tracing_subscriber::registry().with(filter).with(privacy);
 
     match format {
         Format::Pretty => {
