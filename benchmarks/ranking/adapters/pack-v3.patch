@@ -1,0 +1,140 @@
+diff --git a/src/context/rendered.rs b/src/context/rendered.rs
+index d88c6cf..7ed7a7b 100644
+--- a/src/context/rendered.rs
++++ b/src/context/rendered.rs
+@@ -51,6 +51,7 @@ pub(super) fn pack(
+     let mut packed = Vec::new();
+     let mut files = HashSet::new();
+     let mut tokens = 0;
++    let mut prefix_tokens = 0;
+     let mut budget_excluded = false;
+     if limit == 0 || max_files == 0 {
+         return Ok((packed, 0, false));
+@@ -71,6 +72,26 @@ pub(super) fn pack(
+         }
+         let n = lines.len();
+         let old_len = packet.len();
++        // cl100k's ordinary regex cannot span the *last* LF of the
++        // separator and a non-whitespace path. Price both LFs with the
++        // previous packet (its trailing spaces/punctuation can merge).
++        let offset = if old_len == 0 || chunk.rel_path.starts_with(char::is_whitespace) {
++            0
++        } else {
++            old_len + 2
++        };
++        let base = if offset == 0 { 0 } else { prefix_tokens };
++        // A nonblank citation needs at least a path, start, hyphen, end,
++        // newline and source. The numeric fields are separate regex pieces.
++        if limit.saturating_sub(base) < 64 {
++            let fixed =
++                TokenCounter::count_exact(&format!("{}:{}-", chunk.rel_path, chunk.lines.0))?;
++            let end_digits = chunk.lines.0.ilog10() as usize / 3 + 1;
++            if base + fixed + end_digits + 2 > limit {
++                budget_excluded = true;
++                continue;
++            }
++        }
+         let mut count = |len: usize| -> Result<usize> {
+             packet.truncate(old_len);
+             let end = chunk.lines.0 + len as u64 - 1;
+@@ -81,7 +102,7 @@ pub(super) fn pack(
+                 end,
+                 &lines[..len].join("\n"),
+             );
+-            TokenCounter::count_exact(&packet)
++            Ok(base + TokenCounter::count_exact(&packet[offset..])?)
+         };
+
+         // BPE token counts are not monotone at every boundary. This bounded
+@@ -106,6 +127,9 @@ pub(super) fn pack(
+             continue;
+         }
+         tokens = count(keep)?;
++        packet.push_str("\n\n");
++        prefix_tokens = base + TokenCounter::count_exact(&packet[offset..])?;
++        packet.truncate(packet.len() - 2);
+         debug_assert!(tokens <= limit, "only a measured fit may be returned");
+         chunk.content = lines[..keep].join("\n");
+         if keep < n {
+@@ -118,6 +142,12 @@ pub(super) fn pack(
+         packed.push(chunk);
+     }
+
++    // Fail closed if a future tokenizer change invalidates this split.
++    if !packet.is_empty() && TokenCounter::count_exact(&packet)? != tokens {
++        return Err(crate::error::VektorError::Embedding(
++            "rendered token count mismatch".into(),
++        ));
++    }
+     Ok((packed, tokens, budget_excluded))
+ }
+
+@@ -235,4 +265,68 @@ mod tests {
+         assert!(tiny.is_empty());
+         assert_eq!(tokens, 0);
+     }
++
++    #[test]
++    fn cl100k_separator_and_header_bound_match_whole_packet() {
++        // This tests the tokenizer contract that makes cached-prefix pricing
++        // possible, including tails that merge with one or both LFs.
++        for tail in [
++            "x", ";\n", "\t \n\n", "!!!", "\r\n  ", "🙏", "\u{a0}", "\u{200b}",
++        ] {
++            let prefix = format!("a:1-1\n{tail}\n\n");
++            let prefix_count = TokenCounter::count_exact(&prefix).unwrap();
++            for path in ["src/a.rs", "૧.py", "中/🙂", "a---", "42", ".git.ignore"] {
++                for start in [1u64, 999, 1_000, 999_999, u64::MAX - 2] {
++                    let header = TokenCounter::count_exact(&format!("{path}:{start}-")).unwrap();
++                    for body in ["a", "\n  3", "!!", "\tગુજરાતી"] {
++                        let suffix = format!("{path}:{start}-{}\n{body}", start + 1);
++                        let all = TokenCounter::count_exact(&format!("{prefix}{suffix}")).unwrap();
++                        assert_eq!(
++                            all,
++                            prefix_count + TokenCounter::count_exact(&suffix).unwrap()
++                        );
++                        assert!(all >= prefix_count + header + start.ilog10() as usize / 3 + 3);
++                    }
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn early_rejection_does_not_block_a_shorter_header_or_change_gap_reason() {
++        let first = chunk("a", 1, 1, "line!");
++        let small = chunk("b", 1, 1, "z");
++        let cost = count(&[first.clone(), small.clone()]);
++        let huge_path = chunk(
++            &format!("{}long.py", "word/".repeat(100)),
++            999_999,
++            999_999,
++            "x",
++        );
++        let (packed, tokens, excluded) =
++            pack(vec![first.clone(), huge_path, small.clone()], cost, 2).unwrap();
++        assert_eq!(packed, [first, small]);
++        assert_eq!(tokens, cost);
++        assert!(excluded);
++    }
++
++    #[test]
++    fn mixed_paths_always_match_exact_whole_packet_when_trimmed() {
++        let candidates = vec![
++            chunk("a", 1, 1, "x!"),
++            chunk(" \u{a0} spaced", 99, 100, "a\nb"),
++            chunk("દ/test.py", 999, 1000, "😃\n...\nℤ"),
++            chunk("z.py", 7, 8, "t\n\n"),
++        ];
++        for limit in 1..80 {
++            let (packed, tokens, _) = pack(candidates.clone(), limit, 4).unwrap();
++            let full = packed
++                .iter()
++                .map(|c| format!("{}:{}-{}\n{}", c.rel_path, c.lines.0, c.lines.1, c.content))
++                .collect::<Vec<_>>()
++                .join("\n\n");
++            assert_eq!(tokens, TokenCounter::count_exact(&full).unwrap());
++            assert!(tokens <= limit);
++        }
++    }
+ }
