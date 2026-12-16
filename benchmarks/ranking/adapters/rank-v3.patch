@@ -1,0 +1,778 @@
+diff --git a/src/context/assembler.rs b/src/context/assembler.rs
+index 88517c3..34bfbe8 100644
+--- a/src/context/assembler.rs
++++ b/src/context/assembler.rs
+@@ -107,15 +107,31 @@ impl ContextAssembler {
+         let mut threshold_filtered = false;
+         let mut direct = Vec::new();
+
++        #[cfg(feature = "ranking-trace")]
++        let mut fallback = Vec::new();
+         for mut result in results {
+             result.relevance_score = normalized_score(result.relevance_score, max_raw_score);
+             if result.relevance_score < config.min_relevance {
+                 threshold_filtered = true;
++                #[cfg(feature = "ranking-trace")]
++                if matches!(
++                    &config.benchmark,
++                    Some((super::selector::Selector::Rescue, _))
++                ) {
++                    fallback.push(result);
++                }
+                 continue;
+             }
+             direct.push(result);
+         }
+
++        #[cfg(feature = "ranking-trace")]
++        let threshold_spans = config.benchmark.as_ref().map(|_| {
++            direct
++                .iter()
++                .map(|r| (r.rel_path.clone(), r.start_line, r.end_line))
++                .collect::<Vec<_>>()
++        });
+         let before_dedup = direct.len();
+         if config.deduplicate {
+             direct = Deduplicator::deduplicate(direct);
+@@ -152,6 +168,28 @@ impl ContextAssembler {
+                 .then_with(|| left.lines.cmp(&right.lines))
+         });
+
++        #[cfg(feature = "ranking-trace")]
++        let trace = config.benchmark.as_ref().zip(threshold_spans).map(
++            |((selector, query), mut threshold_spans)| {
++                selector.rank(query, &mut chunks);
++                let rescued_spans =
++                    super::selector::rescue(query, &fallback, config.min_relevance, &mut chunks);
++                threshold_spans.extend(
++                    rescued_spans
++                        .iter()
++                        .map(|(p, a, b, _, _)| (p.clone(), *a, *b)),
++                );
++                super::selector::Trace {
++                    rescued_spans,
++                    threshold_spans,
++                    prepack_spans: chunks
++                        .iter()
++                        .map(|c| (c.rel_path.clone(), c.lines.0, c.lines.1))
++                        .collect(),
++                }
++            },
++        );
++
+         let (allocated, rendered_budget, budget_excluded) = match config.budget_mode {
+             BudgetMode::Source => (allocate_budget(chunks, config)?, None, false),
+             BudgetMode::Rendered => {
+@@ -226,11 +264,13 @@ impl ContextAssembler {
+             index_status: self.index_status.clone(),
+             index_coverage_pct: self.index_coverage_pct,
+             cache_hit: self.cache_hit,
++            #[cfg(feature = "ranking-trace")]
++            trace,
+         })
+     }
+ }
+
+-fn context_chunk_from_hybrid(result: HybridResult) -> ContextChunk {
++pub(super) fn context_chunk_from_hybrid(result: HybridResult) -> ContextChunk {
+     ContextChunk {
+         chunk_id: result.chunk_id,
+         content: result.content,
+@@ -601,6 +641,8 @@ mod tests {
+             deduplicate: true,
+             include_docs: true,
+             scope: None,
++            #[cfg(feature = "ranking-trace")]
++            benchmark: None,
+         }
+     }
+
+@@ -637,6 +679,131 @@ mod tests {
+         }
+     }
+
++    #[cfg(feature = "ranking-trace")]
++    #[tokio::test]
++    async fn trials_reorder_only_eligible_source_after_recency_before_packing() {
++        use crate::context::selector::Selector;
++        let assembler = ContextAssembler::with_now_and_status(1_700_000_100, "full");
++        let mut cfg = config();
++        cfg.budget_mode = BudgetMode::Rendered;
++        cfg.include_docs = false;
++        cfg.scope = Some("src".to_string());
++        cfg.max_files = 1;
++        let mut results = vec![
++            hit("outside", "other.rs", 1, 1, 99.0),
++            hit("excluded", "src/README.md", 1, 1, 88.0),
++            hit("best", "src/a.rs", 1, 1, 10.0),
++            hit("overlap", "src/a.rs", 1, 1, 9.0),
++            hit("second", "src/a.rs", 2, 2, 8.0),
++            hit("evidence", "src/b.rs", 7, 7, 6.0),
++            hit("weak", "src/c.rs", 1, 1, 1.0),
++        ];
++        for result in &mut results {
++            result.content = match result.chunk_id.as_str() {
++                "best" => "exact_match stale_header\nfn first() {}",
++                "second" => "fn second() {}",
++                _ => "fn exact_match() {}",
++            }
++            .to_string();
++        }
++        let control = assembler
++            .assemble::<FakeRelatedStore>(results.clone(), &cfg, None)
++            .await
++            .unwrap();
++        assert_eq!(control.files_included, ["src/a.rs"]);
++        assert!(control.trace.is_none());
++        for arm in [Selector::Baseline, Selector::Lexical, Selector::File] {
++            cfg.benchmark = Some((arm, "exact_match".into()));
++            let result = assembler
++                .assemble::<FakeRelatedStore>(results.clone(), &cfg, None)
++                .await
++                .unwrap();
++            let trace = result.trace.unwrap();
++            assert_eq!(trace.threshold_spans.len(), 4);
++            assert_eq!(trace.prepack_spans.len(), 3);
++            assert!(
++                trace
++                    .threshold_spans
++                    .iter()
++                    .all(|(p, _, _)| p == "src/a.rs" || p == "src/b.rs")
++            );
++            assert_eq!(result.chunks_deduplicated, 1);
++            if arm == Selector::Baseline {
++                assert_eq!(control.chunks, result.chunks);
++            } else {
++                assert_eq!(trace.prepack_spans[0], ("src/b.rs".into(), 7, 7));
++                assert_eq!(result.files_included, ["src/b.rs"]);
++                assert_eq!(result.chunks[0].content, "fn exact_match() {}");
++                assert_eq!(result.chunks[0].lines, (7, 7));
++            }
++        }
++    }
++
++    #[cfg(feature = "ranking-trace")]
++    #[tokio::test]
++    async fn file_trial_alternates_distinct_leaders_with_global_fallback() {
++        use crate::context::selector::Selector;
++        let assembler = ContextAssembler::with_now_and_status(1_700_000_100, "full");
++        let mut cfg = config();
++        cfg.budget_mode = BudgetMode::Rendered;
++        cfg.min_relevance = 0.0;
++        let results = [
++            "first",
++            "second",
++            "third",
++            "alpha_hit",
++            "beta_hit",
++            "gamma_hit",
++        ]
++        .into_iter()
++        .enumerate()
++        .map(|(i, id)| {
++            let mut x = hit(
++                id,
++                if i < 3 {
++                    "global.rs"
++                } else if i < 5 {
++                    "a.rs"
++                } else {
++                    "b.rs"
++                },
++                i as u64 + 1,
++                i as u64 + 1,
++                10.0 - i as f32,
++            );
++            x.content = format!("fn {id}() {{}}");
++            x
++        })
++        .collect::<Vec<_>>();
++        for (arm, query, expected) in [
++            (
++                Selector::Lexical,
++                "alpha_hit beta_hit gamma_hit",
++                [3, 4, 5, 0, 1, 2],
++            ),
++            (
++                Selector::File,
++                "alpha_hit beta_hit gamma_hit",
++                [3, 0, 5, 1, 2, 4],
++            ),
++            (Selector::File, "absent_signal", [0, 1, 2, 3, 4, 5]),
++        ] {
++            cfg.benchmark = Some((arm, query.into()));
++            let result = assembler
++                .assemble::<FakeRelatedStore>(results.clone(), &cfg, None)
++                .await
++                .unwrap();
++            assert_eq!(
++                result
++                    .chunks
++                    .iter()
++                    .map(|c| c.lines.0 as usize - 1)
++                    .collect::<Vec<_>>(),
++                expected
++            );
++        }
++    }
++
+     #[tokio::test]
+     async fn assemble_pipeline_order() {
+         let assembler = ContextAssembler::with_now_and_status(1_700_000_100, "full");
+@@ -953,4 +1120,67 @@ mod tests {
+         assert!(package.total_tokens <= config.token_budget);
+         assert!(package.budget_used_pct <= 100.0);
+     }
++
++    #[cfg(feature = "ranking-trace")]
++    #[tokio::test]
++    async fn rescue_interleaves_only_disjoint_passing_matches_and_respects_scope() {
++        use crate::context::selector::Selector;
++        let assembler = ContextAssembler::with_now_and_status(1_700_000_100, "full");
++        let mut cfg = config();
++        cfg.budget_mode = BudgetMode::Rendered;
++        cfg.include_docs = false;
++        cfg.scope = Some("src".to_string());
++        cfg.benchmark = Some((Selector::Rescue, "ledger balance amount".into()));
++        let mut results = vec![
++            hit("first", "src/ledger.rs", 1, 1, 10.0),
++            hit("second", "src/global.rs", 1, 1, 5.5),
++            hit("third", "src/global.rs", 2, 2, 5.1),
++            hit("overlap", "src/ledger.rs", 1, 1, 2.0),
++            hit("bonus1", "src/ledger.rs", 3, 3, 1.0),
++            hit("bonus2", "src/ledger.rs", 4, 4, 1.0),
++            hit("capped", "src/ledger.rs", 5, 5, 1.0),
++            hit("symbol", "src/other.rs", 7, 7, 1.0),
++            hit("outside", "other/ledger.rs", 3, 3, 1.0),
++            hit("docs", "src/ledger.md", 4, 4, 1.0),
++            hit("header", "src/balance.rs", 9, 9, 1.0),
++            hit("unrelated", "src/unknown.rs", 6, 6, 1.0),
++        ];
++        for hit in &mut results {
++            hit.content = if hit.chunk_id == "header" {
++                "balance amount\namount".into()
++            } else {
++                "balance amount".into()
++            };
++            if hit.chunk_id == "symbol" {
++                hit.symbol_name = Some("ledger".into());
++            }
++        }
++        let p = assembler
++            .assemble::<FakeRelatedStore>(results.clone(), &cfg, None)
++            .await
++            .unwrap();
++        let trace = p.trace.unwrap();
++        assert_eq!(trace.rescued_spans.len(), 3);
++        assert_eq!(trace.threshold_spans.len(), 6);
++        assert!(
++            trace
++                .rescued_spans
++                .iter()
++                .all(|(_, _, _, old, new)| *old < 0.5 && *new >= 0.5)
++        );
++        assert_eq!(
++            p.chunks
++                .iter()
++                .map(|x| x.chunk_id.as_str())
++                .collect::<Vec<_>>(),
++            ["first", "bonus1", "second", "bonus2", "third", "symbol"]
++        );
++        cfg.min_relevance = 0.9;
++        let strict = assembler
++            .assemble::<FakeRelatedStore>(results, &cfg, None)
++            .await
++            .unwrap();
++        assert_eq!(strict.chunks.len(), 1);
++        assert!(strict.trace.unwrap().rescued_spans.is_empty());
++    }
+ }
+diff --git a/src/context/mod.rs b/src/context/mod.rs
+index 30437f1..28f9f72 100644
+--- a/src/context/mod.rs
++++ b/src/context/mod.rs
+@@ -6,4 +6,6 @@ pub(crate) mod expander;
+ pub(crate) mod failure;
+ pub(crate) mod recency;
+ mod rendered;
++#[cfg(feature = "ranking-trace")]
++pub(crate) mod selector;
+ pub(crate) mod types;
+diff --git a/src/context/rendered.rs b/src/context/rendered.rs
+index 7ed7a7b..bee5ea9 100644
+--- a/src/context/rendered.rs
++++ b/src/context/rendered.rs
+@@ -27,7 +27,7 @@ fn append(out: &mut String, path: &str, start: u64, end: u64, content: &str) {
+ // The existing index stores a window of cited source with optional extra AST
+ // header lines in front. Keep the exact final number of cited lines, including
+ // empty final lines, and never let the header count as cited source.
+-fn source_lines(chunk: &ContextChunk) -> Option<Vec<&str>> {
++pub(super) fn source_lines(chunk: &ContextChunk) -> Option<Vec<&str>> {
+     let expected = chunk.lines.1.checked_sub(chunk.lines.0)?.checked_add(1)?;
+     let expected = usize::try_from(expected).ok()?;
+     if chunk.lines.0 == 0 || !valid_path(&chunk.rel_path) {
+diff --git a/src/context/selector.rs b/src/context/selector.rs
+new file mode 100644
+index 0000000..92185f1
+--- /dev/null
++++ b/src/context/selector.rs
+@@ -0,0 +1,274 @@
++//! Benchmark-only selectors. The two permutations leave retrieval scores
++//! untouched. Rescue adds disjoint exact-name hits from the same scoped
++//! pool using its own thresholded relevance, before the normal packer.
++use std::collections::{HashMap, HashSet};
++
++use super::{rendered::source_lines, types::ContextChunk};
++use serde::{Deserialize, Serialize};
++
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
++#[serde(rename_all = "lowercase")]
++pub(crate) enum Selector {
++    #[default]
++    Baseline,
++    Lexical,
++    File,
++    Rescue,
++}
++
++pub(crate) type Span = (String, u64, u64);
++
++#[derive(Clone, Debug, PartialEq)]
++pub(crate) struct Trace {
++    pub(crate) rescued_spans: Vec<Rescue>,
++    pub(crate) threshold_spans: Vec<Span>,
++    pub(crate) prepack_spans: Vec<Span>,
++}
++
++impl Selector {
++    pub(super) fn rank(self, query: &str, chunks: &mut [ContextChunk]) {
++        if matches!(self, Self::Baseline | Self::Rescue) || chunks.len() < 2 {
++            return;
++        }
++        let scores = lexical_scores(query, chunks);
++        let mut order: Vec<_> = (0..chunks.len()).collect();
++        order.sort_by(|&a, &b| scores[b].total_cmp(&scores[a]));
++        if self == Self::File {
++            order = interleave_leaders(chunks, &scores, &order);
++        }
++        // Invert the permutation, then move each chunk into its destination.
++        let mut dest = vec![0; order.len()];
++        for (rank, i) in order.into_iter().enumerate() {
++            dest[i] = rank;
++        }
++        for i in 0..dest.len() {
++            while dest[i] != i {
++                let target = dest[i];
++                chunks.swap(i, target);
++                dest.swap(i, target);
++            }
++        }
++    }
++}
++
++// Alternate the best lexical hit from each distinct file with the next
++// unselected global result. Exhausted lanes yield all slots to the other.
++fn interleave_leaders(chunks: &[ContextChunk], scores: &[f64], order: &[usize]) -> Vec<usize> {
++    let mut files = HashSet::new();
++    let mut leaders = order
++        .iter()
++        .copied()
++        .take_while(|&i| scores[i] > 0.0)
++        .filter(|&i| files.insert(&chunks[i].rel_path));
++    let mut global = 0..chunks.len();
++    let mut used = vec![false; chunks.len()];
++    let mut merged = Vec::with_capacity(chunks.len());
++    while merged.len() < chunks.len() {
++        if let Some(i) = leaders.find(|&i| !used[i]) {
++            used[i] = true;
++            merged.push(i);
++        }
++        if let Some(i) = global.find(|&i| !used[i]) {
++            used[i] = true;
++            merged.push(i);
++        }
++    }
++    merged
++}
++
++fn words(text: &str) -> impl Iterator<Item = &str> {
++    text.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
++        .filter(|s| (3..=64).contains(&s.len()) && !s.as_bytes()[0].is_ascii_digit())
++}
++
++// One bit per distinct query identifier; repeated boilerplate on a line
++// cannot inflate its score. Keep both query work and per-line state bounded.
++fn lexical_scores(query: &str, chunks: &[ContextChunk]) -> Vec<f64> {
++    let mut vocab = HashMap::new();
++    let mut identifiers = 0u64;
++    for word in words(&query[..query.floor_char_boundary(16_384)]) {
++        let key = word.to_ascii_lowercase();
++        if matches!(
++            key.as_str(),
++            "the"
++                | "for"
++                | "and"
++                | "from"
++                | "with"
++                | "that"
++                | "return"
++                | "def"
++                | "assert"
++                | "true"
++                | "false"
++                | "none"
++                | "this"
++                | "not"
++                | "self"
++        ) {
++            continue;
++        }
++        let next = vocab.len();
++        let bit = *vocab.entry(key).or_insert(1u64 << next);
++        if word.contains('_') || word.bytes().skip(1).any(|b| b.is_ascii_uppercase()) {
++            identifiers |= bit;
++        }
++        if vocab.len() == 64 {
++            break;
++        }
++    }
++    if vocab.is_empty() {
++        return vec![0.0; chunks.len()];
++    }
++    let mut df = [0usize; 64];
++    let mut total = 0usize;
++    let hits = chunks
++        .iter()
++        .map(|chunk| {
++            source_lines(chunk)
++                .unwrap_or_default()
++                .into_iter()
++                .filter_map(|line| {
++                    total += 1;
++                    let lower = line.to_ascii_lowercase();
++                    let mask = words(&lower)
++                        .filter_map(|word| vocab.get(word))
++                        .fold(0u64, |a, b| a | b);
++                    for i in bits(mask) {
++                        df[i] += 1;
++                    }
++                    (mask != 0).then_some(mask)
++                })
++                .collect::<Vec<_>>()
++        })
++        .collect::<Vec<_>>();
++    let mut rare = 0u64;
++    let mut weight = [0.0; 64];
++    for (i, count) in df.into_iter().enumerate() {
++        if count != 0 && count <= total / 2 {
++            rare |= 1u64 << i;
++            weight[i] = 1.0 + ((total + 1) as f64 / (count + 1) as f64).ln();
++        }
++    }
++    hits.iter()
++        .map(|lines| {
++            lines
++                .iter()
++                .map(|m| m & rare)
++                .filter(|m| m.count_ones() >= 2 || m & identifiers != 0)
++                .map(|m| bits(m).map(|i| weight[i]).sum::<f64>())
++                .fold(0.0_f64, f64::max)
++        })
++        .collect()
++}
++
++fn bits(mut mask: u64) -> impl Iterator<Item = usize> {
++    std::iter::from_fn(move || {
++        if mask == 0 {
++            return None;
++        }
++        let i = mask.trailing_zeros() as usize;
++        mask &= mask - 1;
++        Some(i)
++    })
++}
++
++// A separate, bounded lexical confidence channel for the benchmark. Keep
++// hybrid survivors untouched. Count matches only in the actual source window,
++// never in an AST prefix, and require both a name and local corroboration.
++pub(crate) type Rescue = (String, u64, u64, f32, f32);
++
++pub(super) fn rescue(
++    query: &str,
++    hits: &[crate::search::hybrid::HybridResult],
++    threshold: f32,
++    chunks: &mut Vec<ContextChunk>,
++) -> Vec<Rescue> {
++    use std::path::Path;
++    if hits.is_empty() {
++        return Vec::new();
++    }
++    let terms = words(&query[..query.floor_char_boundary(16_384)])
++        .filter(|w| w.len() >= 4)
++        .map(str::to_ascii_lowercase)
++        .take(256)
++        .collect::<HashSet<_>>();
++    let mut options = Vec::new();
++    for (i, hit) in hits.iter().enumerate() {
++        let stem = Path::new(&hit.rel_path)
++            .file_stem()
++            .and_then(|s| s.to_str())
++            .unwrap_or_default();
++        let symbol = hit.symbol_name.as_deref().unwrap_or_default();
++        let matches = |word: &str| terms.contains(&word.to_ascii_lowercase());
++        let name = usize::from(matches(stem)) + usize::from(matches(symbol));
++        if name == 0 {
++            continue;
++        }
++        let Some(n) = hit
++            .end_line
++            .checked_sub(hit.start_line)
++            .and_then(|n| n.checked_add(1))
++        else {
++            continue;
++        };
++        let support = hit
++            .content
++            .rsplit('\n')
++            .take(n as usize)
++            .map(|line| {
++                words(line)
++                    .filter(|word| matches(word))
++                    .map(str::to_ascii_lowercase)
++                    .collect::<HashSet<_>>()
++                    .len()
++            })
++            .max()
++            .unwrap_or(0);
++        if support < 2 {
++            continue;
++        }
++        let evidence = (name + support) as f32;
++        let confidence = evidence / (evidence + 2.0);
++        if confidence >= threshold {
++            options.push((i, confidence));
++        }
++    }
++    options.sort_by(|a, b| b.1.total_cmp(&a.1));
++    let mut counts = HashMap::new();
++    let mut rescued = Vec::new();
++    for (i, confidence) in options {
++        let hit = &hits[i];
++        if chunks.iter().any(|c| {
++            c.rel_path == hit.rel_path && c.lines.0 <= hit.end_line && c.lines.1 >= hit.start_line
++        }) {
++            continue;
++        }
++        let mut chunk = super::assembler::context_chunk_from_hybrid(hit.clone());
++        if source_lines(&chunk).is_none() {
++            continue;
++        }
++        let count = counts.entry(hit.rel_path.clone()).or_insert(0);
++        if *count >= 2 {
++            continue;
++        }
++        *count += 1;
++        rescued.push((
++            hit.rel_path.clone(),
++            hit.start_line,
++            hit.end_line,
++            hit.relevance_score,
++            confidence,
++        ));
++        chunk.relevance_score = confidence;
++        chunk.reason = "Exact name and local query evidence (benchmark rescue)".into();
++        // Insert only after normal dedup, expansion and recency sorting.
++        // Preserve every global chunk and reserve alternate slots for it.
++        let slot = (2 * rescued.len() - 1).min(chunks.len());
++        chunks.insert(slot, chunk);
++        if rescued.len() == 8 {
++            break;
++        }
++    }
++    rescued
++}
+diff --git a/src/context/types.rs b/src/context/types.rs
+index 2a28b40..5930035 100644
+--- a/src/context/types.rs
++++ b/src/context/types.rs
+@@ -24,6 +24,8 @@ pub(crate) struct AssemblyConfig {
+     pub(crate) deduplicate: bool,
+     pub(crate) include_docs: bool,
+     pub(crate) scope: Option<String>,
++    #[cfg(feature = "ranking-trace")]
++    pub(crate) benchmark: Option<(super::selector::Selector, String)>,
+ }
+
+ #[allow(dead_code)]
+@@ -44,6 +46,8 @@ pub(crate) struct ContextPackage {
+     pub(crate) index_status: String,
+     pub(crate) index_coverage_pct: f64,
+     pub(crate) cache_hit: bool,
++    #[cfg(feature = "ranking-trace")]
++    pub(crate) trace: Option<super::selector::Trace>,
+ }
+
+ #[allow(dead_code)]
+diff --git a/src/mcp/handlers.rs b/src/mcp/handlers.rs
+index 2df2aeb..401a0a4 100644
+--- a/src/mcp/handlers.rs
++++ b/src/mcp/handlers.rs
+@@ -999,6 +999,10 @@ async fn assemble_context_from_results(
+         deduplicate: true,
+         include_docs: request.include_docs,
+         scope: request.scope.clone(),
++        #[cfg(feature = "ranking-trace")]
++        benchmark: request
++            .benchmark
++            .map(|selector| (selector, request.query.clone())),
+     };
+     let assembler = ContextAssembler::with_status(&health.status).with_metadata(
+         run.search_time_ms,
+@@ -1053,6 +1057,10 @@ async fn run_context_with_embedder_cached(
+         deduplicate: true,
+         include_docs: request.include_docs,
+         scope: request.scope.clone(),
++        #[cfg(feature = "ranking-trace")]
++        benchmark: request
++            .benchmark
++            .map(|selector| (selector, request.query.clone())),
+     };
+     let strict_health = if request.budget_mode == BudgetMode::Rendered {
+         let health = index_health_for(root, config, health_cache).await;
+@@ -1085,8 +1093,9 @@ async fn run_context_with_embedder_cached(
+         run.cache_hit,
+     );
+     #[cfg(feature = "ranking-trace")]
+-    let trace = request.trace_candidates.then(|| {
+-        run.results
++    let trace = request.benchmark.map(|selector| {
++        let candidates = run
++            .results
+             .iter()
+             .filter(|hit| {
+                 allows_context_path(
+@@ -1096,7 +1105,8 @@ async fn run_context_with_embedder_cached(
+                 )
+             })
+             .map(|hit| json!([hit.rel_path, hit.start_line, hit.end_line]))
+-            .collect::<Vec<_>>()
++            .collect::<Vec<_>>();
++        (selector, candidates)
+     });
+     let package = assembler
+         .assemble(run.results, &assembly_config, related)
+@@ -1105,8 +1115,12 @@ async fn run_context_with_embedder_cached(
+
+     let response = context_package_to_json(&package, health.warnings);
+     #[cfg(feature = "ranking-trace")]
+-    if let Some(candidates) = trace {
++    if let (Some((selector, candidates)), Some(stages)) = (trace, package.trace) {
+         let mut response = response;
++        response["metadata"]["benchmark_selector"] = json!(selector);
++        response["metadata"]["rescued_spans"] = json!(stages.rescued_spans);
++        response["metadata"]["threshold_spans"] = json!(stages.threshold_spans);
++        response["metadata"]["prepack_spans"] = json!(stages.prepack_spans);
+         response["metadata"]["ranked_spans"] = Value::Array(candidates);
+         return Ok(response);
+     }
+@@ -1422,7 +1436,7 @@ struct ContextToolRequest {
+     include_docs: bool,
+     bypass_cache: bool,
+     #[cfg(feature = "ranking-trace")]
+-    trace_candidates: bool,
++    benchmark: Option<crate::context::selector::Selector>,
+     scope: Option<String>,
+ }
+
+@@ -1469,7 +1483,25 @@ fn parse_context_tool_request(args: Option<JsonObject>) -> Result<ContextToolReq
+         include_docs,
+         bypass_cache,
+         #[cfg(feature = "ranking-trace")]
+-        trace_candidates: parse_bool_arg(&args, "trace_candidates", false)?,
++        benchmark: {
++            let trace = parse_bool_arg(&args, "trace_candidates", false)?;
++            if args.contains_key("benchmark_selector")
++                && (!trace || budget_mode != BudgetMode::Rendered)
++            {
++                return Err(
++                    "`benchmark_selector` requires trace_candidates and rendered mode".into(),
++                );
++            }
++            if trace {
++                Some(match args.get("benchmark_selector") {
++                    None => Default::default(),
++                    Some(value) => serde_json::from_value(value.clone())
++                        .map_err(|_| "invalid benchmark_selector")?,
++                })
++            } else {
++                None
++            }
++        },
+         scope,
+     })
+ }
+@@ -3461,6 +3493,47 @@ mod tests {
+         assert_eq!(degraded["context"], json!([]));
+     }
+
++    #[cfg(feature = "ranking-trace")]
++    #[tokio::test]
++    async fn benchmark_selector_requires_explicit_trace_and_rendered_mode() {
++        let fixture = indexed_fixture(&[
++            ("src/visible.py", "def rank_me():\n    return 3\n"),
++            ("hidden/private.py", "def rank_me():\n    return 2\n"),
++        ])
++        .await;
++        let mut args = search_args(&fixture.repo, "rank_me");
++        args.insert("benchmark_selector".into(), json!("file"));
++        assert!(parse_context_tool_request(Some(args.clone())).is_err());
++        args.insert("trace_candidates".into(), json!(true));
++        assert!(parse_context_tool_request(Some(args.clone())).is_err());
++        args.insert("budget_mode".into(), json!("rendered"));
++        args.insert("scope".into(), json!("src"));
++        args.insert("token_budget".into(), json!(100));
++        let request = parse_context_tool_request(Some(args.clone())).unwrap();
++        let response = run_context_with_embedder(
++            &request,
++            &fixture.repo,
++            &fixture.config,
++            &FakeEmbedder::new(),
++        )
++        .await
++        .unwrap();
++        let meta = &response["metadata"];
++        assert_eq!(meta["benchmark_selector"], "file");
++        assert!(meta["rendered_budget"]["total_tokens"].as_u64().unwrap() <= 100);
++        for field in ["ranked_spans", "threshold_spans", "prepack_spans"] {
++            let spans = meta[field].as_array().unwrap();
++            assert!(!spans.is_empty());
++            assert!(
++                spans
++                    .iter()
++                    .all(|s| s[0] == "src/visible.py" && s.as_array().unwrap().len() == 3)
++            );
++        }
++        args.insert("benchmark_selector".into(), json!("not-an-arm"));
++        assert!(parse_context_tool_request(Some(args)).is_err());
++    }
++
+     #[tokio::test]
+     async fn get_context_returns_context_package() {
+         let fixture = indexed_fixture(&[(
+diff --git a/src/mcp/schemas.rs b/src/mcp/schemas.rs
+index 0fa9a88..bfee285 100644
+--- a/src/mcp/schemas.rs
++++ b/src/mcp/schemas.rs
+@@ -124,6 +124,12 @@ fn get_context_for_prompt_schema() -> JsonObject {
+                 json!({ "type": "boolean", "default": false }),
+             ),
+             #[cfg(feature = "ranking-trace")]
++            (
++                "benchmark_selector",
++                json!({ "type": "string", "enum": ["baseline", "lexical", "file", "rescue"],
++                    "description": "Local benchmark only. Experimental orderings require trace_candidates and rendered mode." }),
++            ),
++            #[cfg(feature = "ranking-trace")]
+             (
+                 "trace_candidates",
+                 json!({ "type": "boolean", "default": false,

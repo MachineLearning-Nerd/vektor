@@ -1,0 +1,30 @@
+{
+  "arena_sha256": "d793baeab9445158488b4c8e109fad06ffcee900d8dd3dc13ca9c9a4fd6b64ae",
+  "binary_sha256": "aac87d9a0459668139baf3c3a141d2cb227544245b4b56e0ceb385a5186b7abc",
+  "budgets": [
+    2000,
+    8000
+  ],
+  "controls": "baseline",
+  "dev_sha256": [
+    "004be311fa505af4b5b322b3d048cd43a922f95e97bbe944fc69b3bd0ec7c922",
+    "0d9d321e256e3eb48bee479afa2ad2a2448aa03ee5b920efc3708f85c1946e1b",
+    "fcaabf4c8bd14e0964eb77cfbc1789bba95e72a0eeb4faeb6b42b17bd885d0a6",
+    "3e99be73ccb278eb70ecd5ad4a0fc723275d963be71f97d0e69bdc86cc21a2b6",
+    "8eee89a5a093f9ec816168d576215dfc51051733442d862b4ed7e79b6112828e",
+    "f2a291b8fd00f0b514c5858e88e7b0f060cc96aa1684f5c5627d98f5f83ff394",
+    "cfc5cb5bcad751b296c122b5156108f012de9d55929e794a50485105ece5c718",
+    "da85f064a3506bfda0cbe6ac1d3cda741d76ab6f9594399650a6af2ab992e672",
+    "6549a249afb3e93e264666446c32fe371c0ebcd8624ee90e554bc99e1458de0f",
+    "c84f61a817d875474bb2dba7bd013a99199ee9e78193deab3fada618eb2f78ad"
+  ],
+  "holdout_sha256": "5fd76b9a8a34f8376471848323c03ac619e779629cde87c9d2fdc90beb1f3df4",
+  "indexer_sha256": "18b784cf23c7f471eea70ac637b813343cbce9c25102f740cee46997f8a0109b",
+  "live_sha256": "cba3b26b3c34d811d170dbaa3a3674fd4a230f4f67a8261eb67f97112adca83f",
+  "max_files": 16,
+  "minimum_relevance": 0.5,
+  "model": "BAAI/bge-small-en-v1.5",
+  "protocol": "rendered-arena-v1",
+  "selected": "rescue",
+  "selected_at_utc": "2026-12-16 16:00:48"
+}

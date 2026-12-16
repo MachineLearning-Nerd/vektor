@@ -70,9 +70,11 @@ def read_reply(child, method, budget):
                            f"chars={len(line)}, exit={child.poll()}") from None
 
 
-def context(exe, root, env, query, budget):
+def context(exe, root, env, query, budget, *, trace_candidates=True, **options):
     args = dict(path=str(root), query=query, token_budget=budget,
-                trace_candidates=True, bypass_cache=True)
+                bypass_cache=True, **options)
+    if trace_candidates:
+        args["trace_candidates"] = True
     messages = [
         dict(id=1, method="initialize", params=dict(protocolVersion="2024-11-05",
              capabilities={}, clientInfo=dict(name="ranking-pilot", version="1"))),
