@@ -125,7 +125,12 @@ pub fn chunk_file(path: &Path, content: &str, config: &Config) -> Vec<Chunk> {
 
 fn assign_chunk_ids(chunks: &mut [Chunk]) {
     for (index, chunk) in chunks.iter_mut().enumerate() {
-        let key = if let Some(symbol_name) = chunk.symbol_name.as_deref() {
+        let key = if chunk.symbol_type.as_deref() == Some(ast::PYTHON_CLASS_PREAMBLE) {
+            format!(
+                "{}:python_class_preamble:{}:{}",
+                chunk.rel_path, chunk.start_line, chunk.content_hash
+            )
+        } else if let Some(symbol_name) = chunk.symbol_name.as_deref() {
             format!("{}:{}:{}", chunk.rel_path, symbol_name, chunk.content_hash)
         } else {
             format!("{}:chunk_{}:{}", chunk.rel_path, index, chunk.content_hash)
