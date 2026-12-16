@@ -85,6 +85,8 @@ Restart the client, open the indexed Vektor checkout and try this prompt:
 
 Check the returned snippets against [src/init.rs](src/init.rs). The structured response includes `context` and `metadata`. Check `total_tokens`, `index_status` and `missing_context_warnings` in the metadata before relying on the result. The token budget covers the context snippets, not your agent's entire conversation.
 
+If your client includes line citations in its context text, request `"budget_mode": "rendered"` with the same `token_budget`. Vektor counts the exact `cl100k_base` tokens in blocks of `file:start-end\ncontent` joined by two newlines. It cuts only between complete lines of indexed source, so very small budgets can return no snippets. If the index is incomplete, rendered mode returns no snippets and warns rather than citing the temporary shallow preview as real source. Read `metadata.rendered_budget` for the count and format. This ceiling does not cover the JSON, chat history, or any extra labels your client adds. Omit `budget_mode` (or use `"source"`) to keep the original snippet-only budget and metadata.
+
 ### Inspect a pytest failure
 
 Pass the project directory and plain diagnostic text to `get_context_for_error`:

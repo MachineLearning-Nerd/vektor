@@ -9,9 +9,10 @@ use crate::{
         dedup::Deduplicator,
         expander::{RelatedChunkStore, RelatedExpander},
         recency::RecencyTracker,
+        rendered,
         types::{
-            AssemblyConfig, ChunkSource, Confidence, ContextChunk, ContextPackage, GapReason,
-            ResultCluster, SearchMetadata,
+            AssemblyConfig, BudgetMode, ChunkSource, Confidence, ContextChunk, ContextPackage,
+            GapReason, RenderedBudget, ResultCluster, SearchMetadata,
         },
     },
     error::Result,
@@ -94,6 +95,13 @@ impl ContextAssembler {
             |path: &str| allows_context_path(path, config.include_docs, config.scope.as_deref());
         // Excluded hits must not set the relevance scale for the requested scope.
         let mut results = results;
+        let rendered_unavailable =
+            config.budget_mode == BudgetMode::Rendered && self.index_status != "full";
+        if rendered_unavailable {
+            // Shallow hits may join noncontiguous head, declaration and tail
+            // lines. Their ordinal positions are not source coordinates.
+            results.clear();
+        }
         results.retain(|result| allows_path(&result.rel_path));
         let max_raw_score = max_hybrid_score(&results);
         let mut threshold_filtered = false;
@@ -122,6 +130,7 @@ impl ContextAssembler {
 
         let missing_related_context = config.include_related && related.is_none();
         if config.include_related
+            && !rendered_unavailable
             && let Some(related) = &related
         {
             let expanded = RelatedExpander::new()
@@ -143,28 +152,66 @@ impl ContextAssembler {
                 .then_with(|| left.lines.cmp(&right.lines))
         });
 
-        let allocated = allocate_budget(chunks, config)?;
+        let (allocated, rendered_budget, budget_excluded) = match config.budget_mode {
+            BudgetMode::Source => (allocate_budget(chunks, config)?, None, false),
+            BudgetMode::Rendered => {
+                let (allocated, total_tokens, budget_excluded) =
+                    rendered::pack(chunks, config.token_budget, config.max_files)?;
+                (
+                    allocated,
+                    Some(RenderedBudget {
+                        format: rendered::FORMAT,
+                        tokenizer: rendered::TOKENIZER,
+                        limit: config.token_budget,
+                        total_tokens,
+                    }),
+                    budget_excluded,
+                )
+            }
+        };
         let expanded_results = allocated.iter().filter(|chunk| chunk.is_expanded).count();
         let total_tokens = TokenCounter::count_exact(&package_text(&allocated))?;
         let files_included = files_included(&allocated);
         let budget_used_pct = percentage(total_tokens, config.token_budget);
-        let budget_gap_reason =
-            budget_gap_reason(&self.index_status, threshold_filtered, total_tokens, config);
+        let active_tokens = rendered_budget
+            .as_ref()
+            .map_or(total_tokens, |b| b.total_tokens);
+        let budget_gap_reason = if allocated.is_empty() && budget_excluded {
+            Some(GapReason::BudgetTooSmall)
+        } else {
+            budget_gap_reason(
+                &self.index_status,
+                threshold_filtered,
+                active_tokens,
+                config,
+            )
+        };
         let result_confidence = confidence(&allocated, config.min_relevance);
         let clusters = clusters(&allocated);
-        let missing_context_warnings = warnings(
+        let mut missing_context_warnings = warnings(
             &self.index_status,
             chunks_deduplicated,
             config.include_related,
             missing_related_context,
         );
-        let suggested_action = suggested_action(result_confidence, &self.index_status, &allocated);
+        if rendered_unavailable {
+            missing_context_warnings.push(
+                "Rendered citations require a full index; shallow projections are not contiguous source"
+                    .to_string(),
+            );
+        }
+        let suggested_action = if budget_gap_reason == Some(GapReason::BudgetTooSmall) {
+            Some("Increase token_budget to fit a complete source line and its citation".to_string())
+        } else {
+            suggested_action(result_confidence, &self.index_status, &allocated)
+        };
 
         Ok(ContextPackage {
             chunks: allocated,
             files_included,
             total_tokens,
             budget_used_pct,
+            rendered_budget,
             missing_context_warnings,
             search_metadata: SearchMetadata {
                 search_time_ms: self.search_time_ms,
@@ -546,6 +593,7 @@ mod tests {
 
     fn config() -> AssemblyConfig {
         AssemblyConfig {
+            budget_mode: BudgetMode::Source,
             token_budget: 8_000,
             max_files: 10,
             include_related: false,

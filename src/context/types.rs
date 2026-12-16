@@ -1,7 +1,23 @@
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum BudgetMode {
+    #[default]
+    Source,
+    Rendered,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct RenderedBudget {
+    pub(crate) format: &'static str,
+    pub(crate) tokenizer: &'static str,
+    pub(crate) limit: usize,
+    pub(crate) total_tokens: usize,
+}
+
 #[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct AssemblyConfig {
     pub(crate) token_budget: usize,
+    pub(crate) budget_mode: BudgetMode,
     pub(crate) max_files: usize,
     pub(crate) include_related: bool,
     pub(crate) min_relevance: f32,
@@ -17,6 +33,7 @@ pub(crate) struct ContextPackage {
     pub(crate) files_included: Vec<String>,
     pub(crate) total_tokens: usize,
     pub(crate) budget_used_pct: f64,
+    pub(crate) rendered_budget: Option<RenderedBudget>,
     pub(crate) missing_context_warnings: Vec<String>,
     pub(crate) search_metadata: SearchMetadata,
     pub(crate) result_confidence: Confidence,
@@ -50,6 +67,7 @@ pub(crate) enum Confidence {
 pub(crate) enum GapReason {
     NoMoreRelevant,
     IndexIncomplete,
+    BudgetTooSmall,
     ThresholdFiltered,
 }
 

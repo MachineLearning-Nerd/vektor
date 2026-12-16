@@ -38,6 +38,20 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
         "def test_validate_stage5_token():\n    assert validate_stage5_token('stage5jwt')\n",
     )
     .expect("write test");
+    let partial_repo = tempdir.path().join("partial");
+    std::fs::create_dir_all(&partial_repo).expect("mkdir partial");
+    let mut long_source = "# denydeepindex shallowheadneedle\n".to_string();
+    for i in 2..=165 {
+        if i == 100 {
+            long_source.push_str("def middledeclarationneedle():\n");
+        } else if i == 101 {
+            long_source.push_str("    return 'denydeepindex'\n");
+        } else {
+            long_source.push_str(&format!("# actual line {i}\n"));
+        }
+    }
+    long_source.push_str("# shallowtailneedle at actual line 166\n");
+    std::fs::write(partial_repo.join("long.py"), long_source).expect("write long file");
     std::fs::create_dir_all(&fake_home).expect("mkdir home");
 
     let command = || {
@@ -224,6 +238,152 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
     #[cfg(not(feature = "ranking-trace"))]
     assert!(scoped["metadata"].get("ranked_spans").is_none());
 
+    // One warm candidate cache, three independently assembled policies.
+    // Caching a source-only assembled packet would leak the looser budget
+    // and previous scope into the rendered request.
+    let encoder = tiktoken_rs::cl100k_base().expect("encoder");
+    for (id, mode, limit) in [
+        (10, "rendered", 38),
+        (11, "rendered", 1),
+        (12, "source", 8000),
+    ] {
+        send(
+            &mut stdin,
+            json!({
+                "jsonrpc":"2.0",
+                "id":id,
+                "method":"tools/call",
+                "params":{"name":"get_context_for_prompt","arguments":{
+                    "path":repo.to_string_lossy(),"query":"validate stage5jwt token",
+                    "scope":"src/auth","min_relevance":0.0, "include_related":true,
+                    "token_budget":limit,"budget_mode":mode
+                }}
+            }),
+        );
+        let r = read_response(&line_rx, "switch budget mode");
+        assert_eq!(r["id"], id);
+        let packet = &r["result"]["structuredContent"];
+        let meta = &packet["metadata"];
+        assert_eq!(meta["cache_hit"], true);
+        let snippets = packet["context"].as_array().expect("context array");
+        assert!(
+            snippets
+                .iter()
+                .all(|chunk| chunk["file"] == "src/auth/jwt.py")
+        );
+        if mode == "source" {
+            assert_eq!(packet["context"], scoped["context"]);
+            assert!(meta.get("rendered_budget").is_none());
+            continue;
+        }
+        let text = snippets
+            .iter()
+            .map(|chunk| {
+                format!(
+                    "{}:{}\n{}",
+                    chunk["file"].as_str().unwrap(),
+                    chunk["lines"].as_str().unwrap(),
+                    chunk["content"].as_str().unwrap()
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        let tokens = encoder.encode_ordinary(&text).len();
+        assert_eq!(meta["rendered_budget"]["format"], "citation-lines-v1");
+        assert_eq!(meta["rendered_budget"]["tokenizer"], "cl100k_base");
+        assert_eq!(meta["rendered_budget"]["total_tokens"], tokens);
+        assert_eq!(meta["rendered_budget"]["limit"], limit);
+        assert!(tokens <= limit);
+        if limit == 1 {
+            assert!(snippets.is_empty());
+            assert_eq!(tokens, 0);
+            assert_eq!(meta["budget_gap_reason"], "budget_too_small");
+            assert!(
+                meta["suggested_action"]
+                    .as_str()
+                    .unwrap()
+                    .contains("Increase token_budget")
+            );
+        } else {
+            assert!(!snippets.is_empty());
+        }
+    }
+
+    send(
+        &mut stdin,
+        json!({
+            "jsonrpc":"2.0","id":20,"method":"tools/call",
+            "params":{"name":"index_codebase","arguments":{"path":partial_repo.to_string_lossy()}}
+        }),
+    );
+    let result = read_response(&line_rx, "deliberately failed deep index");
+    assert_eq!(result["result"]["structuredContent"]["failed"], 1);
+
+    let mut previous = None;
+    for (id, strict) in [(21, false), (22, true), (23, false)] {
+        let mut arguments = json!({"path":partial_repo.to_string_lossy(),
+            "query":"shallowtailneedle","min_relevance":0.0,"token_budget":2000});
+        if strict {
+            arguments["budget_mode"] = json!("rendered");
+        }
+        send(
+            &mut stdin,
+            json!({"jsonrpc":"2.0","id":id,"method":"tools/call",
+            "params":{"name":"get_context_for_prompt","arguments":arguments}}),
+        );
+        let r = read_response(&line_rx, "partial source/rendered/source");
+        assert_eq!(r["id"], id);
+        let response = &r["result"]["structuredContent"];
+        assert_eq!(response["metadata"]["index_status"], "partial");
+        assert_eq!(
+            response["metadata"]["budget_gap_reason"],
+            "index_incomplete"
+        );
+        let content = response["context"]
+            .as_array()
+            .expect("partial context array");
+        if strict {
+            assert!(content.is_empty());
+            assert_eq!(response["metadata"]["rendered_budget"]["total_tokens"], 0);
+            assert!(
+                response["metadata"]["missing_context_warnings"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|w| w
+                        .as_str()
+                        .unwrap()
+                        .contains("Rendered citations require a full index"))
+            );
+        } else {
+            assert!(!content.is_empty());
+            assert!(response["metadata"].get("rendered_budget").is_none());
+            let text = content[0]["content"].as_str().unwrap();
+            assert!(text.contains("middledeclarationneedle"));
+            assert!(text.contains("shallowtailneedle at actual line 166"));
+            assert_ne!(content[0]["lines"], "1-166");
+            if let Some(prior) = &previous {
+                assert_eq!(prior, &response["context"]);
+                assert_eq!(response["metadata"]["cache_hit"], true);
+            }
+            previous = Some(response["context"].clone());
+        }
+    }
+
+    for (id, mode) in [(24, json!("typo")), (25, json!(5))] {
+        send(
+            &mut stdin,
+            json!({"jsonrpc":"2.0","id":id,"method":"tools/call",
+            "params":{"name":"get_context_for_prompt","arguments":{
+                "path":repo.to_string_lossy(),"query":"stage5jwt","budget_mode":mode
+            }}}),
+        );
+        let r = read_response(&line_rx, "invalid mode must not become source");
+        assert_eq!(r["id"], id);
+        assert!(r.to_string().contains("budget_mode"));
+        assert_eq!(r["result"]["structuredContent"]["status"], "error");
+    }
+
     std::fs::rename(
         repo.join("src/auth/jwt.py"),
         repo.join("src/auth/session.py"),
@@ -273,6 +433,13 @@ impl Respond for EmbeddingResponder {
     fn respond(&self, request: &Request) -> ResponseTemplate {
         let body: Value = serde_json::from_slice(&request.body).expect("embedding request json");
         let inputs = body["input"].as_array().expect("input array");
+        if inputs.iter().any(|input| {
+            input
+                .as_str()
+                .is_some_and(|text| text.contains("denydeepindex"))
+        }) {
+            return ResponseTemplate::new(400).set_body_string("synthetic deep indexing failure");
+        }
         let data = inputs
             .iter()
             .enumerate()

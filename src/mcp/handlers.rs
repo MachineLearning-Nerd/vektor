@@ -15,7 +15,10 @@ use crate::{
     context::{
         assembler::{ContextAssembler, RelatedExpansion, allows_context_path},
         cache::{CacheKey, QueryCache},
-        types::{AssemblyConfig, ChunkSource, Confidence, ContextChunk, ContextPackage, GapReason},
+        types::{
+            AssemblyConfig, BudgetMode, ChunkSource, Confidence, ContextChunk, ContextPackage,
+            GapReason,
+        },
     },
     embedder::{Embedder, build_embedder},
     index_status::{IndexPhase, IndexStatusTracker, phase_from_disk, project_key},
@@ -935,8 +938,16 @@ async fn run_context_tool_with_status(
                 .await;
             }
             IndexPhase::Partial => {
-                let run =
-                    context_candidates(&request, &root, &config, Some(context_cache), None).await?;
+                let run = if request.budget_mode == BudgetMode::Rendered {
+                    ContextAssemblyRun {
+                        results: Vec::new(),
+                        search_time_ms: 0,
+                        cache_hit: false,
+                        phase: IndexPhase::Partial,
+                    }
+                } else {
+                    context_candidates(&request, &root, &config, Some(context_cache), None).await?
+                };
                 return assemble_context_from_results(
                     &request,
                     &root,
@@ -981,6 +992,7 @@ async fn assemble_context_from_results(
     let health = index_health_for_phase(root, config, health_cache, run.phase).await;
     let assembly_config = AssemblyConfig {
         token_budget: request.token_budget,
+        budget_mode: request.budget_mode,
         max_files: request.max_files,
         include_related: request.include_related,
         min_relevance: request.min_relevance,
@@ -1030,16 +1042,36 @@ async fn run_context_with_embedder_cached(
     );
 
     let hybrid = ContextHybrid::new(embedder);
-    let run = context_candidates(request, root, config, context_cache, Some(&hybrid)).await?;
-    let health = index_health_for(root, config, health_cache).await;
+    // Status tracking can be Full while health reports a degraded index.
+    // Strict mode abstains before candidate retrieval in that case.
     let assembly_config = AssemblyConfig {
         token_budget: request.token_budget,
+        budget_mode: request.budget_mode,
         max_files: request.max_files,
         include_related: request.include_related,
         min_relevance: request.min_relevance,
         deduplicate: true,
         include_docs: request.include_docs,
         scope: request.scope.clone(),
+    };
+    let strict_health = if request.budget_mode == BudgetMode::Rendered {
+        let health = index_health_for(root, config, health_cache).await;
+        if health.status != "full" {
+            let empty = ContextAssembler::with_status(&health.status)
+                .with_metadata(0, health.coverage_pct, false)
+                .assemble::<VectorStore>(Vec::new(), &assembly_config, None)
+                .await
+                .map_err(|e| e.to_string())?;
+            return Ok(context_package_to_json(&empty, health.warnings));
+        }
+        Some(health)
+    } else {
+        None
+    };
+    let run = context_candidates(request, root, config, context_cache, Some(&hybrid)).await?;
+    let health = match strict_health {
+        Some(health) => health,
+        None => index_health_for(root, config, health_cache).await,
     };
     let related = if request.include_related {
         let (store, query_vec) = hybrid.prepare(root, config, &request.query).await?;
@@ -1383,6 +1415,7 @@ struct ContextToolRequest {
     path: String,
     query: String,
     token_budget: usize,
+    budget_mode: BudgetMode,
     max_files: usize,
     include_related: bool,
     min_relevance: f32,
@@ -1410,6 +1443,14 @@ fn parse_context_tool_request(args: Option<JsonObject>) -> Result<ContextToolReq
     let path = parse_path_arg(&args)?;
 
     let token_budget = parse_positive_usize_arg(&args, "token_budget", 8_000)?;
+    let budget_mode = match args.get("budget_mode") {
+        None => BudgetMode::Source,
+        Some(value) => match value.as_str() {
+            Some("source") => BudgetMode::Source,
+            Some("rendered") => BudgetMode::Rendered,
+            _ => return Err("`budget_mode` must be 'source' or 'rendered'".to_string()),
+        },
+    };
     let max_files = parse_positive_usize_arg(&args, "max_files", 10)?;
     let include_related = parse_bool_arg(&args, "include_related", true)?;
     let min_relevance = parse_min_relevance(&args)?;
@@ -1421,6 +1462,7 @@ fn parse_context_tool_request(args: Option<JsonObject>) -> Result<ContextToolReq
         path,
         query,
         token_budget,
+        budget_mode,
         max_files,
         include_related,
         min_relevance,
@@ -1565,7 +1607,7 @@ fn search_result_to_json(result: &HybridResult, max_score: f32) -> Value {
 
 fn context_package_to_json(package: &ContextPackage, health_warnings: Vec<String>) -> Value {
     let warnings = merged_warnings(health_warnings, package.missing_context_warnings.clone());
-    json!({
+    let mut response = json!({
         "context": package
             .chunks
             .iter()
@@ -1587,7 +1629,16 @@ fn context_package_to_json(package: &ContextPackage, health_warnings: Vec<String
             "suggested_action": package.suggested_action,
             "clusters": package.clusters.iter().map(cluster_to_json).collect::<Vec<_>>(),
         }
-    })
+    });
+    if let Some(budget) = &package.rendered_budget {
+        response["metadata"]["rendered_budget"] = json!({
+            "format": budget.format,
+            "tokenizer": budget.tokenizer,
+            "limit": budget.limit,
+            "total_tokens": budget.total_tokens,
+        });
+    }
+    response
 }
 
 fn context_chunk_to_json(chunk: &ContextChunk) -> Value {
@@ -1635,6 +1686,7 @@ fn gap_reason_value(reason: Option<GapReason>) -> Value {
     match reason {
         Some(GapReason::NoMoreRelevant) => json!("no_more_relevant"),
         Some(GapReason::IndexIncomplete) => json!("index_incomplete"),
+        Some(GapReason::BudgetTooSmall) => json!("budget_too_small"),
         Some(GapReason::ThresholdFiltered) => json!("threshold_filtered"),
         None => Value::Null,
     }
@@ -3348,6 +3400,65 @@ mod tests {
                 .all(|result| result["file"].as_str().expect("file").ends_with(".rs")),
             "dotted/uppercase filter_ext should normalize to bare lowercase: {response}"
         );
+    }
+
+    #[tokio::test]
+    async fn rendered_context_requires_deep_sources_in_mixed_and_degraded_indexes() {
+        let fixture =
+            indexed_fixture(&[("src/billing.py", "def stablematch():\n    return 3\n")]).await;
+        let mut text = TextIndex::new(&fixture.repo, &fixture.config).unwrap();
+        let mut projection = crate::chunker::Chunk::new(
+            "path: src/billing.py\nshallowfakecoordinate\n".into(),
+            "src/billing.py".into(),
+            1,
+            2,
+            None,
+            None,
+            Some(crate::chunker::Language::Python),
+        );
+        projection.id = "unhydrated-shallow-marker".into();
+        text.add_shallow_chunks(&[projection]).unwrap();
+        text.commit().unwrap();
+        drop(text);
+        let read = TextIndex::open_readonly(&fixture.repo, &fixture.config).unwrap();
+        let shallow_hits = read.search("shallowfakecoordinate", 10).unwrap();
+        assert!(
+            shallow_hits
+                .iter()
+                .any(|hit| hit.chunk_id == "unhydrated-shallow-marker")
+        );
+
+        let mut args = search_args(&fixture.repo, "shallowfakecoordinate stablematch");
+        args.insert("budget_mode".into(), json!("rendered"));
+        args.insert("min_relevance".into(), json!(0));
+        let req = parse_context_tool_request(Some(args)).unwrap();
+        let embedder = FakeEmbedder::new();
+        let good = run_context_with_embedder(&req, &fixture.repo, &fixture.config, &embedder)
+            .await
+            .unwrap();
+        assert_eq!(good["metadata"]["index_status"], "full");
+        let chunks = good["context"].as_array().unwrap();
+        assert!(!chunks.is_empty());
+        assert!(chunks.iter().all(|chunk| chunk["lines"] == "1-2"
+            && chunk["content"] == "def stablematch():\n    return 3"));
+
+        // The full-vector marker remains, but current-file hash health is
+        // degraded. Strict rendering must not claim the stale view is full.
+        std::fs::write(fixture.repo.join("src/billing.py"), "def edited(): pass\n").unwrap();
+        assert_eq!(
+            phase_from_disk(&fixture.repo, &fixture.config),
+            IndexPhase::Full
+        );
+        let degraded = run_context_with_embedder(&req, &fixture.repo, &fixture.config, &embedder)
+            .await
+            .unwrap();
+        assert_eq!(degraded["metadata"]["index_status"], "partial");
+        assert_eq!(
+            degraded["metadata"]["budget_gap_reason"],
+            "index_incomplete"
+        );
+        assert_eq!(degraded["metadata"]["rendered_budget"]["total_tokens"], 0);
+        assert_eq!(degraded["context"], json!([]));
     }
 
     #[tokio::test]
