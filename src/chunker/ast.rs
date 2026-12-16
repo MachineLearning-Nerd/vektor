@@ -101,19 +101,21 @@ fn python_class_preamble(
     config: &Config,
 ) -> Option<Chunk> {
     let body = class.child_by_field_name("body")?;
+    let first_child_row = first_child_line.saturating_sub(1);
+    let class_row = class.start_position().row;
     let mut cursor = body.walk();
     // Stop before the body member that owns the first emitted descendant.
     // This may be a decorated definition or a nested block, not the method
     // node itself. A byte slice at the method would include partial syntax.
     let child = body
         .named_children(&mut cursor)
-        .take_while(|child| child.start_position().row + 1 <= first_child_line)
+        .take_while(|child| child.start_position().row <= first_child_row)
         .last()?;
-    let first_line = class.start_position().row + 1;
-    if child.start_position().row + 1 <= first_line {
+    if child.start_position().row <= class_row {
         return None;
     }
 
+    let first_line = class_row + 1;
     let start = source_line_start(content, class.start_byte());
     let end = source_line_start(content, child.start_byte());
     let lines = content[start..end]
