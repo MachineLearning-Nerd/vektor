@@ -95,6 +95,15 @@ fn get_context_for_prompt_schema() -> JsonObject {
                 json!({ "type": "integer", "minimum": 1, "default": 8000 }),
             ),
             (
+                "budget_mode",
+                json!({
+                    "type": "string",
+                    "enum": ["source", "rendered"],
+                    "default": "source",
+                    "description": "Count source snippets only, or count canonical file:lines citation headers and complete snippets together."
+                }),
+            ),
+            (
                 "max_files",
                 json!({ "type": "integer", "minimum": 1, "default": 10 }),
             ),

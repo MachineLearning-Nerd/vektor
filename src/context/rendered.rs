@@ -1,0 +1,238 @@
+//! Opt-in canonical citation budget. Never used by the source-only allocator.
+
+use std::{collections::HashSet, fmt::Write};
+
+use crate::{
+    context::{budget::TokenCounter, types::ContextChunk},
+    error::Result,
+};
+
+pub(super) const FORMAT: &str = "citation-lines-v1";
+pub(super) const TOKENIZER: &str = "cl100k_base";
+
+fn valid_path(path: &str) -> bool {
+    !path.contains('\\')
+        && !path.chars().any(char::is_control)
+        && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
+        && path.as_bytes().get(1).is_none_or(|byte| *byte != b':')
+}
+
+fn append(out: &mut String, path: &str, start: u64, end: u64, content: &str) {
+    if !out.is_empty() {
+        out.push_str("\n\n");
+    }
+    write!(out, "{path}:{start}-{end}\n{content}").expect("writing to a String is infallible");
+}
+
+// The existing index stores a window of cited source with optional extra AST
+// header lines in front. Keep the exact final number of cited lines, including
+// empty final lines, and never let the header count as cited source.
+fn source_lines(chunk: &ContextChunk) -> Option<Vec<&str>> {
+    let expected = chunk.lines.1.checked_sub(chunk.lines.0)?.checked_add(1)?;
+    let expected = usize::try_from(expected).ok()?;
+    if chunk.lines.0 == 0 || !valid_path(&chunk.rel_path) {
+        return None;
+    }
+    let mut lines = chunk.content.split('\n').collect::<Vec<_>>();
+    let start = lines.len().checked_sub(expected)?;
+    lines.drain(..start);
+    for line in &mut lines {
+        *line = line.strip_suffix('\r').unwrap_or(line);
+    }
+    Some(lines)
+}
+
+pub(super) fn pack(
+    chunks: Vec<ContextChunk>,
+    limit: usize,
+    max_files: usize,
+) -> Result<(Vec<ContextChunk>, usize, bool)> {
+    let mut packet = String::new();
+    let mut packed = Vec::new();
+    let mut files = HashSet::new();
+    let mut tokens = 0;
+    let mut budget_excluded = false;
+    if limit == 0 || max_files == 0 {
+        return Ok((packed, 0, false));
+    }
+    for mut chunk in chunks {
+        if tokens >= limit || (!files.contains(chunk.rel_path.as_str()) && files.len() >= max_files)
+        {
+            if tokens >= limit {
+                break;
+            }
+            continue;
+        }
+        let Some(lines) = source_lines(&chunk) else {
+            continue;
+        };
+        if lines.iter().all(|line| line.trim().is_empty()) {
+            continue;
+        }
+        let n = lines.len();
+        let old_len = packet.len();
+        let mut count = |len: usize| -> Result<usize> {
+            packet.truncate(old_len);
+            let end = chunk.lines.0 + len as u64 - 1;
+            append(
+                &mut packet,
+                &chunk.rel_path,
+                chunk.lines.0,
+                end,
+                &lines[..len].join("\n"),
+            );
+            TokenCounter::count_exact(&packet)
+        };
+
+        // BPE token counts are not monotone at every boundary. This bounded
+        // search may leave space unused, but only accepts a measured fit.
+        let keep = if count(n)? <= limit {
+            n
+        } else {
+            let (mut lo, mut hi) = (0, n - 1);
+            while lo < hi {
+                let mid = (lo + hi).div_ceil(2);
+                if count(mid)? <= limit {
+                    lo = mid;
+                } else {
+                    hi = mid - 1;
+                }
+            }
+            lo
+        };
+        if keep == 0 || lines[..keep].iter().all(|line| line.trim().is_empty()) {
+            budget_excluded = true;
+            packet.truncate(old_len);
+            continue;
+        }
+        tokens = count(keep)?;
+        debug_assert!(tokens <= limit, "only a measured fit may be returned");
+        chunk.content = lines[..keep].join("\n");
+        if keep < n {
+            chunk.lines.1 = chunk.lines.0 + keep as u64 - 1;
+            chunk
+                .reason
+                .push_str("; trimmed to complete lines for the rendered token budget");
+        }
+        files.insert(chunk.rel_path.clone());
+        packed.push(chunk);
+    }
+
+    Ok((packed, tokens, budget_excluded))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::context::types::ChunkSource;
+
+    fn chunk(path: &str, start: u64, end: u64, content: &str) -> ContextChunk {
+        ContextChunk {
+            chunk_id: format!("{path}:{start}"),
+            content: content.to_string(),
+            rel_path: path.to_string(),
+            lines: (start, end),
+            symbol: None,
+            symbol_type: None,
+            language: "python".to_string(),
+            relevance_score: 1.0,
+            source: ChunkSource::Search,
+            reason: String::new(),
+            is_expanded: false,
+            last_modified: 0,
+        }
+    }
+
+    // Independent wire reconstruction rather than calling the implementation's
+    // append helper. Rust ordinary encoding matches the Python evaluator.
+    fn count(chunks: &[ContextChunk]) -> usize {
+        let packet = chunks
+            .iter()
+            .map(|c| format!("{}:{}-{}\n{}", c.rel_path, c.lines.0, c.lines.1, c.content))
+            .collect::<Vec<_>>()
+            .join("\n\n");
+        tiktoken_rs::cl100k_base()
+            .unwrap()
+            .encode_ordinary(&packet)
+            .len()
+    }
+
+    #[test]
+    fn strict_uses_one_encoding_with_separators_unicode_crlf_and_final_blank() {
+        let a = chunk(
+            "src/ભાષા.py",
+            99,
+            101,
+            "duplicated header\r\nσωμα\r\nરામ\r\n",
+        );
+        let b = chunk("src/second.py", 8, 9, "def hello():\n    return '你好'");
+        let (packed, tokens, _) = pack(vec![a, b], 100, 2).unwrap();
+        assert_eq!(packed.len(), 2);
+        assert_eq!(packed[0].lines, (99, 101));
+        assert_eq!(packed[0].content, "σωμα\nરામ\n");
+        assert_eq!(tokens, count(&packed));
+    }
+
+    #[test]
+    fn strict_large_single_line_never_becomes_a_partial_line_or_blocks_next() {
+        let huge = chunk("src/large.py", 1, 1, &" x".repeat(40_000));
+        let small = chunk("src/small.py", 20, 20, "def safe(): pass");
+        let (packed, tokens, _) = pack(vec![huge, small.clone()], 30, 1).unwrap();
+        assert_eq!(packed, vec![small]);
+        assert_eq!(tokens, count(&packed));
+    }
+
+    #[test]
+    fn strict_reprices_the_end_line_and_uses_only_retained_lines() {
+        let top = chunk(
+            "src/top.py",
+            9_999,
+            10_001,
+            &format!("alpha\n{}\nomega", " x".repeat(200)),
+        );
+        let first = chunk("src/top.py", 9_999, 9_999, "alpha");
+        let limit = count(&[first]);
+        let (packed, tokens, _) = pack(vec![top], limit, 1).unwrap();
+        assert_eq!(packed.len(), 1);
+        assert_eq!(packed[0].lines, (9_999, 9_999));
+        assert_eq!(packed[0].content, "alpha");
+        assert_eq!(tokens, limit);
+        assert_eq!(tokens, count(&packed));
+    }
+
+    #[test]
+    fn strict_counts_2k_and_8k_edges_exactly() {
+        for limit in [2_000, 8_000] {
+            let no_content = chunk("src/r.py", 1, 1, "");
+            let line = chunk("src/r.py", 1, 1, &" x".repeat(limit - count(&[no_content])));
+            assert_eq!(count(std::slice::from_ref(&line)), limit);
+            let (exact, tokens, _) = pack(vec![line.clone()], limit, 1).unwrap();
+            assert_eq!(exact, vec![line.clone()]);
+            assert_eq!(tokens, limit);
+            let (too_small, tokens, _) = pack(vec![line], limit - 1, 1).unwrap();
+            assert!(too_small.is_empty());
+            assert_eq!(tokens, 0);
+        }
+    }
+
+    #[test]
+    fn strict_rejects_ambiguous_headers_and_malformed_or_tiny_windows() {
+        let invalid = [
+            chunk("../outside.py", 1, 1, "source"),
+            chunk("/absolute.rs", 1, 1, "source"),
+            chunk("C:/absolute.rs", 1, 1, "source"),
+            chunk("src/fake\nline.py", 1, 1, "source"),
+            chunk("src/fake\rline.py", 1, 1, "source"),
+            chunk("src/fake\u{1b}line.py", 1, 1, "source"),
+            chunk("src/reversed.py", 2, 1, "source"),
+            chunk("src/impossible.py", 1, 5, "source"),
+            chunk("src/no_line_zero.py", 0, 1, "source\nsource"),
+        ];
+        let (packed, tokens, _) = pack(invalid.to_vec(), 4_000, 10).unwrap();
+        assert!(packed.is_empty());
+        assert_eq!(tokens, 0);
+        let (tiny, tokens, _) = pack(vec![chunk("src/f.py", 1, 1, "source")], 1, 1).unwrap();
+        assert!(tiny.is_empty());
+        assert_eq!(tokens, 0);
+    }
+}
