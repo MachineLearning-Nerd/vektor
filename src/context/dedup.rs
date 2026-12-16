@@ -15,6 +15,7 @@ impl Deduplicator {
             .enumerate()
             .map(|(original_index, chunk)| DedupCandidate {
                 original_index,
+                coverage: (chunk.start_line, chunk.end_line),
                 chunk,
             })
             .collect::<Vec<_>>();
@@ -35,7 +36,7 @@ impl Deduplicator {
                 continue;
             };
 
-            if should_merge(&active.chunk, &candidate.chunk) {
+            if should_merge(active, &candidate) {
                 merge_into(active, candidate);
             } else {
                 if let Some(done) = current.take() {
@@ -59,45 +60,36 @@ impl Deduplicator {
 
 struct DedupCandidate {
     original_index: usize,
+    // The union drives subsequent overlap checks, never the returned citation.
+    coverage: (u64, u64),
     chunk: HybridResult,
 }
 
-fn should_merge(left: &HybridResult, right: &HybridResult) -> bool {
-    if left.rel_path != right.rel_path {
+fn should_merge(left: &DedupCandidate, right: &DedupCandidate) -> bool {
+    if left.chunk.rel_path != right.chunk.rel_path {
         return false;
     }
 
-    let overlap = overlap_lines(left, right);
-    let smaller_span = min_span(left, right);
-    overlap > 0 && smaller_span > 0 && overlap.saturating_mul(2) > smaller_span
+    let overlap = span(
+        left.coverage.0.max(right.coverage.0),
+        left.coverage.1.min(right.coverage.1),
+    );
+    let smaller_span =
+        span(left.coverage.0, left.coverage.1).min(span(right.coverage.0, right.coverage.1));
+    smaller_span > 0 && overlap.saturating_mul(2) > smaller_span
 }
 
-fn overlap_lines(left: &HybridResult, right: &HybridResult) -> u64 {
-    let start = left.start_line.max(right.start_line);
-    let end = left.end_line.min(right.end_line);
-    if end < start { 0 } else { end - start + 1 }
-}
-
-fn min_span(left: &HybridResult, right: &HybridResult) -> u64 {
-    span(left).min(span(right))
-}
-
-fn span(chunk: &HybridResult) -> u64 {
-    if chunk.end_line < chunk.start_line {
-        0
-    } else {
-        chunk.end_line - chunk.start_line + 1
-    }
+fn span(start: u64, end: u64) -> u64 {
+    end.checked_sub(start).map_or(0, |n| n.saturating_add(1))
 }
 
 fn merge_into(active: &mut DedupCandidate, candidate: DedupCandidate) {
-    let start_line = active.chunk.start_line.min(candidate.chunk.start_line);
-    let end_line = active.chunk.end_line.max(candidate.chunk.end_line);
+    active.coverage.0 = active.coverage.0.min(candidate.coverage.0);
+    active.coverage.1 = active.coverage.1.max(candidate.coverage.1);
     if should_replace(&active.chunk, &candidate.chunk) {
-        *active = candidate;
+        active.chunk = candidate.chunk;
+        active.original_index = candidate.original_index;
     }
-    active.chunk.start_line = start_line;
-    active.chunk.end_line = end_line;
 }
 
 fn should_replace(active: &HybridResult, candidate: &HybridResult) -> bool {
@@ -105,8 +97,8 @@ fn should_replace(active: &HybridResult, candidate: &HybridResult) -> bool {
         std::cmp::Ordering::Greater => true,
         std::cmp::Ordering::Less => false,
         std::cmp::Ordering::Equal => {
-            span(candidate)
-                .cmp(&span(active))
+            span(candidate.start_line, candidate.end_line)
+                .cmp(&span(active.start_line, active.end_line))
                 .then_with(|| active.start_line.cmp(&candidate.start_line))
                 == std::cmp::Ordering::Greater
         }
@@ -146,7 +138,7 @@ mod tests {
 
         assert_eq!(deduped.len(), 1);
         assert_eq!(deduped[0].chunk_id, "higher");
-        assert_eq!(deduped[0].start_line, 1);
+        assert_eq!(deduped[0].start_line, 5);
         assert_eq!(deduped[0].end_line, 12);
         assert_eq!(deduped[0].content, "in-memory content for higher");
     }
@@ -193,8 +185,21 @@ mod tests {
 
         assert_eq!(deduped.len(), 1);
         assert_eq!(deduped[0].chunk_id, "nested");
-        assert_eq!(deduped[0].start_line, 1);
-        assert_eq!(deduped[0].end_line, 20);
+        assert_eq!(deduped[0].start_line, 5);
+        assert_eq!(deduped[0].end_line, 10);
+    }
+
+    #[test]
+    fn overlap_chain_uses_coverage_but_cites_only_the_winner() {
+        let deduped = Deduplicator::deduplicate(vec![
+            chunk("first", "src/lib.rs", 1, 10, 0.9),
+            chunk("bridge", "src/lib.rs", 5, 14, 0.7),
+            chunk("last", "src/lib.rs", 9, 18, 0.8),
+        ]);
+
+        assert_eq!(deduped.len(), 1);
+        assert_eq!(deduped[0].chunk_id, "first");
+        assert_eq!((deduped[0].start_line, deduped[0].end_line), (1, 10));
     }
 
     #[test]

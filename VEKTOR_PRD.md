@@ -798,7 +798,9 @@ When multiple chunks overlap (common with sliding window fallback), deduplicate 
 1. Sort chunks by file path + start_line
 2. Check overlap ratio: only merge if overlap exceeds **50%** of the smaller chunk's line range
    — this prevents merging semantically distinct co-located functions (v2.2 fix)
-3. When merging: keep the higher-scoring chunk, extend line range to cover both
+3. Use the combined line range only to group further overlaps. Keep the higher-scoring
+   chunk’s own content and line range together; if the budget clips the excerpt, cite
+   through its last visible source line and mark the chunk as trimmed.
 4. Content is carried from search results (already in memory), NOT re-read from disk
 
 #### RelatedExpander
@@ -2189,8 +2191,8 @@ pub trait Embedder: Send + Sync {
 
 **Function CA.2: `Deduplicator::deduplicate(chunks: Vec<SearchResult>) -> Vec<SearchResult>`**
 - Sort by file path + start_line
-- Merge overlapping line ranges from same file (keep higher-scoring chunk)
-- Recalculate content from merged line range
+- Group overlapping line ranges from the same file internally
+- Keep the winning chunk’s content and line range together
 - Pure function — no I/O, easy to unit test
 - What you learn: interval merging algorithm, sorting with custom comparators
 

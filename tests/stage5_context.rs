@@ -171,6 +171,37 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
         "two-pass token verification must not exceed the requested budget: {content:#}"
     );
 
+    // Reuse the same query: a cached broad search must still respect the new scope.
+    send(
+        &mut stdin,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+                "name": "get_context_for_prompt",
+                "arguments": {
+                    "path": repo.to_string_lossy(),
+                    "query": "validate stage5jwt token",
+                    "scope": "src/auth",
+                    "include_related": true,
+                    "min_relevance": 0.0
+                }
+            }
+        }),
+    );
+    let response = read_response(&line_rx, "scoped get_context_for_prompt");
+    let scoped = &response["result"]["structuredContent"];
+    let chunks = scoped["context"].as_array().expect("scoped context array");
+    assert!(
+        !chunks.is_empty()
+            && chunks
+                .iter()
+                .all(|chunk| chunk["file"] == "src/auth/jwt.py"),
+        "scope must include the source without adding tests/test_auth.py: {scoped:#}"
+    );
+    assert_eq!(scoped["metadata"]["files_included"], 1);
+
     drop(stdin);
     wait_or_kill(&mut child);
     reader_handle.join().expect("stdout reader join");

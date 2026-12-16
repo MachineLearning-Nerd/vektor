@@ -26,11 +26,26 @@ impl RelatedExpander {
         Self
     }
 
+    #[cfg(test)]
     pub(crate) async fn expand<S>(
         &self,
         results: &[HybridResult],
         query_vec: &[f32],
         store: &S,
+    ) -> Result<Vec<ContextChunk>>
+    where
+        S: RelatedChunkStore,
+    {
+        self.expand_filtered(results, query_vec, store, |_| true)
+            .await
+    }
+
+    pub(crate) async fn expand_filtered<S>(
+        &self,
+        results: &[HybridResult],
+        query_vec: &[f32],
+        store: &S,
+        allows_path: impl Fn(&str) -> bool,
     ) -> Result<Vec<ContextChunk>>
     where
         S: RelatedChunkStore,
@@ -51,6 +66,10 @@ impl RelatedExpander {
             if expanded_files.len() >= MAX_EXPANDED_FILES {
                 break;
             }
+            // Apply path restrictions before lookups and expansion caps.
+            if !allows_path(&candidate.rel_path) {
+                continue;
+            }
             let filter = format!(
                 "rel_path = '{}'",
                 sql_string_literal(candidate.rel_path.as_str())
@@ -60,6 +79,9 @@ impl RelatedExpander {
                 .await?;
 
             for hit in hits.into_iter().take(MAX_CHUNKS_PER_FILE) {
+                if !allows_path(&hit.rel_path) {
+                    continue;
+                }
                 let similarity = semantic_similarity(hit.score);
                 if similarity <= MIN_CHUNK_SIMILARITY {
                     continue;
@@ -373,6 +395,36 @@ mod tests {
             content: format!("related content {id}"),
             last_modified: 1_700_000_000,
         }
+    }
+
+    #[tokio::test]
+    async fn filtered_expansion_skips_excluded_lookups_and_checks_returned_paths() {
+        let store = FakeRelatedStore::default().with_hits(
+            "src/auth/mod.rs",
+            vec![
+                vector_hit("wrong", "tests/test_auth.py", 0.25),
+                vector_hit("ok", "src/auth/mod.rs", 0.25),
+            ],
+        );
+        let expanded = RelatedExpander::new()
+            .expand_filtered(
+                &[direct_hit("jwt", "src/auth/jwt.py")],
+                &[1.0, 0.0],
+                &store,
+                |path| path == "src/auth/mod.rs",
+            )
+            .await
+            .expect("expand");
+
+        assert_eq!(expanded.len(), 1);
+        assert_eq!(expanded[0].rel_path, "src/auth/mod.rs");
+        assert_eq!(
+            store.searches(),
+            vec![(
+                MAX_CHUNKS_PER_FILE,
+                Some("rel_path = 'src/auth/mod.rs'".into())
+            )]
+        );
     }
 
     #[tokio::test]

@@ -1,6 +1,6 @@
 # Benchmarks
 
-This file records the launch-quality retrieval baseline for Vektor.
+This baseline measures keyword retrieval on a small, checked-in Rust fixture.
 
 ## v0.4.0 launch baseline
 
@@ -27,10 +27,27 @@ This file records the launch-quality retrieval baseline for Vektor.
 | MRR | 0.975 |
 | Elapsed | 80 ms |
 
+## How to read these scores
+
+Each of the 20 [fixture queries](benches/fixtures/tokio_20_queries.json) labels
+one relevant file. The [scorer](src/benchmark.rs) deduplicates hits by path,
+keeps up to five files and divides the number of relevant hits by five.
+**Precision@5 therefore tops out at 0.200 on this fixture.** Recall@5 of
+1.000 means every labeled file appeared in the top five. MRR averages the
+reciprocal rank of the first relevant result, counting a miss as zero.
+
+This benchmark does not measure semantic or hybrid retrieval, coverage of
+multi-file tasks, or whether the final snippets help an agent complete a task.
+The recorded elapsed time is for this fixture and host, not per-query latency.
+
 ## Reproduction
 
+Run from the repository root with [build prerequisites](README.md#quickstart-from-source)
+installed and `protoc` on your `PATH`. The command in the table records the
+original host's compiler path; you do not need that directory.
+
 ```bash
-PROTOC=/tmp/vektor-protoc/protoc-35.0/bin/protoc cargo bench --bench retrieval_quality
+cargo bench --locked --bench retrieval_quality
 ```
 
 Expected report shape:
