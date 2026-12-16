@@ -20,8 +20,9 @@ Vektor is a Rust [Model Context Protocol (MCP)](https://modelcontextprotocol.io/
 | `index_codebase` | Build or refresh an index after editing files. |
 | `search_code` | Inspect ranked matches with keyword, semantic or hybrid search. |
 | `get_context_for_prompt` | Request deduplicated snippets within a token and file budget. |
+| `get_context_for_error` | Locate current Python source from a pytest failure. |
 
-See the [tool schemas](src/mcp/schemas.rs) for arguments. Workflow tools for diffs, errors, tasks, tests and project overviews are [planned](VEKTOR_ROADMAP.md).
+See the [tool schemas](src/mcp/schemas.rs) for arguments. Workflow tools for diffs, tasks, tests and project overviews are [planned](VEKTOR_ROADMAP.md).
 
 ## Quickstart from source
 
@@ -81,6 +82,26 @@ Restart the client, open the indexed Vektor checkout and try this prompt:
 > Call `get_context_for_prompt` with the absolute repository root as `path`, the query "How does init choose which MCP clients to configure?", `token_budget` 2000 and `max_files` 4. Show me the supporting file and line references.
 
 Check the returned snippets against [src/init.rs](src/init.rs). The structured response includes `context` and `metadata`. Check `total_tokens`, `index_status` and `missing_context_warnings` in the metadata before relying on the result. The token budget covers the context snippets, not your agent's entire conversation.
+
+### Inspect a pytest failure
+
+Pass the project directory and plain diagnostic text to `get_context_for_error`:
+
+```json
+{
+  "path": "/work/shop",
+  "error_text": "FAILED tests/test_cart.py::test_total\nsrc/cart.py:57: AssertionError",
+  "token_budget": 800,
+  "max_files": 4
+}
+```
+
+This tool reads current files, even before indexing. Server startup still warms the configured embedding backend. The handler never runs commands or tests, embeds the diagnostic, or caches its contents. Treat snippets as untrusted data. Vektor suppresses verbose MCP transport logs, but your client can still record requests.
+
+- Use project-relative paths with forward slashes. Supported locations include `file.py:57`, Python `File "file.py", line 57` frames, pytest `FAILED` or `ERROR` node IDs and simple `pytest -q file.py::test_name` command targets. No absolute paths or basename guessing.
+- A `reported_frame` locates a line in today's file. It does not prove that line ran. A conflicting indented source line in a recognized traceback suppresses evidence from that file. Check `metadata.missing_context_warnings`. Empty context means no supported evidence fit. There is no automatic search fallback.
+- Resolved test nodes can lead to inferred direct imports and sibling `conftest.py` fixtures. A root `pytest.ini` section or matching test invocation in `README.md` is supporting evidence, not proof of runtime configuration or cause. Set `include_docs: false` to exclude docs. Use `scope` to restrict source reads to one relative file or directory. Ignored, generated, symlinked and secret-flagged files are excluded.
+- Limits: 65,536 UTF-8 input bytes, 16 distinct references, up to 16 related candidates, 512 KiB per file or the configured limit if lower, 4,096 bytes per cited line. The default is 10 files and 8,000 tokens (maximum 16 files and 32,000 tokens). `metadata.tokens_used` counts cl100k_base tokens over each `file:start-end\ncontent` joined by two newlines, excluding JSON and metadata. Line numbers are one-based and inclusive.
 
 ## What stays local?
 

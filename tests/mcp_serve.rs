@@ -40,11 +40,11 @@ fn mcp_stdio_initialize_list_and_call() {
     });
     let stderr = child.stderr.take().expect("child stderr");
     let stderr_handle = std::thread::spawn(move || {
-        let reader = BufReader::new(stderr);
-        for line in reader.lines() {
-            if line.is_err() {
-                break;
-            }
+        for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+            assert!(
+                !line.contains("PRIVATE_SENTINEL"),
+                "diagnostic leaked to stderr"
+            );
         }
     });
     let mut stdin = child.stdin.take().expect("child stdin");
@@ -96,7 +96,12 @@ fn mcp_stdio_initialize_list_and_call() {
         .collect::<Vec<_>>();
     assert_eq!(
         tool_names,
-        ["index_codebase", "search_code", "get_context_for_prompt"]
+        [
+            "index_codebase",
+            "search_code",
+            "get_context_for_prompt",
+            "get_context_for_error"
+        ]
     );
     assert_tool_schema_property(tools, "index_codebase", "force_full");
     assert_tool_schema_property(tools, "search_code", "top_k");
@@ -148,6 +153,37 @@ fn mcp_stdio_initialize_list_and_call() {
     assert!(error_response["error"].is_object());
     assert_eq!(error_response["error"]["code"], -32602); // invalid_params
 
+    let project = tempfile::tempdir().unwrap();
+    let source = project.path().join("app.py");
+    for (id, expected) in [(5, "raise Exception()"), (6, "print(False)")] {
+        std::fs::write(
+            &source,
+            format!("{}{expected}\n", "# padding\n".repeat(120)),
+        )
+        .unwrap();
+        send(
+            &mut stdin,
+            json!({
+                "jsonrpc": "2.0", "id": id, "method": "tools/call",
+                "params": {
+                    "name": "get_context_for_error",
+                    "arguments": {
+                        "path": project.path(),
+                        "error_text": "app.py:121: AssertionError\nE PRIVATE_SENTINEL",
+                        "token_budget": 32
+                    }
+                }
+            }),
+        );
+        let response = read_response(&line_rx, "failure context");
+        assert!(!response.to_string().contains("PRIVATE_SENTINEL"));
+        let result = &response["result"]["structuredContent"];
+        let evidence = &result["context"][0];
+        assert_eq!(evidence["file"], "app.py");
+        assert_eq!(evidence["anchor_line"], 121);
+        assert!(evidence["content"].as_str().unwrap().contains(expected));
+        assert!(result["metadata"]["tokens_used"].as_u64().unwrap() <= 32);
+    }
     drop(stdin);
     wait_or_kill(&mut child);
     reader_handle.join().expect("stdout reader join");
