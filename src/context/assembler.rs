@@ -219,7 +219,12 @@ fn allocate_budget(
     let mut estimate_used = 0usize;
     let mut files = HashSet::new();
 
-    for chunk in chunks {
+    for mut chunk in chunks {
+        let prefix_len = chunk.content.len() - source_window(&chunk).len();
+        chunk.content.drain(..prefix_len);
+        if chunk.content.trim().is_empty() {
+            continue;
+        }
         if !files.contains(chunk.rel_path.as_str()) && files.len() >= config.max_files {
             remaining.push(chunk);
             continue;
@@ -272,7 +277,7 @@ fn truncate_to_budget(chunks: &mut Vec<ContextChunk>, token_budget: usize) -> Re
         }
 
         let last_index = chunks.len() - 1;
-        let original = source_window(&chunks[last_index]).to_owned();
+        let original = std::mem::take(&mut chunks[last_index].content);
         let char_count = original.chars().count();
         if char_count == 0 {
             chunks.pop();
@@ -292,20 +297,25 @@ fn truncate_to_budget(chunks: &mut Vec<ContextChunk>, token_budget: usize) -> Re
             }
         }
 
-        if low == 0 {
+        let last = &mut chunks[last_index];
+        last.content = original.chars().take(low).collect();
+        if last.content.trim().is_empty() {
             chunks.pop();
-        } else {
-            let last = &mut chunks[last_index];
-            last.content = original.chars().take(low).collect();
-            let offset = last.content.lines().count().saturating_sub(1) as u64;
-            last.lines.1 = last.lines.1.min(last.lines.0.saturating_add(offset));
-            last.reason.push_str("; trimmed to fit the token budget");
+            continue;
         }
+        if let Some((_, tail)) = last.content.rsplit_once('\n')
+            && tail.trim().is_empty()
+        {
+            last.content.truncate(last.content.len() - tail.len());
+        }
+        let offset = last.content.lines().count().saturating_sub(1) as u64;
+        last.lines.1 = last.lines.1.min(last.lines.0.saturating_add(offset));
+        last.reason.push_str("; trimmed to fit the token budget");
     }
 }
 
 // Oversized AST chunks repeat the symbol header before the cited source window.
-// If trimming is necessary, prefer source lines to a header-only fragment.
+// Keep that header for retrieval, but never count or cite it as source.
 fn source_window(chunk: &ContextChunk) -> &str {
     let content = chunk.content.as_str();
     let offset = chunk.lines.1.saturating_sub(chunk.lines.0);
@@ -800,16 +810,83 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn direct_and_related_windows_only_charge_for_cited_source() {
+        let mut direct = hit("jwt", "src/auth/jwt.py", 151, 153, 1.0);
+        direct.content = "a\nb\nc\nd\ne\nhello\nworld\n".into();
+        let mut related = vector_hit("test", "tests/test_auth.py", 0.25);
+        related.start_line = 151;
+        related.end_line = 151;
+        related.content = "a\nb\nc\nd\ne\nassert valid".into();
+        let store = FakeRelatedStore::default().with_hits("tests/test_auth.py", vec![related]);
+        let mut config = config();
+        config.include_related = true;
+        config.token_budget =
+            TokenCounter::count_exact("hello\nworld\n\nassert valid").expect("exact count");
+
+        let package = ContextAssembler::new()
+            .assemble(
+                vec![direct],
+                &config,
+                Some(RelatedExpansion {
+                    query_vec: &[1.0, 0.0],
+                    store: &store,
+                }),
+            )
+            .await
+            .expect("assemble");
+
+        assert_eq!(package.chunks.len(), 2);
+        assert_eq!(package.chunks[0].content, "hello\nworld\n");
+        assert_eq!(package.chunks[0].lines, (151, 153));
+        assert_eq!(package.chunks[1].content, "assert valid");
+        assert_eq!(package.chunks[1].lines, (151, 151));
+        assert_eq!(package.total_tokens, config.token_budget);
+    }
+
     #[test]
-    fn trimmed_ast_window_does_not_cite_a_repeated_header() {
+    fn ast_window_is_cited_without_its_header_whether_trimmed_or_not() {
         let mut chunk = context_chunk_from_hybrid(hit("code", "src/lib.rs", 151, 153, 1.0));
         chunk.content = "a\nb\nc\nd\ne\nhello\nworld\n".to_string();
-        let mut chunks = vec![chunk];
-        let budget = TokenCounter::count_exact("hello\n").expect("exact count");
+        let mut config = config();
+        let full = allocate_budget(vec![chunk.clone()], &config).expect("full budget");
+        assert_eq!(full[0].content, "hello\nworld\n");
+        assert_eq!(full[0].lines, (151, 153));
+        assert!(!full[0].reason.contains("trimmed"));
 
-        truncate_to_budget(&mut chunks, budget).expect("trim to budget");
+        config.token_budget = TokenCounter::count_exact("hello\n").expect("exact count");
+        let chunks = allocate_budget(vec![chunk], &config).expect("trim to budget");
         assert_eq!(chunks[0].content, "hello\n");
         assert_eq!(chunks[0].lines, (151, 151));
+    }
+
+    #[test]
+    fn clipped_indentation_does_not_extend_the_citation() {
+        let mut chunk = context_chunk_from_hybrid(hit("code", "src/lib.rs", 151, 152, 1.0));
+        chunk.content = "    x = 151\n    x = 152".into();
+        let mut config = config();
+        config.token_budget = TokenCounter::count_exact("    x = 151\n    ").expect("exact count");
+
+        let chunks = allocate_budget(vec![chunk], &config).expect("trim to budget");
+        assert_eq!(chunks[0].content, "    x = 151\n");
+        assert_eq!(chunks[0].lines, (151, 151));
+    }
+
+    #[tokio::test]
+    async fn blank_windows_and_indentation_only_prefixes_are_not_citations() {
+        for (text, budget) in [("    x = 151", 1), ("a\nb\nc\nd\ne\n   ", 100)] {
+            let mut result = hit("code", "src/lib.rs", 151, 151, 1.0);
+            result.content = text.into();
+            let mut config = config();
+            config.token_budget = budget;
+            let package = ContextAssembler::new()
+                .assemble::<FakeRelatedStore>(vec![result], &config, None)
+                .await
+                .expect("assemble");
+            assert!(package.chunks.is_empty());
+            assert!(package.files_included.is_empty());
+            assert_eq!(package.total_tokens, 0);
+        }
     }
 
     #[tokio::test]

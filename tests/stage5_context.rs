@@ -158,6 +158,7 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
             .any(|chunk| chunk["file"] == "src/auth/jwt.py"),
         "context should include the queried source file: {content:#}"
     );
+    assert_eq!(metadata["cache_hit"], false);
     assert!(metadata["files_included"].is_number());
     assert!(metadata["total_tokens"].is_number());
     assert!(metadata["budget_used_pct"].is_number());
@@ -200,6 +201,7 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
                 .all(|chunk| chunk["file"] == "src/auth/jwt.py"),
         "scope must include the source without adding tests/test_auth.py: {scoped:#}"
     );
+    assert_eq!(scoped["metadata"]["cache_hit"], true);
     assert_eq!(scoped["metadata"]["files_included"], 1);
 
     drop(stdin);
