@@ -109,6 +109,23 @@ By default, Vektor embeds code with ONNX Runtime, stores vectors in embedded Lan
 
 If you opt into a remote OpenAI-compatible embedding backend, it receives text for embedding. Your MCP client may also send retrieved snippets to its own model provider. Check both settings before indexing or querying private code.
 
+## Do graph links improve retrieval?
+
+**Keep the graph experimental.** On eight Python tasks, a one-hop lookup improved line recall over exact symbols on only **one Click task at each budget**. Saving the same links in SQLite produced identical packets to looking them up on demand and added 84–200 KiB per snapshot. The link variants found no annotated lines on four of six Click tasks, even at 8,000 tokens.
+
+The table shows **mean per-task recall of previously unseen annotated lines**. We used [Vektor 57cc016](https://github.com/MachineLearning-Nerd/vektor/tree/57cc01640a39edd8df9c188d7a05770a959fa43f) with local BGE small, a common 32-candidate packer and a limit on the rendered text including citation headers. All variants start from the same hybrid results. Exact adds matching Python definitions. Both link variants add one hop from exact and hybrid results.
+
+| Tasks | Token cap | Hybrid | + Exact | + On-demand links | + Stored links |
+|---|---:|---:|---:|---:|---:|
+| Agent Retrieval Bench: 6 Click traces | 2,000 | 0.00% | 3.79% | 4.55% | 4.55% |
+| Agent Retrieval Bench: 6 Click traces | 8,000 | 0.00% | 14.90% | 27.51% | 27.51% |
+| ContextBench: Flask and Requests | 2,000 | 0.00% | 15.38% | 15.38% | 15.38% |
+| ContextBench: Flask and Requests | 8,000 | 5.97% | 21.35% | 21.35% | 21.35% |
+
+The caps were equal, not the delivered lengths. Across all eight tasks the four variants averaged about 1,996 tokens each at 2k and 7,032 / 7,001 / 7,370 / 7,370 at 8k. In an exploratory **64-candidate replay**, all four averaged about 7,997 tokens at 8k. Click hybrid recall rose to 3.06%; all other table values stayed the same. On one trace, hybrid recovered 29 lines that all three augmented variants missed.
+
+This is a retrieval pilot, not an official benchmark score or a coding-agent success rate. The default Jina model run was killed while indexing Requests; the cause was not confirmed. All reported results use BGE. [Reproduce the pilot](benchmarks/graph/README.md) · [Per-task packets and scores](benchmarks/graph/results.jsonl) · [64-candidate replay](benchmarks/graph/sensitivity64.jsonl)
+
 ## Known issues / open decisions
 
 - **Crate name:** A rename is required before publishing to crates.io. See the [roadmap](VEKTOR_ROADMAP.md) and [release checklist](release-checklist-v0.4.0.md).
