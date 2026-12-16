@@ -4,6 +4,8 @@ Does a one-hop Python graph return more **new evidence** than Vektor's hybrid se
 
 The original run used mean pooling. See the [matched CLS follow-up](pooling/README.md) for the same eight snapshots with BGE’s recommended pooling.
 
+See the [controlled anchor and lexical-order ablation](anchor/README.md) for what changed when we kept the candidate pool fixed.
+
 ## Reproduce
 
 Use Linux, Python 3.12, curl, GNU tar with zstd support and a fresh working directory **outside any indexed project**. The benchmark reads public snapshots as data. It does not run commands from a traceback or import task packages. It downloads the two benchmark inputs and eight source archives and checks [SHA256SUMS](SHA256SUMS). The first tokenizer use also downloads the cl100k vocabulary.

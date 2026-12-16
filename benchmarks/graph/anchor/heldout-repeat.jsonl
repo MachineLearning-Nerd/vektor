@@ -1,0 +1,6 @@
+{"base_commit": "6500928dc0e57be8f06d1162eacc3ba5e2eff692", "bytes": 2097152, "curl_exit": 63, "id": "astropy__astropy-13398", "repo": "astropy/astropy", "status": "compressed_size_limit"}
+{"base_commit": "d65c9ca20ddf81ef91199e6d819f9d3506ef477c", "bytes": 2097152, "curl_exit": 63, "id": "matplotlib__matplotlib-14623", "repo": "matplotlib/matplotlib", "status": "compressed_size_limit"}
+{"archive_sha256": "863c868f2b1e1078673252b446a81664a1e8941f30d5d83821787ea21ee8dd94", "base_commit": "7c4e2ac83f7b4306296ff9b7b51aaf016e5ad614", "bytes": 2041943, "file_count": 265, "id": "pydata__xarray-2905", "repo": "pydata/xarray", "status": "ready"}
+{"base_commit": "553b5fb8f84ba05c8397f26dd079deece2b05029", "bytes": 2097152, "curl_exit": 63, "id": "scikit-learn__scikit-learn-11310", "repo": "scikit-learn/scikit-learn", "status": "compressed_size_limit"}
+{"base_commit": "36367765fe780f962bba861bf368a765380bbc68", "bytes": 2097152, "curl_exit": 63, "id": "sphinx-doc__sphinx-10449", "repo": "sphinx-doc/sphinx", "status": "compressed_size_limit"}
+{"base_commit": "479939f8c65c8c2908bbedc959549a257a7c0b0b", "bytes": 2097152, "curl_exit": 63, "id": "sympy__sympy-12419", "repo": "sympy/sympy", "status": "compressed_size_limit"}
