@@ -827,8 +827,13 @@ Given the files found by search, expand to include architecturally related files
    expansion (these are re-export barrels like `index.ts` or `mod.rs`, not meaningful deps).
 
 #### QueryCache
-LRU cache keyed on `(query_text, search_mode, project_hash)`:
-- Cache search results (pre-assembly) for 60 seconds
+LRU cache keyed on `(query_text, search_mode, project_hash, candidate_depth)`:
+- Cache raw candidates for 60 seconds. Different scopes and file budgets can
+  reuse the same pool when they request the same retrieval depth.
+- If a full pool contains no paths allowed by `scope` and `include_docs`, double
+  the retrieval depth until a path matches, the pool is exhausted, or the
+  10,000-candidate cap is reached. Matches beyond that cap can still be missed.
+  A live backfill reports `cache_hit: false`.
 - Each cache entry stores `files_included: HashSet<String>` alongside results
 - **File-level invalidation (v2.2 fix):** On file change, only invalidate cached queries
   whose `files_included` set contains the changed file — NOT all cached queries for the project.
@@ -2208,7 +2213,7 @@ pub trait Embedder: Send + Sync {
 
 **Function CA.4: `QueryCache::new(max_entries: usize) -> Self`**
 - LRU cache using `lru` crate or custom `HashMap` + `VecDeque`
-- Key: `(query_hash, search_mode, project_hash)`
+- Key: `(query_text, search_mode, project_hash, candidate_depth)`
 - TTL: 60 seconds
 - `get(key)` → `Option<Vec<SearchResult>>`
 - `put(key, results)` → `()`

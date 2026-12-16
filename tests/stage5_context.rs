@@ -184,7 +184,7 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
                 "arguments": {
                     "path": repo.to_string_lossy(),
                     "query": "validate stage5jwt token",
-                    "scope": "src/auth",
+                    "scope": "./src/auth",
                     "include_related": true,
                     "min_relevance": 0.0
                 }
