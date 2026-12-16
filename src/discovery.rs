@@ -43,9 +43,17 @@ pub fn discover_files(root: &Path, config: &Config) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
     for entry in builder.build() {
         let entry = entry.map_err(ignore_error_to_vektor)?;
-        let Some(file_type) = entry.file_type() else {
-            continue;
-        };
+        if let Some(error) = entry.error() {
+            return Err(VektorError::Config(format!(
+                "incomplete file discovery: {error}"
+            )));
+        }
+        let file_type = entry.file_type().ok_or_else(|| {
+            VektorError::Config(format!(
+                "unknown file type during discovery: {}",
+                entry.path().display()
+            ))
+        })?;
         if !file_type.is_file() {
             continue;
         }

@@ -40,17 +40,20 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
     .expect("write test");
     std::fs::create_dir_all(&fake_home).expect("mkdir home");
 
-    let mut child = Command::new(env!("CARGO_BIN_EXE_vektor"))
-        .arg("serve")
-        .args(["--transport", "stdio"])
-        .env("HOME", &fake_home)
-        .env("USERPROFILE", &fake_home)
-        .env("VEKTOR__EMBEDDING__BACKEND", "openai")
-        .env("VEKTOR__EMBEDDING__OPENAI_API_KEY", "sk-test")
-        .env("VEKTOR__EMBEDDING__OPENAI_BASE_URL", mock_server.uri())
-        .env("VEKTOR__EMBEDDING__FALLBACK_TO_ONNX", "false")
-        .env("VEKTOR__EMBEDDING__MAX_REQUESTS_PER_MINUTE", "0")
-        .env("VEKTOR__INDEX__DATA_DIR", &data_dir)
+    let command = || {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_vektor"));
+        cmd.env("HOME", &fake_home)
+            .env("USERPROFILE", &fake_home)
+            .env("VEKTOR__EMBEDDING__BACKEND", "openai")
+            .env("VEKTOR__EMBEDDING__OPENAI_API_KEY", "sk-test")
+            .env("VEKTOR__EMBEDDING__OPENAI_BASE_URL", mock_server.uri())
+            .env("VEKTOR__EMBEDDING__FALLBACK_TO_ONNX", "false")
+            .env("VEKTOR__EMBEDDING__MAX_REQUESTS_PER_MINUTE", "0")
+            .env("VEKTOR__INDEX__DATA_DIR", &data_dir);
+        cmd
+    };
+    let mut child = command()
+        .args(["serve", "--transport", "stdio"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -203,6 +206,43 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
     );
     assert_eq!(scoped["metadata"]["cache_hit"], true);
     assert_eq!(scoped["metadata"]["files_included"], 1);
+
+    std::fs::rename(
+        repo.join("src/auth/jwt.py"),
+        repo.join("src/auth/session.py"),
+    )
+    .unwrap();
+    std::fs::remove_file(repo.join("tests/test_auth.py")).unwrap();
+    let output = command().arg("index").arg(&repo).output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    send(
+        &mut stdin,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+                "name": "get_context_for_prompt",
+                "arguments": {
+                    "path": repo.to_string_lossy(),
+                    "query": "validate stage5jwt token",
+                    "max_files": 10,
+                    "include_related": true,
+                    "min_relevance": 0.0
+                }
+            }
+        }),
+    );
+    let response = read_response(&line_rx, "context after external CLI refresh");
+    let refreshed = &response["result"]["structuredContent"];
+    let chunks = refreshed["context"].as_array().expect("refreshed context");
+    assert!(
+        !chunks.is_empty()
+            && chunks
+                .iter()
+                .all(|chunk| chunk["file"] == "src/auth/session.py"),
+        "warm server returned stale context after CLI reindex: {refreshed:#}"
+    );
 
     drop(stdin);
     wait_or_kill(&mut child);

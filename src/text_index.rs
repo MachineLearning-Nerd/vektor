@@ -11,10 +11,10 @@ use std::{
 
 use tantivy::{
     Index, IndexReader, IndexWriter, ReloadPolicy, Score, TantivyDocument, Term,
-    collector::TopDocs,
+    collector::{Count, TopDocs},
     directory::MmapDirectory,
     doc,
-    query::QueryParser,
+    query::{QueryParser, TermQuery},
     schema::{
         Field, IndexRecordOption, STORED, STRING, Schema, TextFieldIndexing, TextOptions,
         Value as _,
@@ -194,6 +194,34 @@ impl TextIndex {
 
     pub(crate) fn is_ready(&self) -> bool {
         self.ready_marker_path().is_file()
+    }
+
+    pub(crate) fn generation(root: &Path, config: &Config) -> Option<String> {
+        let dir = project_data_dir(root, config).ok()?.join(TANTIVY_SUBDIR);
+        // Tantivy atomically publishes its opstamp and segment IDs in meta.json.
+        // A clock or a separate marker write can miss a CLI commit.
+        fs::read_to_string(dir.join("meta.json"))
+            .ok()
+            .map(|meta| crate::state::hash_content(&meta))
+    }
+
+    fn shallow_term(&self) -> Term {
+        Term::from_field_text(self.fields.index_depth, SHALLOW_INDEX_DEPTH)
+    }
+
+    pub(crate) fn has_shallow_docs(&self) -> Result<bool> {
+        let query = TermQuery::new(self.shallow_term(), IndexRecordOption::Basic);
+        self.reader
+            .searcher()
+            .search(&query, &Count)
+            .map(|count| count > 0)
+            .map_err(|error| tantivy_storage_error("failed to inspect shallow docs", error))
+    }
+
+    pub(crate) fn delete_shallow_docs(&mut self) -> Result<()> {
+        let term = self.shallow_term();
+        self.writer_mut()?.delete_term(term);
+        Ok(())
     }
 
     pub(crate) fn is_searchable(&self) -> bool {

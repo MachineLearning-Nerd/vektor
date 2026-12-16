@@ -13,7 +13,7 @@ use crate::{
     embedder::{Embedder, build_embedder},
     error::{Result, VektorError},
     secrets::SecretDetector,
-    state::{FileStatus, HashStore, hash_file},
+    state::{FileStatus, HashStore, file_digest, project_data_dir},
     text_index::TextIndex,
     vector_store::{FileToReindex, VectorStore},
 };
@@ -173,8 +173,11 @@ async fn run_index(args: IndexArgs, config: &Config) -> Result<()> {
 /// every discovered file is re-chunked/re-indexed regardless of its stored hash
 /// (cached vectors are still reused per-chunk inside [`VectorStore::reindex_file`]).
 pub(crate) async fn index_path(path: &Path, config: &Config, force: bool) -> Result<IndexStats> {
+    let path = std::path::absolute(path)?;
+    let lease = IndexLease::acquire(&path, config)?;
     index_path_with_options(
-        path,
+        &lease,
+        &path,
         config,
         IndexOptions {
             force,
@@ -184,13 +187,48 @@ pub(crate) async fn index_path(path: &Path, config: &Config, force: bool) -> Res
     .await
 }
 
+// Tantivy's writer lock alone leaves discovery and the shallow/deep handoff
+// exposed to a second writer publishing a different snapshot.
+pub(crate) struct IndexLease {
+    _file: fs::File,
+    root: PathBuf,
+}
+
+impl IndexLease {
+    pub(crate) fn acquire(path: &Path, config: &Config) -> Result<Self> {
+        let root = if path.is_file() {
+            path.parent().unwrap_or(Path::new("."))
+        } else {
+            path
+        };
+        let root = root.canonicalize()?;
+        let dir = project_data_dir(&root, config)?;
+        fs::create_dir_all(&dir)?;
+        let file = fs::File::options()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(dir.join("index.lock"))?;
+        file.try_lock()
+            .map_err(|e| VektorError::State(format!("cannot lock project for indexing: {e}")))?;
+        Ok(Self { _file: file, root })
+    }
+}
+
 pub(crate) async fn index_path_with_options(
+    lease: &IndexLease,
     path: &Path,
     config: &Config,
     options: IndexOptions,
 ) -> Result<IndexStats> {
     let (root, files) = collect_index_files_with_options(path, config, &options)?;
-    let is_full_directory_path = path.is_dir() && options.extensions.is_none();
+    if root.canonicalize()? != lease.root {
+        return Err(VektorError::State(
+            "index root changed during discovery".into(),
+        ));
+    }
+    let is_full_directory_path = path == root && options.extensions.is_none();
 
     // Lazy path: an existing store opens from its persisted meta, deferring
     // embedder construction (ONNX model load + warm-up) until a changed file
@@ -278,7 +316,7 @@ pub(crate) struct IndexOptions {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct IndexRunOptions {
     pub(crate) force: bool,
-    pub(crate) mark_text_index_ready: bool,
+    pub(crate) full_scan: bool,
 }
 
 impl IndexRunOptions {
@@ -289,7 +327,7 @@ impl IndexRunOptions {
     ) -> Self {
         Self {
             force: options.force || !was_text_index_ready,
-            mark_text_index_ready: was_text_index_ready || is_full_directory_path,
+            full_scan: is_full_directory_path,
         }
     }
 }
@@ -297,6 +335,9 @@ impl IndexRunOptions {
 pub(crate) trait TextIndexWriter: Send {
     fn delete_by_file(&mut self, rel_path: &str) -> Result<()>;
     fn add_chunks(&mut self, chunks: &[Chunk]) -> Result<()>;
+    fn has_shallow_docs(&self) -> Result<bool> {
+        Ok(false)
+    }
     fn commit(&mut self, mark_ready: bool) -> Result<()>;
 }
 
@@ -309,7 +350,14 @@ impl TextIndexWriter for TextIndex {
         TextIndex::add_chunks(self, chunks)
     }
 
+    fn has_shallow_docs(&self) -> Result<bool> {
+        TextIndex::has_shallow_docs(self)
+    }
+
     fn commit(&mut self, mark_ready: bool) -> Result<()> {
+        if mark_ready {
+            self.delete_shallow_docs()?;
+        }
         TextIndex::commit_with_ready_marker(self, mark_ready)
     }
 }
@@ -422,7 +470,15 @@ pub(crate) async fn index_path_with_embedder_source(
     text_index: &mut dyn TextIndexWriter,
     run_options: IndexRunOptions,
 ) -> Result<IndexStats> {
-    let hash_store = HashStore::open(root, config)?;
+    let mut hash_store = HashStore::open(root, config)?;
+    let mut absent = if run_options.full_scan {
+        hash_store.tracked_paths()?
+    } else {
+        Default::default()
+    };
+    // Older MCP versions could overwrite unchanged deep rows with shallow
+    // projections even while the index had a ready marker.
+    let force = run_options.force || (run_options.full_scan && text_index.has_shallow_docs()?);
     let detector = SecretDetector::new();
     let mut stats = IndexStats::default();
     let mut embedder = ResolvedEmbedder::new(embedder);
@@ -444,10 +500,12 @@ pub(crate) async fn index_path_with_embedder_source(
             continue;
         }
 
-        let current_hash = hash_file(&file.path)?;
+        absent.remove(&file.rel_path);
+        let bytes = fs::read(&file.path)?;
+        let current_hash = file_digest(&bytes);
         let stored_hash = hash_store.get_hash(&file.rel_path)?;
         let stored_status = hash_store.get_status(&file.rel_path)?;
-        let should_process = run_options.force
+        let should_process = force
             || stored_hash.as_deref() != Some(current_hash.as_str())
             || stored_status != Some(FileStatus::Indexed);
 
@@ -459,20 +517,7 @@ pub(crate) async fn index_path_with_embedder_source(
         stats.changed += 1;
         hash_store.set_hash(&file.rel_path, &current_hash, FileStatus::Pending)?;
 
-        let content = match read_file_lossy(&file.path) {
-            Ok(content) => content,
-            Err(error) => {
-                stats.failed += 1;
-                hash_store.set_hash(&file.rel_path, &current_hash, FileStatus::Failed)?;
-                tracing::debug!(
-                    path = %file.path.display(),
-                    error = %error,
-                    "failed to read file during index"
-                );
-                continue;
-            }
-        };
-
+        let content = String::from_utf8_lossy(&bytes);
         // ── Content-level secret skip (after chunking, BEFORE embedding) ──────
         // Drop any chunk whose content looks like a secret so it is never sent to
         // the embedder or written to the vector store.
@@ -565,7 +610,24 @@ pub(crate) async fn index_path_with_embedder_source(
             // marked Indexed (it was processed, has 0 vectors, won't reprocess
             // until its hash changes). Keep it Pending until the final Tantivy
             // commit succeeds.
-            processed_files.push((p.rel_path.clone(), p.content_hash.clone()));
+            processed_files.push(p.rel_path.clone());
+        }
+    }
+
+    let complete = run_options.full_scan && stats.failed == 0;
+    let removed = if complete {
+        absent.into_iter().collect::<Vec<_>>()
+    } else {
+        Vec::new()
+    };
+    if !removed.is_empty() {
+        hash_store.begin_removals(&removed)?;
+        for batch in removed.chunks(REINDEX_FILE_BATCH) {
+            let paths = batch.iter().map(String::as_str).collect::<Vec<_>>();
+            store.delete_by_files(&paths).await?;
+            for path in paths {
+                text_index.delete_by_file(path)?;
+            }
         }
     }
 
@@ -573,19 +635,16 @@ pub(crate) async fn index_path_with_embedder_source(
     // anything. Failure is non-fatal by design: the rows are already durable
     // and correct; the only cost of a skipped optimize is disk/version bloat
     // until the next successful run.
-    if !pending.is_empty()
+    if (!pending.is_empty() || !removed.is_empty())
         && let Err(error) = store.optimize().await
     {
         tracing::warn!(error = %error, "post-index optimize failed; continuing");
     }
 
-    text_index.commit(run_options.mark_text_index_ready)?;
-    if run_options.mark_text_index_ready && stats.failed == 0 {
+    text_index.commit(complete)?;
+    hash_store.finish_index(&processed_files, &removed)?;
+    if complete {
         store.mark_full_index_completed(now_secs())?;
-    }
-
-    for (rel_path, hash) in processed_files {
-        hash_store.set_hash(&rel_path, &hash, FileStatus::Indexed)?;
     }
 
     Ok(stats)
@@ -1086,6 +1145,119 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn failed_discovery_and_overlapping_writers_preserve_the_previous_index() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path().join("repo");
+        fs::create_dir(&dir).unwrap();
+        let config = config_for(&temp.path().join("data"));
+        let path = dir.join("keep.rs");
+        fs::write(&path, "pub fn unchanged() {}\n").unwrap();
+        index_with_fake(&dir, &config, false).await;
+        let lease = IndexLease::acquire(&dir, &config).unwrap();
+        assert!(IndexLease::acquire(&path, &config).is_err());
+        fs::remove_file(&path).unwrap();
+        assert!(index_path(&dir, &config, false).await.is_err());
+        drop(lease);
+        fs::write(dir.join(".gitignore"), "*\n{invalid\n").unwrap();
+        let error = index_path(&dir, &config, false).await.unwrap_err();
+        assert!(error.to_string().contains("discovery"), "{error}");
+        assert!(tantivy_docs_for_path(&dir, &config, "keep.rs") > 0);
+        let store = VectorStore::open_existing(&dir, &config).await.unwrap();
+        assert!(
+            !store
+                .existing_embeddings_by_content_hash("keep.rs")
+                .await
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[tokio::test]
+    async fn full_scan_repairs_legacy_shallow_rows_even_on_a_ready_index() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path().join("repo");
+        fs::create_dir(&dir).unwrap();
+        let config = config_for(&temp.path().join("data"));
+        fs::write(dir.join("keep.rs"), "pub fn unchanged() {}\n").unwrap();
+        index_with_fake(&dir, &config, false).await;
+        fs::write(dir.join("orphan.md"), "obsolete shallow text\n").unwrap();
+        crate::shallow_indexer::ShallowIndexer::build(&dir, &config).unwrap();
+        fs::remove_file(dir.join("orphan.md")).unwrap();
+        assert!(tantivy_docs_for_path(&dir, &config, "orphan.md") > 0);
+        index_with_fake(&dir, &config, false).await;
+        assert_eq!(tantivy_docs_for_path(&dir, &config, "orphan.md"), 0);
+        assert!(tantivy_docs_for_path(&dir, &config, "keep.rs") > 0);
+        assert!(
+            !TextIndex::open_readonly(&dir, &config)
+                .unwrap()
+                .has_shallow_docs()
+                .unwrap()
+        );
+    }
+
+    #[tokio::test]
+    async fn only_complete_scans_reconcile_absent_paths_in_both_stores() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path().join("repo");
+        fs::create_dir(&dir).unwrap();
+        let config = config_for(&temp.path().join("data"));
+        let gone = ["old.py", "obsolete.md", "ignored.py"];
+        for path in gone {
+            fs::write(dir.join(path), "def freshnessneedle():\n    return True\n").unwrap();
+        }
+        index_with_fake(&dir, &config, false).await;
+        fs::rename(dir.join("old.py"), dir.join("new.py")).unwrap();
+        fs::remove_file(dir.join("obsolete.md")).unwrap();
+        fs::write(dir.join(".gitignore"), "ignored.py\n").unwrap();
+
+        index_with_fake(&dir.join("new.py"), &config, false).await;
+        index_with_fake_options(
+            &dir,
+            &config,
+            IndexOptions {
+                force: true,
+                extensions: Some(vec!["py".into()]),
+            },
+        )
+        .await;
+        for path in gone {
+            assert!(tantivy_docs_for_path(&dir, &config, path) > 0);
+        }
+        index_with_fake(&dir, &config, false).await;
+        let state = HashStore::open(&dir, &config).unwrap();
+        let store = VectorStore::open_existing(&dir, &config).await.unwrap();
+        for path in gone {
+            assert_eq!(tantivy_docs_for_path(&dir, &config, path), 0, "{path}");
+            assert!(
+                store
+                    .existing_embeddings_by_content_hash(path)
+                    .await
+                    .unwrap()
+                    .is_empty(),
+                "{path}"
+            );
+            assert_eq!(state.get_status(path).unwrap(), None, "{path}");
+        }
+        assert!(tantivy_docs_for_path(&dir, &config, "new.py") > 0);
+        assert!(
+            !store
+                .existing_embeddings_by_content_hash("new.py")
+                .await
+                .unwrap()
+                .is_empty()
+        );
+        for path in ["new.py", ".gitignore", "ignored.py"] {
+            fs::remove_file(dir.join(path)).unwrap();
+        }
+        let stats = index_path(&dir, &config, false)
+            .await
+            .expect("delete-only needs no model");
+        assert_eq!(stats.embeddings, 0);
+        assert_eq!(state.get_status("new.py").unwrap(), None);
+        assert_eq!(tantivy_docs_for_path(&dir, &config, "new.py"), 0);
+    }
+
+    #[tokio::test]
     async fn index_cli_changed_file_updates_only_that_files_tantivy_docs() {
         let tempdir = tempfile::tempdir().expect("tempdir");
         let dir = tempdir.path().join("repo");
@@ -1141,7 +1313,7 @@ mod tests {
             &mut noop_text_index,
             IndexRunOptions {
                 force: false,
-                mark_text_index_ready: false,
+                full_scan: false,
             },
         )
         .await
@@ -1199,7 +1371,7 @@ mod tests {
             &mut noop_text_index,
             IndexRunOptions {
                 force: false,
-                mark_text_index_ready: false,
+                full_scan: false,
             },
         )
         .await
@@ -1272,7 +1444,7 @@ mod tests {
             &mut noop_text_index,
             IndexRunOptions {
                 force: false,
-                mark_text_index_ready: false,
+                full_scan: false,
             },
         )
         .await
@@ -1449,6 +1621,12 @@ mod tests {
                 std::fs::create_dir_all(&dir).expect("mkdir repo");
                 std::fs::write(dir.join("lib.rs"), "pub fn hello() -> u32 { 1 }\n").expect("write");
                 let config = config_for(&tempdir.path().join("data"));
+                let old = dir.join("retired.rs");
+                let content = "pub fn retired() {}\n";
+                fs::write(&old, content).unwrap();
+                index_with_fake(&dir, &config, false).await;
+                fs::remove_file(&old).unwrap();
+                fs::write(dir.join("lib.rs"), "pub fn changed() {}\n").unwrap();
                 let (root, files) = collect_index_files(&dir, &config).expect("collect files");
                 let embedder = FakeEmbedder::new();
                 let store = VectorStore::new(&root, &config, TEST_DIM, TEST_MODEL)
@@ -1465,7 +1643,7 @@ mod tests {
                     &mut text_index,
                     IndexRunOptions {
                         force: false,
-                        mark_text_index_ready: true,
+                        full_scan: true,
                     },
                 )
                 .await
@@ -1483,6 +1661,24 @@ mod tests {
                     hash_store.get_status("lib.rs").expect("status"),
                     Some(FileStatus::Pending),
                     "successful per-file writes stay Pending until Tantivy commit succeeds"
+                );
+                assert_eq!(
+                    hash_store.get_status("retired.rs").unwrap(),
+                    Some(FileStatus::Pending)
+                );
+                fs::write(&old, content).unwrap();
+                index_with_fake(&dir, &config, false).await;
+                let store = VectorStore::open_existing(&dir, &config).await.unwrap();
+                assert!(
+                    !store
+                        .existing_embeddings_by_content_hash("retired.rs")
+                        .await
+                        .unwrap()
+                        .is_empty()
+                );
+                assert_eq!(
+                    hash_store.get_status("retired.rs").unwrap(),
+                    Some(FileStatus::Indexed)
                 );
             }
         }
@@ -1603,7 +1799,7 @@ mod tests {
                 &mut text_index,
                 IndexRunOptions {
                     force: false,
-                    mark_text_index_ready: true,
+                    full_scan: true,
                 },
             )
             .await

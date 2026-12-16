@@ -116,13 +116,17 @@ impl IndexHealthCacheKey {
 #[derive(Debug, Clone)]
 struct CachedIndexHealth {
     computed_at: Instant,
+    generation: Option<String>,
     health: IndexHealth,
 }
 
 impl IndexHealthCache {
     async fn get(&self, root: &Path, config: &Config) -> IndexHealth {
         let key = IndexHealthCacheKey::from_config(root, config);
+        let generation = TextIndex::generation(root, config);
         if let Some(cached) = self.inner.lock().await.get(&key).cloned()
+            && generation.is_some()
+            && cached.generation == generation
             && cached.computed_at.elapsed() < INDEX_HEALTH_CACHE_TTL
         {
             return cached.health;
@@ -133,6 +137,7 @@ impl IndexHealthCache {
             key,
             CachedIndexHealth {
                 computed_at: Instant::now(),
+                generation,
                 health: health.clone(),
             },
         );
@@ -241,9 +246,13 @@ async fn handle_index_codebase_with_optional_cache(
             let index_path = canonical_index_path(&request.path)?;
             let root = canonical_project_root(&request.path)?;
             let key = project_key(&root);
+            let lease =
+                crate::cli::IndexLease::acquire(&index_path, &config).map_err(|e| e.to_string())?;
             status_tracker.mark_building(&key);
 
-            if options.extensions.is_none() {
+            if options.extensions.is_none()
+                && !TextIndex::open_readonly(&root, &config).is_ok_and(|index| index.is_ready())
+            {
                 if let Err(error) =
                     ShallowIndexer::build(&index_path, &config).map_err(|e| e.to_string())
                 {
@@ -253,16 +262,17 @@ async fn handle_index_codebase_with_optional_cache(
                 status_tracker.mark_partial(&key);
             }
 
-            let stats = match crate::cli::index_path_with_options(&index_path, &config, options)
-                .await
-                .map_err(|e| e.to_string())
-            {
-                Ok(stats) => stats,
-                Err(error) => {
-                    restore_index_status_from_disk(&status_tracker, &root, &config, &key);
-                    return Err(error);
-                }
-            };
+            let stats =
+                match crate::cli::index_path_with_options(&lease, &index_path, &config, options)
+                    .await
+                    .map_err(|e| e.to_string())
+                {
+                    Ok(stats) => stats,
+                    Err(error) => {
+                        restore_index_status_from_disk(&status_tracker, &root, &config, &key);
+                        return Err(error);
+                    }
+                };
             let text_ready = TextIndex::open_readonly(&root, &config)
                 .map(|index| index.is_ready())
                 .unwrap_or(false);
@@ -1077,7 +1087,9 @@ async fn context_candidates(
     } else {
         (SearchMode::Keyword, IndexPhase::Partial)
     };
-    let project = project_key(root);
+    let generation = TextIndex::generation(root, config);
+    let cache = cache.filter(|_| generation.is_some());
+    let project = format!("{}:{}", project_key(root), generation.unwrap_or_default());
     let mut depth = expanded_search_limit(request.max_files.saturating_mul(4).max(8), true);
     let mut cache_hit = true;
     let mut search_time_ms = 0;
@@ -1836,7 +1848,11 @@ fn calculate_index_health(root: &Path, config: &Config) -> Result<IndexHealth, S
         }
     }
 
-    let vector_coverage_pct = percentage(indexed, files.len());
+    let absent = hash_store
+        .tracked_count()
+        .map_err(|e| e.to_string())?
+        .saturating_sub(known);
+    let vector_coverage_pct = percentage(indexed, files.len() + absent);
     let text_index_ready = TextIndex::open_readonly(root, config)
         .map(|index| index.is_ready())
         .unwrap_or(false);
@@ -1847,7 +1863,7 @@ fn calculate_index_health(root: &Path, config: &Config) -> Result<IndexHealth, S
     } else {
         vector_coverage_pct
     };
-    let status = if indexed == files.len() && text_index_ready {
+    let status = if indexed == files.len() && text_index_ready && absent == 0 {
         "full"
     } else if indexed > 0 || known > 0 {
         "partial"
@@ -1858,6 +1874,11 @@ fn calculate_index_health(root: &Path, config: &Config) -> Result<IndexHealth, S
     if status != "full" {
         warnings.push(format!(
             "index_status is `{status}`; results may be incomplete"
+        ));
+    }
+    if absent > 0 {
+        warnings.push(format!(
+            "Index contains {absent} stale path(s); run a full reindex"
         ));
     }
     if indexed == files.len() && !text_index_ready {
@@ -2482,6 +2503,20 @@ mod tests {
             warnings.is_empty(),
             "file-level secret skips should not create permanent incomplete-index warnings: {response}"
         );
+    }
+
+    #[tokio::test]
+    async fn search_health_reports_stale_paths_before_a_full_rescan() {
+        let fixture = indexed_fixture(&[
+            ("keep.rs", "pub fn keep() {}\n"),
+            ("old.rs", "pub fn removed() {}\n"),
+        ])
+        .await;
+        std::fs::remove_file(fixture.repo.join("old.rs")).unwrap();
+        let health = calculate_index_health(&fixture.repo, &fixture.config).unwrap();
+        assert_eq!(health.status, "partial");
+        assert!(health.coverage_pct < 100.0);
+        assert!(!health.warnings.is_empty());
     }
 
     #[tokio::test]

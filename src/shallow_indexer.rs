@@ -9,6 +9,7 @@ use crate::{
     config::Config,
     discovery::discover_files,
     error::{Result, VektorError},
+    secrets::SecretDetector,
     state::hash_content,
     text_index::TextIndex,
 };
@@ -36,8 +37,13 @@ impl ShallowIndexer {
         let mut text_index = TextIndex::new(&root, config)?;
         let mut stats = ShallowStats::default();
 
+        let detector = SecretDetector::new();
         for file in files {
             stats.files += 1;
+            text_index.delete_by_file(&file.rel_path)?;
+            if detector.should_skip_file(&file.rel_path) {
+                continue;
+            }
 
             let content = match read_file_lossy(&file.path) {
                 Ok(content) => content,
@@ -51,10 +57,12 @@ impl ShallowIndexer {
                     continue;
                 }
             };
+            if detector.contains_secret(&content) {
+                continue;
+            }
             let projection = shallow_projection(&file.rel_path, &content);
             let chunk = shallow_chunk(&file.rel_path, projection);
 
-            text_index.delete_by_file(&file.rel_path)?;
             text_index.add_shallow_chunks(std::slice::from_ref(&chunk))?;
             stats.docs += 1;
         }

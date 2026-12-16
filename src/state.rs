@@ -1,4 +1,5 @@
 use std::{
+    collections::BTreeSet,
     fmt::Write as _,
     fs,
     path::{Path, PathBuf},
@@ -45,7 +46,11 @@ impl FileStatus {
 #[allow(dead_code)]
 pub fn hash_file(path: &Path) -> Result<String> {
     let bytes = fs::read(path)?;
-    Ok(hash_bytes_full(&bytes)[..16].to_string())
+    Ok(file_digest(&bytes))
+}
+
+pub(crate) fn file_digest(bytes: &[u8]) -> String {
+    hash_bytes_full(bytes)[..16].to_string()
 }
 
 #[allow(dead_code)]
@@ -154,6 +159,61 @@ impl HashStore {
         let current_hash = hash_file(path)?;
 
         Ok(self.get_hash(&rel_path)?.as_deref() != Some(current_hash.as_str()))
+    }
+
+    pub(crate) fn tracked_count(&self) -> Result<usize> {
+        self.conn
+            .query_row("SELECT count(*) FROM file_hashes", [], |row| {
+                row.get::<_, i64>(0)
+            })
+            .map(|count| count as usize)
+            .map_err(sqlite_error)
+    }
+
+    pub(crate) fn tracked_paths(&self) -> Result<BTreeSet<String>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT rel_path FROM file_hashes")
+            .map_err(sqlite_error)?;
+        stmt.query_map([], |row| row.get(0))
+            .map_err(sqlite_error)?
+            .collect::<rusqlite::Result<_>>()
+            .map_err(sqlite_error)
+    }
+
+    // If either physical delete fails, a same-content recreation must not be
+    // skipped by the hash gate. Keep the path until both stores commit.
+    pub(crate) fn begin_removals(&mut self, paths: &[String]) -> Result<()> {
+        let tx = self.conn.transaction().map_err(sqlite_error)?;
+        {
+            let mut update = tx.prepare(
+                "UPDATE file_hashes SET status = 'pending', indexed_at = NULL WHERE rel_path = ?1",
+            ).map_err(sqlite_error)?;
+            for path in paths {
+                update.execute([path]).map_err(sqlite_error)?;
+            }
+        }
+        tx.commit().map_err(sqlite_error)
+    }
+
+    pub(crate) fn finish_index(&mut self, indexed: &[String], removed: &[String]) -> Result<()> {
+        let tx = self.conn.transaction().map_err(sqlite_error)?;
+        {
+            let now = current_unix_epoch()?;
+            let mut update = tx.prepare(
+                "UPDATE file_hashes SET status = 'indexed', indexed_at = ?1 WHERE rel_path = ?2",
+            ).map_err(sqlite_error)?;
+            for path in indexed {
+                update.execute(params![now, path]).map_err(sqlite_error)?;
+            }
+            let mut delete = tx
+                .prepare("DELETE FROM file_hashes WHERE rel_path = ?1")
+                .map_err(sqlite_error)?;
+            for path in removed {
+                delete.execute([path]).map_err(sqlite_error)?;
+            }
+        }
+        tx.commit().map_err(sqlite_error)
     }
 
     pub fn get_pending(&self) -> Result<Vec<String>> {
