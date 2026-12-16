@@ -76,7 +76,7 @@ fn search_result_projection() -> Select {
 /// 3.7a owns). A small JSON file persists trivially across reopen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StoreMeta {
-    /// Embedding model that produced the vectors in this store.
+    /// Embedding identity including any incompatible pooling revision.
     pub model_name: String,
     /// Embedding dimension (the `vector` column's fixed size).
     pub embedding_dim: usize,
@@ -93,6 +93,25 @@ pub struct StoreMeta {
 }
 
 impl StoreMeta {
+    pub(crate) fn legacy_pooling_warning(
+        &self,
+        root: &Path,
+        config: &Config,
+    ) -> Result<Option<String>> {
+        // The old ONNX writer used the raw HF ID. An OpenAI-compatible server
+        // with the same name uses the generic 1536-dimension remote profile.
+        if self.embedding_dim == crate::models::BGE_SMALL_EN_V1_5.dim
+            && crate::embedder::OnnxEmbedder::uses_cls(&self.model_name)
+        {
+            let dir = project_data_dir(root, config)?;
+            return Ok(Some(format!(
+                "BGE pooling changed from mean to CLS; re-index required. Stop Vektor, move the entire project index directory {} to a new backup location, then run `vektor index` on the project root. `--force` alone reuses old vectors.",
+                dir.display()
+            )));
+        }
+        Ok(None)
+    }
+
     fn fresh(model_name: &str, dim: usize) -> Self {
         Self {
             model_name: model_name.to_string(),
@@ -228,6 +247,12 @@ impl VectorStore {
                     )));
                 }
                 existing
+            }
+            None if lance_dir.read_dir()?.next().is_some() => {
+                return Err(VektorError::Storage(format!(
+                    "missing embedding metadata for an existing vector store; move the project index directory {} to a new backup location and re-index",
+                    project_dir.display()
+                )));
             }
             None => StoreMeta::fresh(model_name, dim),
         };
@@ -1794,6 +1819,25 @@ mod tests {
         assert_eq!(meta.vektor_version, env!("CARGO_PKG_VERSION"));
         assert_eq!(meta.last_full_index_at, None);
         assert_eq!(meta.chunks_at_last_ann_rebuild, 0);
+    }
+
+    #[tokio::test]
+    async fn existing_vectors_without_metadata_cannot_be_relabelled() {
+        let project = tempfile::tempdir().unwrap();
+        let data = tempfile::tempdir().unwrap();
+        let config = config_with_data_dir(data.path());
+        let store = VectorStore::new(project.path(), &config, DIM, MODEL)
+            .await
+            .unwrap();
+        let meta = store.meta_path.clone();
+        drop(store);
+        std::fs::remove_file(&meta).unwrap();
+        let error = VectorStore::new(project.path(), &config, DIM, "new-model")
+            .await
+            .err()
+            .expect("must not relabel an existing table");
+        assert!(error.to_string().contains("missing embedding metadata"));
+        assert!(!meta.exists());
     }
 
     #[tokio::test]

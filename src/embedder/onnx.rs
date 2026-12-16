@@ -1,11 +1,6 @@
 //! Local ONNX embedding backend (task 3.2 — construction + warm-up).
 //!
-//! This module only builds the [`OnnxEmbedder`] and warms its `ort` session.
-//! The [`Embedder`] trait implementation
-//! (tokenize → run → mean-pool → L2-normalize → batch) lands in task 3.3,
-//! and the embedder is constructed by the factory in task 3.5. Until then the
-//! struct is dead from the compiler's point of view, so the few items the
-//! lints flag carry a scoped `#[allow(dead_code)]` with a pointer to the task.
+//! Tokenize, run the model and normalize its model-specific pooled vectors.
 //!
 //! ## Artifact layout
 //! Models live under the Vektor data directory at a deterministic path:
@@ -172,6 +167,20 @@ impl OnnxEmbedder {
         })
     }
 
+    // Include the pooling revision in the existing metadata field. Otherwise
+    // older binaries could accept new CLS vectors as legacy mean vectors.
+    pub(crate) fn index_model(model: &str) -> &str {
+        if Self::uses_cls(model) {
+            "BAAI/bge-small-en-v1.5#onnx-cls-v1"
+        } else {
+            model
+        }
+    }
+
+    pub(crate) fn uses_cls(model: &str) -> bool {
+        model.eq_ignore_ascii_case(crate::models::BGE_SMALL_EN_V1_5.model_name)
+    }
+
     /// Configured model name (HuggingFace repo id).
     pub fn name(&self) -> &str {
         &self.model_name
@@ -201,7 +210,7 @@ impl OnnxEmbedder {
     ///
     /// Builds the padded `input_ids` / `attention_mask`
     /// (and `token_type_ids` when the model needs them), runs the session, then
-    /// masked-mean-pools and L2-normalizes the resulting token embeddings.
+    /// pools and L2-normalizes the resulting token embeddings.
     ///
     /// The session `run` is blocking; we hold the `Mutex<Session>` guard for the
     /// duration of the forward pass. The caller wraps the whole batched loop in
@@ -294,7 +303,16 @@ impl OnnxEmbedder {
         // Pool into a fresh buffer (copies out of the borrowed `data`), then
         // normalize per row. `outputs`/`session` stay borrowed until scope end.
         let forward_ms = forward_started.elapsed().as_millis();
-        let pooled = mean_pool(data, &attention_mask, rows, seq_len, hidden);
+        let pooled = if Self::uses_cls(self.name()) {
+            if **out_shape != [rows as i64, seq_len as i64, hidden as i64] {
+                return Err(VektorError::Embedding(format!(
+                    "expected BGE token embeddings [batch, sequence, hidden], got {out_shape:?}"
+                )));
+            }
+            cls_pool(data, &attention_mask, rows, seq_len, hidden)?
+        } else {
+            mean_pool(data, &attention_mask, rows, seq_len, hidden)
+        };
         let mut vectors: Vec<Vec<f32>> = pooled.chunks_exact(hidden).map(<[f32]>::to_vec).collect();
         for vector in &mut vectors {
             l2_normalize(vector);
@@ -390,6 +408,10 @@ impl Embedder for OnnxEmbedder {
         &self.model_name
     }
 
+    fn index_identity(&self) -> &str {
+        Self::index_model(self.name())
+    }
+
     fn prefix_for_document(&self) -> &str {
         &self.doc_prefix
     }
@@ -402,6 +424,28 @@ impl Embedder for OnnxEmbedder {
 // ---------------------------------------------------------------------------
 // Pure pooling / normalization helpers (no ort, fully unit-testable).
 // ---------------------------------------------------------------------------
+
+// BGE small v1.5 puts CLS at position zero. Vektor right-pads each batch.
+fn cls_pool(
+    data: &[f32],
+    mask: &[i64],
+    rows: usize,
+    seq_len: usize,
+    hidden: usize,
+) -> Result<Vec<f32>> {
+    if seq_len == 0
+        || hidden == 0
+        || data.len() != rows * seq_len * hidden
+        || mask.len() != rows * seq_len
+        || mask.chunks_exact(seq_len).any(|row| row[0] == 0)
+    {
+        return Err(VektorError::Embedding("invalid BGE CLS batch".into()));
+    }
+    Ok(data
+        .chunks_exact(seq_len * hidden)
+        .flat_map(|row| row[..hidden].iter().copied())
+        .collect())
+}
 
 /// Masked mean-pool a flat `[rows, seq_len, hidden]` token-embedding buffer over
 /// the sequence axis, producing a flat `[rows, hidden]` buffer.
@@ -1078,6 +1122,64 @@ mod tests {
         assert_eq!(dim_from_output_shape(&[]), None);
         // negative (dynamic) dim → None
         assert_eq!(dim_from_output_shape(&[2, 16, -1]), None);
+    }
+
+    #[test]
+    fn pooling_contract_is_specific_to_the_supported_bge_model() {
+        let bge = crate::models::BGE_SMALL_EN_V1_5.model_name;
+        assert_eq!(
+            OnnxEmbedder::index_model(bge),
+            "BAAI/bge-small-en-v1.5#onnx-cls-v1"
+        );
+        assert!(OnnxEmbedder::uses_cls(&bge.to_lowercase()));
+        for model in [
+            crate::models::JINA_V2_BASE_CODE.model_name,
+            "custom/bge-small-en-v1.5",
+        ] {
+            assert!(!OnnxEmbedder::uses_cls(model));
+            assert_eq!(OnnxEmbedder::index_model(model), model);
+        }
+        let data = [1., 2., 3., 4., 5., 6., 7., 8.];
+        let mask = [1, 0, 1, 1];
+        assert_eq!(cls_pool(&data, &mask, 2, 2, 2).unwrap(), [1., 2., 5., 6.]);
+        assert_eq!(mean_pool(&data, &mask, 2, 2, 2), [1., 2., 6., 7.]);
+        assert!(cls_pool(&data, &[0, 1, 1, 1], 2, 2, 2).is_err());
+        assert!(cls_pool(&data[..6], &mask, 2, 2, 2).is_err());
+    }
+
+    // Independent CPU reference: tokenizers + Python ONNX Runtime 1.24.2,
+    // model 5c38ec7 (hashes in benchmarks/graph/capture.py). Encode these
+    // texts together with right padding and no prefixes, run on int64 IDs,
+    // token types and masks, then save normalize(last_hidden_state[:, 0, :])
+    // row-wise, rounded to 8 decimals. The old mean differs by >0.08 per row
+    // in at least one coordinate.
+    #[tokio::test]
+    #[ignore = "requires BGE files under VEKTOR_TEST_DATA_DIR/models"]
+    async fn bge_cls_matches_reference_for_queries_and_padded_documents() {
+        let data = std::env::var("VEKTOR_TEST_DATA_DIR").expect("set VEKTOR_TEST_DATA_DIR");
+        let config = config_with(Path::new(&data), "BAAI/bge-small-en-v1.5");
+        let embedder = OnnxEmbedder::new(&config).unwrap();
+        let texts = [
+            "def total(values): return sum(values)",
+            "total",
+            "add tax to the cart subtotal and return a receipt",
+        ]
+        .map(String::from);
+        let expected: Vec<Vec<f32>> =
+            serde_json::from_str(include_str!("../../tests/fixtures/bge_cls.json")).unwrap();
+        let docs = embedder.embed_documents(&texts).await.unwrap();
+        assert_eq!(docs.len(), texts.len());
+        assert_eq!(expected.len(), docs.len());
+        for ((text, doc), reference) in texts.iter().zip(&docs).zip(expected) {
+            let query = embedder.embed_query(text).await.unwrap();
+            assert_eq!(reference.len(), 384);
+            for vector in [doc, &query] {
+                assert_eq!(vector.len(), reference.len());
+                for (actual, wanted) in vector.iter().zip(&reference) {
+                    assert!((actual - wanted).abs() < 1e-5, "{actual} != {wanted}");
+                }
+            }
+        }
     }
 
     /// Full construction + warm-up against a real model. Ignored by default
