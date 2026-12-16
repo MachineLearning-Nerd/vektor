@@ -114,6 +114,12 @@ fn get_context_for_prompt_schema() -> JsonObject {
                 "bypass_cache",
                 json!({ "type": "boolean", "default": false }),
             ),
+            #[cfg(feature = "ranking-trace")]
+            (
+                "trace_candidates",
+                json!({ "type": "boolean", "default": false,
+                        "description": "Local benchmark only: include ordered, scope-filtered pre-assembly file and line ranges on full indexes." }),
+            ),
             (
                 "scope",
                 json!({
