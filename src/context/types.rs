@@ -66,9 +66,19 @@ pub(crate) enum Confidence {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum GapReason {
     NoMoreRelevant,
+    MaxFilesReached,
+    RefillTargetReached,
     IndexIncomplete,
     BudgetTooSmall,
     ThresholdFiltered,
+}
+
+/// Actual packing decisions, not estimates inferred from unused space.
+#[derive(Debug, Default)]
+pub(super) struct PackingLimits {
+    pub(super) files: bool,
+    pub(super) tokens: bool,
+    pub(super) refill_target: bool,
 }
 
 #[allow(dead_code)]

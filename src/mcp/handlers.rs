@@ -1721,6 +1721,8 @@ fn confidence_name(confidence: Confidence) -> &'static str {
 fn gap_reason_value(reason: Option<GapReason>) -> Value {
     match reason {
         Some(GapReason::NoMoreRelevant) => json!("no_more_relevant"),
+        Some(GapReason::MaxFilesReached) => json!("max_files_reached"),
+        Some(GapReason::RefillTargetReached) => json!("refill_target_reached"),
         Some(GapReason::IndexIncomplete) => json!("index_incomplete"),
         Some(GapReason::BudgetTooSmall) => json!("budget_too_small"),
         Some(GapReason::ThresholdFiltered) => json!("threshold_filtered"),
@@ -3874,6 +3876,32 @@ mod tests {
             response["metadata"]["budget_gap_reason"],
             "index_incomplete"
         );
+    }
+
+    #[tokio::test]
+    async fn context_reports_a_file_cap_only_when_another_file_was_skipped() {
+        let fixture = indexed_fixture(&[
+            ("src/a.py", "def firstneedle():\n    return 'packneedle'\n"),
+            ("src/b.py", "def secondneedle():\n    return 'packneedle'\n"),
+        ])
+        .await;
+        let embedder = FakeEmbedder::new();
+        for mode in ["source", "rendered"] {
+            for (max_files, reason) in [(1, "max_files_reached"), (2, "no_more_relevant")] {
+                let mut args = search_args(&fixture.repo, "packneedle");
+                args.insert("max_files".into(), json!(max_files));
+                args.insert("budget_mode".into(), json!(mode));
+                args.insert("min_relevance".into(), json!(0.0));
+                args.insert("include_related".into(), json!(false));
+                let req = parse_context_tool_request(Some(args)).unwrap();
+                let value =
+                    run_context_with_embedder(&req, &fixture.repo, &fixture.config, &embedder)
+                        .await
+                        .unwrap();
+                assert_eq!(value["metadata"]["budget_gap_reason"], reason);
+                assert_eq!(value["metadata"]["files_included"], max_files);
+            }
+        }
     }
 
     #[tokio::test]
