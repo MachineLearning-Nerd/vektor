@@ -174,6 +174,11 @@ async fn run_index(args: IndexArgs, config: &Config) -> Result<()> {
     println!("reused: {}", stats.reused);
     println!("skipped_secrets: {}", stats.skipped_secrets);
 
+    if stats.failed > 0 {
+        return Err(VektorError::Storage(
+            "index incomplete: check the embedding backend and index storage, then retry".into(),
+        ));
+    }
     Ok(())
 }
 

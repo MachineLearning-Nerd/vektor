@@ -318,6 +318,12 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
     );
     let result = read_response(&line_rx, "deliberately failed deep index");
     assert_eq!(result["result"]["structuredContent"]["failed"], 1);
+    assert_eq!(result["result"]["structuredContent"]["status"], "partial");
+
+    let failed = command().arg("index").arg(&partial_repo).output().unwrap();
+    assert!(!failed.status.success());
+    assert!(String::from_utf8_lossy(&failed.stdout).contains("failed: 1"));
+    assert!(String::from_utf8_lossy(&failed.stderr).contains("index incomplete"));
 
     let mut previous = None;
     for (id, strict) in [(21, false), (22, true), (23, false)] {
