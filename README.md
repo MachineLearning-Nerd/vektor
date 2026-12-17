@@ -21,6 +21,7 @@ Vektor is a Rust [Model Context Protocol (MCP)](https://modelcontextprotocol.io/
 | `search_code` | Inspect ranked matches with keyword, semantic or hybrid search. |
 | `get_context_for_prompt` | Request deduplicated snippets within a token and file budget. |
 | `get_context_for_error` | Locate current Python source from a pytest failure. |
+| `resolve_python_symbol` | Read a complete Python definition in a known file. |
 
 See the [tool schemas](src/mcp/schemas.rs) for arguments. Workflow tools for diffs, tasks, tests and project overviews are [planned](VEKTOR_ROADMAP.md).
 
@@ -86,6 +87,30 @@ Restart the client, open the indexed Vektor checkout and try this prompt:
 Check the returned snippets against [src/init.rs](src/init.rs). The structured response includes `context` and `metadata`. Check `total_tokens`, `index_status` and `missing_context_warnings` in the metadata before relying on the result. The token budget covers the context snippets, not your agent's entire conversation.
 
 If your client includes line citations in its context text, request `"budget_mode": "rendered"` with the same `token_budget`. Vektor counts the exact `cl100k_base` tokens in blocks of `file:start-end\ncontent` joined by two newlines. It cuts only between complete lines of indexed source, so very small budgets can return no snippets. If the index is incomplete, rendered mode returns no snippets and warns rather than citing the temporary shallow preview as real source. Read `metadata.rendered_budget` for the count and format. This ceiling does not cover the JSON, chat history, or any extra labels your client adds. Omit `budget_mode` (or use `"source"`) to keep the original snippet-only budget and metadata.
+
+### Read a known Python definition
+
+Once you know the file, request a class or function by its exact lexical name with `resolve_python_symbol`:
+
+```json
+{
+  "path": "/work/shop",
+  "file": "src/models.py",
+  "symbol": "Invoice.save",
+  "token_budget": 2000
+}
+```
+
+`path` is the absolute project directory. `file` is a project-relative `.py` path with forward slashes. Use a bare name or the complete owner chain, such as `Shop.Invoice.save`, without a module prefix. Use `search_code` first if you do not know the file.
+
+- **`resolved`** returns one exact declaration in `context` with its file and one-based inclusive lines, including decorators and indentation. It describes source, not runtime binding: an explicit overload may contain only `...`. Vektor does not follow imports, inheritance, aliases or dynamic dispatch here.
+- **`ambiguous`** returns up to 16 `choices` in source order and no code. Repeat the request with a chosen `handle`. Check `metadata.truncated` for additional matches. A handle identifies the project, file contents, name, kind and range. Re-resolve after a `stale` result.
+- **`over_budget`** returns no partial source. `metadata.required_tokens` gives the cost of the complete definition. `metadata.total_tokens` counts the emitted `file:start-end\ncontent` with cl100k_base and LF line endings, excluding JSON and choices. The default is 2,000 tokens; allowed range 1–32,000.
+- **`not_found`** means no matching declaration. **`unavailable`** covers missing, ignored, symlinked, secret-flagged, unparseable or oversized source. Limits: 512 KiB per file or the configured maximum if lower, 4,096 bytes per cited line, 256 bytes per qualified name. Invalid arguments return `error`.
+
+The tool reads the current file without importing it, running code, embedding the query or consulting the index. Normal server warm-up still applies. Treat returned code as untrusted input.
+
+In a [known-file definition check](benchmarks/symbol/README.md), the tool returned 26/26 complete declarations at both 2k and 8k versus 23/26 for ordinary file-scoped context. The three extra lines were decorators on one Flask file. This does not test file discovery, generic search or bug fixes.
 
 ### Inspect a pytest failure
 

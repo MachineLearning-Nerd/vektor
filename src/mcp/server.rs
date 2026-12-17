@@ -135,6 +135,11 @@ impl ServerHandler for VektorServer {
                 self.config.clone(),
             )
             .await),
+            "resolve_python_symbol" => Ok(handlers::handle_resolve_python_symbol(
+                request.arguments,
+                self.config.clone(),
+            )
+            .await),
             other => Err(ErrorData::invalid_params(
                 format!("unknown tool: {other}"),
                 None,

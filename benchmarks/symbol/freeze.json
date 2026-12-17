@@ -1,0 +1,559 @@
+{
+  "budgets": [
+    2000,
+    8000
+  ],
+  "fingerprints": {
+    "click": {
+      "src/click/core.py": "c88fe42b3d9ec2bda11479e8bdd5d45d9e6516bf3cbc55244a10a8eeaac72d9a",
+      "src/click/types.py": "2814d1c4ddbc711d5567999bf62257f7c3104b0fe9f521b3963a9f108f33e53c",
+      "src/click/utils.py": "6f5326faeb040c11ed13070f96d3c89f7cd22b89f0d8a4e9e460bbfe849394ba"
+    },
+    "flask": {
+      "src/flask/blueprints.py": "9d296c3a0dffffbafd59ef15290a6d4c2061a470f3ad2b00709388d35d1dddc0",
+      "src/flask/ctx.py": "6c611042e176fdc1ea67764d31e31e106f0738b2640e52fcf2ed810710ab45aa",
+      "src/flask/sessions.py": "ebaa06944faff6269cf9e6f9e2d14ddc82c08c9d4579eb871d6c3df1455aa317"
+    },
+    "requests": {
+      "requests/auth.py": "c0c8212d0b7497720f46d801d7b604ba6b9e90ea68df68a24211ccfb1b5a8333",
+      "requests/models.py": "d9214453d8c7844deb50d985c79b89a30bacab6b3ffbd4079bcb81f7709da0b3",
+      "requests/sessions.py": "54bc557690517b61aa392b423ada8df4fb4b5e089b2c5bb87a69d6e198ab7719"
+    },
+    "seeded": {
+      "shop/external.py": "2ba3d1e971e523a6b76a5b856de76084eae8d34f3b990b871ca9d3df9b3d0dea",
+      "shop/helpers.py": "405c609b4733d9183f174baa382a8e4e0ee6b57920e7ada92617960a50e422f6",
+      "shop/large.py": "3f269380cc322c88d63a773ce34998a22e0a800ea540c3df77086581f661b058",
+      "shop/models.py": "434f71cf1bf9fa1d58d6985c19d5df751492fe45cfff4c4c2f785ee5f49cd8c0",
+      "shop/typed.py": "eb5ce54527b275395fe5a7ac0efe1cadca7349eb6ee3d429b3223749d1ae02b6"
+    }
+  },
+  "seed": "symbol-lookup-20261216-v1",
+  "tasks": [
+    {
+      "file": "shop/large.py",
+      "kind": "long",
+      "project": "seeded",
+      "query": "Report.render",
+      "targets": [
+        [
+          "Report.render",
+          2,
+          343
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "seed",
+      "project": "seeded",
+      "query": "Invoice.save",
+      "targets": [
+        [
+          "Invoice.save",
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "seed",
+      "project": "seeded",
+      "query": "Order.save",
+      "targets": [
+        [
+          "Order.save",
+          7,
+          8
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "seed",
+      "project": "seeded",
+      "query": "Shipment.create",
+      "targets": [
+        [
+          "Shipment.create",
+          12,
+          14
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "seed",
+      "project": "seeded",
+      "query": "Envelope.State.reset",
+      "targets": [
+        [
+          "Envelope.State.reset",
+          19,
+          20
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "seed",
+      "project": "seeded",
+      "query": "calculate.add_tax",
+      "targets": [
+        [
+          "calculate.add_tax",
+          38,
+          39
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "ambiguous",
+      "project": "seeded",
+      "query": "save",
+      "targets": [
+        [
+          "Invoice.save",
+          2,
+          3
+        ],
+        [
+          "Order.save",
+          7,
+          8
+        ],
+        [
+          "save",
+          33,
+          34
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "ambiguous",
+      "project": "seeded",
+      "query": "Ledger.amount",
+      "targets": [
+        [
+          "Ledger.amount",
+          24,
+          26
+        ],
+        [
+          "Ledger.amount",
+          28,
+          30
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "ambiguous",
+      "project": "seeded",
+      "query": "shadowed",
+      "targets": [
+        [
+          "shadowed",
+          44,
+          45
+        ],
+        [
+          "shadowed",
+          48,
+          49
+        ]
+      ]
+    },
+    {
+      "file": "shop/models.py",
+      "kind": "missing",
+      "project": "seeded",
+      "query": "Other.save",
+      "targets": []
+    },
+    {
+      "file": "shop/typed.py",
+      "kind": "ambiguous",
+      "project": "seeded",
+      "query": "convert",
+      "targets": [
+        [
+          "convert",
+          3,
+          4
+        ],
+        [
+          "convert",
+          6,
+          7
+        ],
+        [
+          "convert",
+          9,
+          10
+        ]
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "Command.get_params",
+      "targets": [
+        [
+          "Command.get_params",
+          972,
+          995
+        ]
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "Argument.get_usage_pieces",
+      "targets": [
+        [
+          "Argument.get_usage_pieces",
+          3103,
+          3104
+        ]
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "Parameter.shell_complete",
+      "targets": [
+        [
+          "Parameter.shell_complete",
+          2441,
+          2462
+        ]
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "_NumberRangeBase.convert",
+      "targets": [
+        [
+          "_NumberRangeBase.convert",
+          516,
+          545
+        ]
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "File.shell_complete",
+      "targets": [
+        [
+          "File.shell_complete",
+          814,
+          828
+        ]
+      ]
+    },
+    {
+      "file": "src/click/types.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "Path.coerce_path_result",
+      "targets": [
+        [
+          "Path.coerce_path_result",
+          911,
+          922
+        ]
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "LazyFile.close",
+      "targets": [
+        [
+          "LazyFile.close",
+          169,
+          172
+        ]
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "LazyFile.open",
+      "targets": [
+        [
+          "LazyFile.open",
+          151,
+          167
+        ]
+      ]
+    },
+    {
+      "file": "src/click/utils.py",
+      "kind": "qualified",
+      "project": "click",
+      "query": "PacifyFlushWrapper.flush",
+      "targets": [
+        [
+          "PacifyFlushWrapper.flush",
+          510,
+          517
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/blueprints.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "Blueprint.register_blueprint",
+      "targets": [
+        [
+          "Blueprint.register_blueprint",
+          250,
+          266
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/blueprints.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "Blueprint.after_app_request",
+      "targets": [
+        [
+          "Blueprint.after_app_request",
+          555,
+          563
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/blueprints.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "Blueprint.before_app_request",
+      "targets": [
+        [
+          "Blueprint.before_app_request",
+          545,
+          553
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/ctx.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "copy_current_request_context.wrapper",
+      "targets": [
+        [
+          "copy_current_request_context.wrapper",
+          180,
+          182
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/ctx.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "_AppCtxGlobals.get",
+      "targets": [
+        [
+          "_AppCtxGlobals.get",
+          63,
+          72
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/ctx.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "_AppCtxGlobals.setdefault",
+      "targets": [
+        [
+          "_AppCtxGlobals.setdefault",
+          88,
+          98
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/sessions.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "SecureCookieSession.setdefault",
+      "targets": [
+        [
+          "SecureCookieSession.setdefault",
+          86,
+          88
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/sessions.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "SessionInterface.get_cookie_name",
+      "targets": [
+        [
+          "SessionInterface.get_cookie_name",
+          179,
+          181
+        ]
+      ]
+    },
+    {
+      "file": "src/flask/sessions.py",
+      "kind": "qualified",
+      "project": "flask",
+      "query": "SessionInterface.get_cookie_samesite",
+      "targets": [
+        [
+          "SessionInterface.get_cookie_samesite",
+          262,
+          267
+        ]
+      ]
+    },
+    {
+      "file": "requests/auth.py",
+      "kind": "qualified",
+      "project": "requests",
+      "query": "HTTPDigestAuth.build_digest_header",
+      "targets": [
+        [
+          "HTTPDigestAuth.build_digest_header",
+          66,
+          142
+        ]
+      ]
+    },
+    {
+      "file": "requests/auth.py",
+      "kind": "qualified",
+      "project": "requests",
+      "query": "HTTPDigestAuth.handle_401",
+      "targets": [
+        [
+          "HTTPDigestAuth.handle_401",
+          144,
+          165
+        ]
+      ]
+    },
+    {
+      "file": "requests/models.py",
+      "kind": "qualified",
+      "project": "requests",
+      "query": "Response.iter_lines",
+      "targets": [
+        [
+          "Response.iter_lines",
+          522,
+          547
+        ]
+      ]
+    },
+    {
+      "file": "requests/models.py",
+      "kind": "qualified",
+      "project": "requests",
+      "query": "PreparedRequest.prepare_hooks",
+      "targets": [
+        [
+          "PreparedRequest.prepare_hooks",
+          426,
+          429
+        ]
+      ]
+    },
+    {
+      "file": "requests/models.py",
+      "kind": "qualified",
+      "project": "requests",
+      "query": "Response.raise_for_status",
+      "targets": [
+        [
+          "Response.raise_for_status",
+          640,
+          654
+        ]
+      ]
+    },
+    {
+      "file": "requests/sessions.py",
+      "kind": "qualified",
+      "project": "requests",
+      "query": "Session.delete",
+      "targets": [
+        [
+          "Session.delete",
+          360,
+          367
+        ]
+      ]
+    },
+    {
+      "file": "requests/sessions.py",
+      "kind": "qualified",
+      "project": "requests",
+      "query": "Session.patch",
+      "targets": [
+        [
+          "Session.patch",
+          350,
+          358
+        ]
+      ]
+    },
+    {
+      "file": "requests/sessions.py",
+      "kind": "qualified",
+      "project": "requests",
+      "query": "Session.send",
+      "targets": [
+        [
+          "Session.send",
+          369,
+          376
+        ]
+      ]
+    },
+    {
+      "file": "src/click/core.py",
+      "kind": "unanchored",
+      "project": "click",
+      "query": "How are command line arguments processed?",
+      "targets": []
+    },
+    {
+      "file": "src/flask/sessions.py",
+      "kind": "unanchored",
+      "project": "flask",
+      "query": "How is session data persisted?",
+      "targets": []
+    },
+    {
+      "file": "requests/models.py",
+      "kind": "unanchored",
+      "project": "requests",
+      "query": "How is the request body encoded?",
+      "targets": []
+    }
+  ]
+}

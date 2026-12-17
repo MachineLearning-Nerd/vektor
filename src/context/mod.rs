@@ -6,4 +6,5 @@ pub(crate) mod expander;
 pub(crate) mod failure;
 pub(crate) mod recency;
 mod rendered;
+pub(crate) mod symbol;
 pub(crate) mod types;

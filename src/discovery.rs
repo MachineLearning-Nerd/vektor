@@ -1,4 +1,4 @@
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use ignore::WalkBuilder;
 
@@ -30,15 +30,22 @@ const GENERATED_OR_CACHE_DIRS: &[&str] = &[
     "venv",
 ];
 
+pub(crate) fn relative(s: &str) -> bool {
+    !s.trim().is_empty()
+        && !s.chars().any(char::is_control)
+        && s.len() <= 1024
+        && !s.contains(['\\', ':'])
+        && s.split('/').all(|p| !p.is_empty() && p != "." && p != "..")
+        && Path::new(s)
+            .components()
+            .all(|c| matches!(c, Component::Normal(_)))
+}
+
 #[allow(dead_code)]
 pub fn discover_files(root: &Path, config: &Config) -> Result<Vec<PathBuf>> {
     let max_size_bytes = config.index.max_file_size_kb.saturating_mul(1024);
-    let mut builder = WalkBuilder::new(root);
-    builder
-        .standard_filters(true)
-        .hidden(false)
-        .require_git(false)
-        .filter_entry(should_visit_entry);
+    let mut builder = project_walk(root);
+    builder.filter_entry(should_visit_entry);
 
     let mut files = Vec::new();
     for entry in builder.build() {
@@ -74,6 +81,33 @@ pub fn discover_files(root: &Path, config: &Config) -> Result<Vec<PathBuf>> {
 
     files.sort();
     Ok(files)
+}
+
+fn project_walk(root: &Path) -> WalkBuilder {
+    let mut builder = WalkBuilder::new(root);
+    builder
+        .standard_filters(true)
+        .hidden(false)
+        .require_git(false);
+    builder
+}
+
+// Apply the same nested ignore rules as a full scan, descending only toward the requested file.
+pub(crate) fn eligible_file(root: &Path, path: &Path) -> bool {
+    let target = path.to_owned();
+    let mut builder = project_walk(root);
+    builder
+        .filter_entry(move |entry| target.starts_with(entry.path()) && should_visit_entry(entry));
+    for entry in builder.build() {
+        let Ok(entry) = entry else { return false };
+        if entry.error().is_some() {
+            return false;
+        }
+        if entry.path() == path {
+            return entry.file_type().is_some_and(|kind| kind.is_file());
+        }
+    }
+    false
 }
 
 #[allow(dead_code)]
