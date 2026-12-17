@@ -44,6 +44,7 @@ const SYMBOL_NAME_FIELD_BOOST: Score = 2.0;
 #[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct KeywordHit {
+    pub(crate) is_preview: bool,
     pub(crate) chunk_id: String,
     pub(crate) rel_path: String,
     pub(crate) content: String,
@@ -449,6 +450,7 @@ fn keyword_hit_from_doc(
     };
 
     Ok(KeywordHit {
+        is_preview: stored_text(doc, fields.index_depth, "index_depth")? != DEEP_INDEX_DEPTH,
         chunk_id: stored_text(doc, fields.chunk_id, "chunk_id")?,
         rel_path: stored_text(doc, fields.rel_path, "rel_path")?,
         content: stored_text(doc, fields.content, "content")?,

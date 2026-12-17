@@ -104,6 +104,8 @@ Check the returned snippets against [src/init.rs](src/init.rs). The structured r
 
 If your client includes line citations in its context text, request `"budget_mode": "rendered"` with the same `token_budget`. Vektor counts the exact `cl100k_base` tokens in blocks of `file:start-end\ncontent` joined by two newlines. It cuts only between complete lines of indexed source, so very small budgets can return no snippets. If the index is incomplete, rendered mode returns no snippets and warns rather than citing the temporary shallow preview as real source. Read `metadata.rendered_budget` for the count and format. This ceiling does not cover the JSON, chat history, or any extra labels your client adds. Omit `budget_mode` (or use `"source"`) to keep the original snippet-only budget and metadata.
 
+`search_code` snippets omit the repeated symbol header used to rank later windows of long definitions. Check each hit's `lines` before citing it. A shallow preview may join nonadjacent lines, so `search_code` and source-budget `get_context_for_prompt` return `lines: null` for it. Look for “preview” in the search reason or `source: "preview"` in context. Unhydrated search hits with no stored snippet also have `lines: null`. Older clients that assume every hit has a line range should skip these citations.
+
 ### Read a known Python definition
 
 Once you know the file, request a class or function by its exact lexical name with `resolve_python_symbol`:

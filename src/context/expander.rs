@@ -366,6 +366,7 @@ mod tests {
 
     fn direct_hit(id: &str, rel_path: &str) -> HybridResult {
         HybridResult {
+            is_preview: false,
             chunk_id: id.to_string(),
             rel_path: rel_path.to_string(),
             start_line: 10,

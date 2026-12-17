@@ -112,6 +112,7 @@ mod tests {
 
     fn chunk(id: &str, rel_path: &str, start_line: u64, end_line: u64, score: f32) -> HybridResult {
         HybridResult {
+            is_preview: false,
             chunk_id: id.to_string(),
             rel_path: rel_path.to_string(),
             start_line,

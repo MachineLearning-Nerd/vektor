@@ -12,7 +12,7 @@ use crate::{
         rendered,
         types::{
             AssemblyConfig, BudgetMode, ChunkSource, Confidence, ContextChunk, ContextPackage,
-            GapReason, RenderedBudget, ResultCluster, SearchMetadata,
+            GapReason, PREVIEW_REASON, RenderedBudget, ResultCluster, SearchMetadata,
         },
     },
     error::Result,
@@ -102,7 +102,10 @@ impl ContextAssembler {
             // lines. Their ordinal positions are not source coordinates.
             results.clear();
         }
-        results.retain(|result| allows_path(&result.rel_path));
+        results.retain(|result| {
+            allows_path(&result.rel_path)
+                && !(config.budget_mode == BudgetMode::Rendered && result.is_preview)
+        });
         let max_raw_score = max_hybrid_score(&results);
         let mut threshold_filtered = false;
         let mut direct = Vec::new();
@@ -231,6 +234,11 @@ impl ContextAssembler {
 }
 
 fn context_chunk_from_hybrid(result: HybridResult) -> ContextChunk {
+    let (source, reason) = if result.is_preview {
+        (ChunkSource::Preview, PREVIEW_REASON)
+    } else {
+        (ChunkSource::Search, "Primary search result for the query")
+    };
     ContextChunk {
         chunk_id: result.chunk_id,
         content: result.content,
@@ -240,8 +248,8 @@ fn context_chunk_from_hybrid(result: HybridResult) -> ContextChunk {
         symbol_type: result.symbol_type,
         language: result.language,
         relevance_score: result.relevance_score,
-        source: ChunkSource::Search,
-        reason: "Primary search result for the query".to_string(),
+        source,
+        reason: reason.to_string(),
         is_expanded: false,
         last_modified: result.last_modified,
     }
@@ -262,8 +270,10 @@ fn allocate_budget(
     let mut files = HashSet::new();
 
     for mut chunk in chunks {
-        let prefix_len = chunk.content.len() - source_window(&chunk).len();
-        chunk.content.drain(..prefix_len);
+        if chunk.source != ChunkSource::Preview {
+            let prefix_len = chunk.content.len() - source_window(&chunk.content, chunk.lines).len();
+            chunk.content.drain(..prefix_len);
+        }
         if chunk.content.trim().is_empty() {
             continue;
         }
@@ -358,9 +368,8 @@ fn truncate_to_budget(chunks: &mut Vec<ContextChunk>, token_budget: usize) -> Re
 
 // Oversized AST chunks repeat the symbol header before the cited source window.
 // Keep that header for retrieval, but never count or cite it as source.
-fn source_window(chunk: &ContextChunk) -> &str {
-    let content = chunk.content.as_str();
-    let offset = chunk.lines.1.saturating_sub(chunk.lines.0);
+pub(crate) fn source_window(content: &str, lines: (u64, u64)) -> &str {
+    let offset = lines.1.saturating_sub(lines.0);
     if content.lines().count() as u64 <= offset.saturating_add(1) {
         return content;
     }
@@ -606,6 +615,7 @@ mod tests {
 
     fn hit(id: &str, rel_path: &str, start: u64, end: u64, score: f32) -> HybridResult {
         HybridResult {
+            is_preview: false,
             chunk_id: id.to_string(),
             rel_path: rel_path.to_string(),
             start_line: start,
