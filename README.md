@@ -60,6 +60,20 @@ vektor index "$PWD"
 
 Check the summary for `failed: 0` and a nonzero file count. Run the index command again after edits, or use `index_codebase` from your agent. To index a different repository, run the same command from its root.
 
+**Use a smaller local model.** For a fresh install, add these settings to `~/.vektor/config.toml` (edit any existing `[embedding]` table in place):
+
+```toml
+[embedding]
+backend = "onnx"
+onnx_model = "BAAI/bge-small-en-v1.5"
+```
+
+Then run the same `vektor models download` and `vektor index "$PWD"` commands above. The downloader supports the exact built-in IDs `BAAI/bge-small-en-v1.5` and `jinaai/jina-embeddings-v2-base-code`. Install custom ONNX artifacts manually. `vektor models download --lite` always fetches BGE-small but does not select it.
+
+If you use a custom config file, pass the same absolute path to the download and index commands. `vektor init` does not forward `--config`: in your MCP client, set the server args to `["--config", "/absolute/path/to/bge.toml", "serve", "--transport", "stdio"]`. If you use environment overrides, set the same values in your MCP client.
+
+Already indexed with a different model? Keep that index. Set `[index].data_dir` to a separate directory in your BGE configuration before running the download and index commands. Do not reuse vectors from a different model.
+
 **Upgrading a local BGE small v1.5 index?** Vektor now uses [CLS pooling](https://huggingface.co/BAAI/bge-small-en-v1.5/blob/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a/1_Pooling/config.json) for queries and documents. Existing mean-pooled BGE vectors cannot be mixed with the new vectors. Stop Vektor, move the entire project index directory named in the error to an unused backup location outside the checkout, and run `vektor index "$PWD"` from the project root with the same BGE configuration. Restart the MCP server after indexing. Do not move the source tree, shared model directory, or just the `lance/` subfolder. `--force` alone can reuse old vectors. Keyword search remains available on the old complete index with a warning. Default Jina v2 indexes need no migration.
 
 ### 3. Connect one client

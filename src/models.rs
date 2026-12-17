@@ -120,6 +120,12 @@ pub static BGE_SMALL_EN_V1_5: ModelSpec = ModelSpec {
     ],
 };
 
+pub(crate) fn downloadable_model(model_name: &str) -> Option<&'static ModelSpec> {
+    [&JINA_V2_BASE_CODE, &BGE_SMALL_EN_V1_5]
+        .into_iter()
+        .find(|spec| spec.model_name == model_name)
+}
+
 // ---------------------------------------------------------------------------
 // Public entry point
 // ---------------------------------------------------------------------------

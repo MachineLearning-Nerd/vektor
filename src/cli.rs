@@ -74,9 +74,9 @@ pub struct ServeArgs {
 
 #[derive(Subcommand, Debug)]
 pub enum ModelsAction {
-    /// Download the configured ONNX model
+    /// Download artifacts for the configured built-in ONNX model without changing settings
     Download {
-        /// Download the smaller fallback model
+        /// Download BGE-small instead; this does not select it for indexing or serving
         #[arg(long)]
         lite: bool,
     },
@@ -125,12 +125,30 @@ pub async fn run(cli: Cli) -> Result<()> {
             action: ModelsAction::Download { lite },
         } => {
             tracing::info!(lite, "vektor models download requested");
+            let model_name = &config.embedding.onnx_model;
             let spec = if lite {
                 &crate::models::BGE_SMALL_EN_V1_5
             } else {
-                &crate::models::JINA_V2_BASE_CODE
+                crate::models::downloadable_model(model_name).ok_or_else(|| {
+                    VektorError::Config(format!(
+                        "No built-in download for '{model_name}'. Use a known model ID ({}, {}), \
+                         or install your custom tokenizer.json and onnx/model.onnx locally.",
+                        crate::models::JINA_V2_BASE_CODE.model_name,
+                        crate::models::BGE_SMALL_EN_V1_5.model_name,
+                    ))
+                })?
             };
-            crate::models::download_model(spec, &config, "https://huggingface.co").await
+            crate::models::download_model(spec, &config, "https://huggingface.co").await?;
+            if lite && (model_name != spec.model_name || config.embedding.backend != "onnx") {
+                eprintln!(
+                    "Vektor settings were not changed. To use this model in both index and serve, \
+                     set embedding.backend to onnx and embedding.onnx_model to {} \
+                     in your Vektor config. Environment overrides still apply. \
+                     Use a separate index data directory to keep an existing index for another model.",
+                    spec.model_name,
+                );
+            }
+            Ok(())
         }
     }
 }

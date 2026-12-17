@@ -566,9 +566,13 @@ fn ensure_artifacts_present(
         return Ok(());
     }
 
+    let hint = if crate::models::downloadable_model(model_name).is_some() {
+        "Run `vektor models download` with the same config and environment to fetch them."
+    } else {
+        "Install compatible ONNX artifacts at the listed paths or select a built-in model."
+    };
     Err(VektorError::Embedding(format!(
-        "model artifacts for '{model_name}' not found (missing: {}). \
-         Run `vektor models download` to fetch them.",
+        "model artifacts for '{model_name}' not found (missing: {}). {hint}",
         missing.join(", ")
     )))
 }
