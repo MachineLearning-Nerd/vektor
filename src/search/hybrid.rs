@@ -784,6 +784,25 @@ pub mod tests {
         assert!((results[1].relevance_score - 0.25).abs() < f32::EPSILON);
     }
 
+    #[test]
+    fn keyword_search_keeps_unicode_terms_and_ascii_synonyms() {
+        let fixture = TextIndexFixture::new().add_and_commit(&[
+            chunk("search", "src/search.rs", "fn 検索結果() {}", None),
+            chunk("auth", "src/auth.rs", "// authentication café", None),
+            chunk("other", "src/other.rs", "fn caf() {}", None),
+        ]);
+        for (query, expected) in [
+            ("検索結果", vec!["search"]),
+            ("café", vec!["auth"]),
+            ("auth 検索結果", vec!["auth", "search"]),
+        ] {
+            let hits = keyword_hits(query, 5, &fixture.index).expect("keyword search");
+            let mut ids: Vec<_> = hits.iter().map(|hit| hit.chunk_id.as_str()).collect();
+            ids.sort_unstable();
+            assert_eq!(ids, expected, "{query}");
+        }
+    }
+
     #[tokio::test]
     async fn synonym_expansion_recall() {
         let fixture = TextIndexFixture::new().add_and_commit(&[chunk(
