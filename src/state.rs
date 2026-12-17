@@ -67,6 +67,16 @@ fn hash_bytes_full(bytes: &[u8]) -> String {
     hex
 }
 
+// Prefix only the stored digest. Old readers also see a miss on downgrade,
+// and a partial scan upgrades only the files it actually processes.
+fn recipe_prefix(rel_path: &str) -> &'static str {
+    if crate::chunker::detect_language(Path::new(rel_path)).is_some() {
+        "ast-v2:"
+    } else {
+        ""
+    }
+}
+
 #[allow(dead_code)]
 pub struct HashStore {
     conn: Connection,
@@ -107,14 +117,19 @@ impl HashStore {
     }
 
     pub fn get_hash(&self, rel_path: &str) -> Result<Option<String>> {
-        self.conn
+        let stored: Option<String> = self
+            .conn
             .query_row(
                 "SELECT hash FROM file_hashes WHERE rel_path = ?1",
                 params![rel_path],
                 |row| row.get(0),
             )
             .optional()
-            .map_err(sqlite_error)
+            .map_err(sqlite_error)?;
+        Ok(stored.and_then(|hash| {
+            hash.strip_prefix(recipe_prefix(rel_path))
+                .map(str::to_owned)
+        }))
     }
 
     pub fn get_status(&self, rel_path: &str) -> Result<Option<FileStatus>> {
@@ -132,6 +147,7 @@ impl HashStore {
     }
 
     pub fn set_hash(&self, rel_path: &str, hash: &str, status: FileStatus) -> Result<()> {
+        let hash = format!("{}{hash}", recipe_prefix(rel_path));
         let indexed_at = match status {
             FileStatus::Pending => None,
             FileStatus::Indexed | FileStatus::Failed => Some(current_unix_epoch()?),
@@ -410,6 +426,33 @@ mod tests {
             store.get_pending().expect("get pending"),
             vec!["a.rs", "z.rs"]
         );
+    }
+
+    #[test]
+    fn legacy_code_digests_are_stale_until_each_path_is_reindexed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let config = config_with_data_dir(root.join("data"));
+        let store = HashStore::open(root, &config).unwrap();
+        let hash = file_digest(b"unchanged");
+        let legacy_write = |path: &str| {
+            store.conn.execute(
+                "INSERT OR REPLACE INTO file_hashes (rel_path, hash, status) VALUES (?1, ?2, 'indexed')",
+                params![path, hash],
+            ).unwrap();
+        };
+        for path in ["a.rs", "b.TS", "notes.md"] {
+            fs::write(root.join(path), "unchanged").unwrap();
+            legacy_write(path);
+        }
+        let changed = |path: &str| store.is_changed(&root.join(path), root).unwrap();
+        assert!(changed("a.rs"));
+        assert!(!changed("notes.md"));
+        store.set_hash("a.rs", &hash, FileStatus::Indexed).unwrap();
+        assert!(!changed("a.rs"));
+        assert!(changed("b.TS"));
+        legacy_write("a.rs");
+        assert!(changed("a.rs"));
     }
 
     fn config_with_data_dir(data_dir: PathBuf) -> Config {

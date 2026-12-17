@@ -34,16 +34,103 @@ pub fn extract_chunks_ast(
     config: &Config,
 ) -> Vec<Chunk> {
     let mut chunks = Vec::new();
-    collect_chunks(
-        tree.root_node(),
-        content,
-        rel_path,
-        language,
-        config,
-        &mut chunks,
-    );
+    let root = tree.root_node();
+    let mut cursor = root.walk();
+    let mut supplements = Vec::new();
+    for node in root.named_children(&mut cursor) {
+        if !collect_chunks(node, content, rel_path, language, config, &mut chunks)
+            && let Some(symbol) = module_declaration(node, language, content)
+        {
+            supplements.push((node, symbol));
+        }
+    }
+
+    // Files without an original chunk rely on sliding windows for full coverage.
+    let primary = chunks.len();
+    if primary != 0 {
+        for (source, symbol) in supplements {
+            emit_node_chunks(
+                source,
+                symbol,
+                content,
+                rel_path,
+                language,
+                config,
+                &mut chunks,
+            );
+        }
+    }
+    super::assign_chunk_ids(&mut chunks);
+    // Identical declarations in one file must not alias different source spans.
+    let mut seen = std::collections::HashSet::new();
+    for (ordinal, chunk) in chunks[primary..].iter_mut().enumerate() {
+        if !seen.insert(chunk.id.clone()) {
+            chunk.id = crate::state::hash_content(&format!("{}:{ordinal}", chunk.id));
+        }
+    }
     chunks.sort_by_key(|chunk| (chunk.start_line, chunk.end_line));
     chunks
+}
+
+// The source span includes wrappers such as `export const` and Go's `type`.
+// The returned inner node owns the name and the declaration kind.
+fn module_declaration<'tree>(
+    node: Node<'tree>,
+    language: Language,
+    content: &str,
+) -> Option<Node<'tree>> {
+    match language {
+        Language::Rust => (node.kind() == "enum_item").then_some(node),
+        Language::Go if node.kind() == "type_declaration" && node.named_child_count() == 1 => {
+            let spec = node.named_child(0)?;
+            (spec.kind() == "type_spec"
+                && matches!(
+                    spec.child_by_field_name("type")?.kind(),
+                    "struct_type" | "interface_type"
+                ))
+            .then_some(spec)
+        }
+        Language::Python if node.kind() == "expression_statement" => {
+            let assignment = node.named_child(0)?;
+            if assignment.kind() != "assignment"
+                || assignment.child_by_field_name("right")?.kind() == "assignment"
+            {
+                return None;
+            }
+            let name = assignment.child_by_field_name("left")?;
+            let text = name.utf8_text(content.as_bytes()).ok()?;
+            (name.kind() == "identifier"
+                && text.bytes().any(|b| b.is_ascii_uppercase())
+                && text
+                    .bytes()
+                    .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_'))
+            .then_some(assignment)
+        }
+        Language::TypeScript | Language::Tsx | Language::JavaScript | Language::Jsx => {
+            let declaration = if node.kind() == "export_statement" {
+                node.child_by_field_name("declaration")?
+            } else {
+                node
+            };
+            match declaration.kind() {
+                "interface_declaration" | "type_alias_declaration" => Some(declaration),
+                "lexical_declaration"
+                    if declaration.named_child_count() == 1
+                        && declaration.child(0)?.kind() == "const" =>
+                {
+                    let binding = declaration.named_child(0)?;
+                    (binding.child_by_field_name("name")?.kind() == "identifier"
+                        && matches!(
+                            binding.child_by_field_name("value")?.kind(),
+                            "arrow_function" | "function_expression"
+                        ))
+                    .then_some(binding)
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
 }
 
 fn tree_sitter_language(language: Language) -> tree_sitter::Language {
@@ -74,7 +161,7 @@ fn collect_chunks(
             }
         }
 
-        emit_node_chunks(node, content, rel_path, language, config, chunks);
+        emit_node_chunks(node, node, content, rel_path, language, config, chunks);
         return true;
     }
 
@@ -124,6 +211,7 @@ fn should_decompose_container(node: Node<'_>, language: Language) -> bool {
 
 fn emit_node_chunks(
     node: Node<'_>,
+    symbol: Node<'_>,
     content: &str,
     rel_path: &str,
     language: Language,
@@ -138,8 +226,8 @@ fn emit_node_chunks(
 
     let start_line = node.start_position().row + 1;
     let max_lines = config.index.chunk_max_lines.max(1);
-    let symbol_name = symbol_name(node, content);
-    let symbol_type = Some(node.kind().to_string());
+    let symbol_name = symbol_name(symbol, content);
+    let symbol_type = Some(symbol.kind().to_string());
     let line_count = lines.len();
 
     if line_count <= max_lines {
@@ -317,6 +405,7 @@ mod tests {
                 "package main\ntype Service struct{}\nfunc helper() int { return 2 }\nfunc (s Service) Run() int { return 1 }\n",
                 "service.go",
                 vec![
+                    ("Service", "type_spec"),
                     ("helper", "function_declaration"),
                     ("Run", "method_declaration"),
                 ],
