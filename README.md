@@ -29,7 +29,7 @@ See the [tool schemas](src/mcp/schemas.rs) for arguments. Workflow tools for dif
 
 Source installs build the LanceDB/Arrow stack. `lance-encoding` invokes `protoc` during compilation, so install Protocol Buffers before `cargo install`:
 
-- macOS: `brew install protobuf`
+- macOS (Apple Silicon): `brew install protobuf`. Intel Macs lack a prebuilt runtime for the pinned ONNX dependency. See the [candidate matrix](release-checklist-v0.4.0.md#release-workflow-dry-run).
 - Debian/Ubuntu: `apt-get install build-essential pkg-config libssl-dev protobuf-compiler`
 - Fedora: `dnf install protobuf-compiler`
 - Windows: `winget install protobuf` or `scoop install protobuf`
