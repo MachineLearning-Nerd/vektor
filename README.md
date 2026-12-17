@@ -104,6 +104,8 @@ Check the returned snippets against [src/init.rs](src/init.rs). The structured r
 
 If your client includes line citations in its context text, request `"budget_mode": "rendered"` with the same `token_budget`. Vektor counts the exact `cl100k_base` tokens in blocks of `file:start-end\ncontent` joined by two newlines. It cuts only between complete lines of indexed source, so very small budgets can return no snippets. If the index is incomplete, rendered mode returns no snippets and warns rather than citing the temporary shallow preview as real source. Read `metadata.rendered_budget` for the count and format. This ceiling does not cover the JSON, chat history, or any extra labels your client adds. Omit `budget_mode` (or use `"source"`) to keep the original snippet-only budget and metadata.
 
+When a context packet has spare tokens, `metadata.budget_gap_reason` reports a primary reason. `max_files_reached` means a candidate in another file was left out. `budget_too_small` means source was rejected or clipped by the token budget (only complete lines fit in rendered mode). `refill_target_reached` means the source-mode allocator stopped near its 95% target without pricing all remaining candidates. `no_more_relevant` describes exhaustion of the eligible packed candidate pool, **not** the whole repository. Index and threshold diagnostics keep their existing precedence, except an empty rendered packet where no complete line fits still reports `budget_too_small`. `budget_used_pct` is source-only; rendered utilization is `rendered_budget.total_tokens / rendered_budget.limit`.
+
 `search_code` snippets omit the repeated symbol header used to rank later windows of long definitions. Check each hit's `lines` before citing it. A shallow preview may join nonadjacent lines, so `search_code` and source-budget `get_context_for_prompt` return `lines: null` for it. Look for “preview” in the search reason or `source: "preview"` in context. Unhydrated search hits with no stored snippet also have `lines: null`. Older clients that assume every hit has a line range should skip these citations.
 
 ### Read a known Python definition
@@ -187,6 +189,10 @@ The table shows **mean per-task recall of previously unseen annotated lines**. W
 The caps were equal, not the delivered lengths. Across all eight tasks the four variants averaged about 1,996 tokens each at 2k and 7,032 / 7,001 / 7,370 / 7,370 at 8k. In an exploratory **64-candidate replay**, all four averaged about 7,997 tokens at 8k. Click hybrid recall rose to 3.06%; all other table values stayed the same. On one trace, hybrid recovered 29 lines that all three augmented variants missed.
 
 This is a retrieval pilot, not an official benchmark score or a coding-agent success rate. The default Jina model run was killed while indexing Requests; the cause was not confirmed. All reported results use BGE. [Reproduce the pilot](benchmarks/graph/README.md) · [Per-task packets and scores](benchmarks/graph/results.jsonl) · [64-candidate replay](benchmarks/graph/sensitivity64.jsonl)
+
+## Do declaration chunks help with natural-language questions?
+
+On six declaration questions over three small Rust, Go and Python repository slices, [PR #44](https://github.com/MachineLearning-Nerd/vektor/pull/44) recovered **27 vs 14 of 53** answer-bearing lines at a rendered 2k budget and **45 vs 20** at 8k. Ordinary questions stayed at 40/49 and 46/49 respectively. The change used **7.5% more chunks**. We held the default change: Vektor’s own Rust slice was flat at 2k, missing the predeclared three-repo gate, and both arms still trimmed whitespace from some excerpts. This is a small local BGE test, not an overall retrieval or agent success score. [Method, frozen questions, and full results](benchmarks/paired-declarations-20261217/README.md).
 
 ### Can overlap recovery use spare tokens better than the next result?
 

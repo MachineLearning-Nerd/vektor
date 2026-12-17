@@ -12,7 +12,8 @@ use crate::{
         rendered,
         types::{
             AssemblyConfig, BudgetMode, ChunkSource, Confidence, ContextChunk, ContextPackage,
-            GapReason, PREVIEW_REASON, RenderedBudget, ResultCluster, SearchMetadata,
+            GapReason, PREVIEW_REASON, PackingLimits, RenderedBudget, ResultCluster,
+            SearchMetadata,
         },
     },
     error::Result,
@@ -155,10 +156,13 @@ impl ContextAssembler {
                 .then_with(|| left.lines.cmp(&right.lines))
         });
 
-        let (allocated, rendered_budget, budget_excluded) = match config.budget_mode {
-            BudgetMode::Source => (allocate_budget(chunks, config)?, None, false),
+        let (allocated, rendered_budget, limits) = match config.budget_mode {
+            BudgetMode::Source => {
+                let (allocated, limits) = allocate_budget(chunks, config)?;
+                (allocated, None, limits)
+            }
             BudgetMode::Rendered => {
-                let (allocated, total_tokens, budget_excluded) =
+                let (allocated, total_tokens, limits) =
                     rendered::pack(chunks, config.token_budget, config.max_files)?;
                 (
                     allocated,
@@ -168,7 +172,7 @@ impl ContextAssembler {
                         limit: config.token_budget,
                         total_tokens,
                     }),
-                    budget_excluded,
+                    limits,
                 )
             }
         };
@@ -179,16 +183,18 @@ impl ContextAssembler {
         let active_tokens = rendered_budget
             .as_ref()
             .map_or(total_tokens, |b| b.total_tokens);
-        let budget_gap_reason = if allocated.is_empty() && budget_excluded {
-            Some(GapReason::BudgetTooSmall)
-        } else {
-            budget_gap_reason(
-                &self.index_status,
-                threshold_filtered,
-                active_tokens,
-                config,
-            )
-        };
+        let budget_gap_reason =
+            if allocated.is_empty() && rendered_budget.is_some() && limits.tokens {
+                Some(GapReason::BudgetTooSmall)
+            } else {
+                budget_gap_reason(
+                    &self.index_status,
+                    threshold_filtered,
+                    active_tokens,
+                    config,
+                    &limits,
+                )
+            };
         let result_confidence = confidence(&allocated, config.min_relevance);
         let clusters = clusters(&allocated);
         let mut missing_context_warnings = warnings(
@@ -203,10 +209,15 @@ impl ContextAssembler {
                     .to_string(),
             );
         }
-        let suggested_action = if budget_gap_reason == Some(GapReason::BudgetTooSmall) {
-            Some("Increase token_budget to fit a complete source line and its citation".to_string())
-        } else {
-            suggested_action(result_confidence, &self.index_status, &allocated)
+        let suggested_action = match budget_gap_reason {
+            Some(GapReason::BudgetTooSmall) if rendered_budget.is_some() => {
+                Some("Increase token_budget to fit a complete source line and its citation".into())
+            }
+            Some(GapReason::BudgetTooSmall) => {
+                Some("Increase token_budget to fit more source".into())
+            }
+            Some(GapReason::MaxFilesReached) => Some("Increase max_files or narrow scope".into()),
+            _ => suggested_action(result_confidence, &self.index_status, &allocated),
         };
 
         Ok(ContextPackage {
@@ -258,9 +269,10 @@ fn context_chunk_from_hybrid(result: HybridResult) -> ContextChunk {
 fn allocate_budget(
     chunks: Vec<ContextChunk>,
     config: &AssemblyConfig,
-) -> Result<Vec<ContextChunk>> {
+) -> Result<(Vec<ContextChunk>, PackingLimits)> {
+    let mut limits = PackingLimits::default();
     if chunks.is_empty() || config.token_budget == 0 {
-        return Ok(Vec::new());
+        return Ok((Vec::new(), limits));
     }
 
     let heuristic_limit = config.token_budget.saturating_mul(90).div_ceil(100).max(1);
@@ -304,12 +316,14 @@ fn allocate_budget(
     while exact < refill_floor && !remaining.is_empty() {
         let next = remaining.remove(0);
         if !files.contains(next.rel_path.as_str()) && files.len() >= config.max_files {
+            limits.files = true;
             continue;
         }
         let mut candidate = selected.clone();
         candidate.push(next.clone());
         let candidate_exact = TokenCounter::count_exact(&package_text(&candidate))?;
         if candidate_exact > config.token_budget {
+            limits.tokens = true;
             continue;
         }
         files.insert(next.rel_path.clone());
@@ -317,8 +331,20 @@ fn allocate_budget(
         exact = candidate_exact;
     }
 
+    // Entries beyond the refill target have not had their exact cost tested.
+    // Do not claim they failed to fit or that all candidates were exhausted.
+    if exact < config.token_budget {
+        for chunk in &remaining {
+            if !files.contains(chunk.rel_path.as_str()) && files.len() >= config.max_files {
+                limits.files = true;
+            } else {
+                limits.refill_target = true;
+            }
+        }
+    }
+    limits.tokens |= exact > config.token_budget;
     truncate_to_budget(&mut selected, config.token_budget)?;
-    Ok(selected)
+    Ok((selected, limits))
 }
 
 fn truncate_to_budget(chunks: &mut Vec<ContextChunk>, token_budget: usize) -> Result<()> {
@@ -449,6 +475,7 @@ fn budget_gap_reason(
     threshold_filtered: bool,
     total_tokens: usize,
     config: &AssemblyConfig,
+    limits: &PackingLimits,
 ) -> Option<GapReason> {
     if index_status != "full" {
         return Some(GapReason::IndexIncomplete);
@@ -457,7 +484,15 @@ fn budget_gap_reason(
         return Some(GapReason::ThresholdFiltered);
     }
     if total_tokens < config.token_budget {
-        return Some(GapReason::NoMoreRelevant);
+        return Some(if limits.tokens {
+            GapReason::BudgetTooSmall
+        } else if limits.files {
+            GapReason::MaxFilesReached
+        } else if limits.refill_target {
+            GapReason::RefillTargetReached
+        } else {
+            GapReason::NoMoreRelevant
+        });
     }
     None
 }
@@ -817,6 +852,114 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn spare_budget_explains_actual_file_limit_not_just_reaching_the_limit() {
+        let assembler = ContextAssembler::with_now_and_status(1_700_000_100, "full");
+        for mode in [BudgetMode::Source, BudgetMode::Rendered] {
+            let mut cfg = config();
+            cfg.budget_mode = mode;
+            cfg.max_files = 1;
+            let mut a = hit("a", "a.rs", 1, 1, 1.0);
+            a.content = "first".into();
+            let mut b = hit("b", "b.rs", 1, 1, 1.0);
+            b.content = "second".into();
+            for (inputs, reason) in [
+                (vec![a.clone()], GapReason::NoMoreRelevant),
+                (vec![a.clone(), b.clone()], GapReason::MaxFilesReached),
+            ] {
+                let p = assembler
+                    .assemble::<FakeRelatedStore>(inputs, &cfg, None)
+                    .await
+                    .unwrap();
+                assert_eq!(p.files_included, ["a.rs"]);
+                assert_eq!(p.chunks[0].content, "first");
+                assert_eq!(p.budget_gap_reason, Some(reason));
+            }
+            b.content = "  ".into();
+            let p = assembler
+                .assemble::<FakeRelatedStore>(vec![a, b], &cfg, None)
+                .await
+                .unwrap();
+            assert_eq!(p.budget_gap_reason, Some(GapReason::NoMoreRelevant));
+        }
+    }
+
+    #[tokio::test]
+    async fn spare_rendered_budget_reports_whole_line_refusal_and_clipping() {
+        let assembler = ContextAssembler::new();
+        let mut cfg = config();
+        cfg.budget_mode = BudgetMode::Rendered;
+        cfg.token_budget = 64;
+        let mut first = hit("a", "a.rs", 1, 1, 1.0);
+        first.content = "first".into();
+        let mut huge = hit("b", "b.rs", 1, 1, 1.0);
+        huge.content = " x".repeat(500);
+        let mut clip = first.clone();
+        clip.end_line = 2;
+        clip.content.push('\n');
+        clip.content.push_str(&huge.content);
+        for inputs in [vec![first.clone(), huge], vec![clip]] {
+            let p = assembler
+                .assemble::<FakeRelatedStore>(inputs, &cfg, None)
+                .await
+                .unwrap();
+            assert_eq!(p.chunks.len(), 1);
+            assert_eq!(
+                (p.chunks[0].content.as_str(), p.chunks[0].lines),
+                ("first", (1, 1))
+            );
+            assert!(p.rendered_budget.unwrap().total_tokens < 64);
+            assert_eq!(p.budget_gap_reason, Some(GapReason::BudgetTooSmall));
+        }
+    }
+
+    #[tokio::test]
+    async fn packing_diagnostics_keep_existing_precedence() {
+        let mut cfg = config();
+        cfg.budget_mode = BudgetMode::Rendered;
+        cfg.max_files = 1;
+        cfg.token_budget = 64;
+        let mut a = hit("a", "a.rs", 1, 1, 1.0);
+        a.content = "first".into();
+        let mut b = a.clone();
+        b.rel_path = "b.rs".into();
+        let mut weak = a.clone();
+        weak.rel_path = "c.rs".into();
+        weak.relevance_score = 0.1;
+        let assembler = ContextAssembler::new();
+        let package = assembler
+            .assemble::<FakeRelatedStore>(vec![a.clone(), b, weak.clone()], &cfg, None)
+            .await
+            .unwrap();
+        assert_eq!(
+            package.budget_gap_reason,
+            Some(GapReason::ThresholdFiltered)
+        );
+        a.content = " x".repeat(500);
+        let empty = assembler
+            .assemble::<FakeRelatedStore>(vec![a, weak], &cfg, None)
+            .await
+            .unwrap();
+        assert!(empty.chunks.is_empty());
+        assert_eq!(empty.budget_gap_reason, Some(GapReason::BudgetTooSmall));
+    }
+
+    #[tokio::test]
+    async fn source_refill_target_is_not_exhaustion_or_an_exact_size_rejection() {
+        let mut cfg = config();
+        cfg.token_budget = 100;
+        let mut full = hit("a", "a.rs", 1, 1, 1.0);
+        full.content = " x".repeat(96);
+        let mut other = hit("b", "b.rs", 1, 1, 1.0);
+        other.content = " y".repeat(200);
+        let p = ContextAssembler::new()
+            .assemble::<FakeRelatedStore>(vec![full, other], &cfg, None)
+            .await
+            .unwrap();
+        assert_eq!(p.total_tokens, 96);
+        assert_eq!(p.budget_gap_reason, Some(GapReason::RefillTargetReached));
+    }
+
+    #[tokio::test]
     async fn budget_gap_reason_variants() {
         let mut config = config();
         config.min_relevance = 0.9;
@@ -906,13 +1049,13 @@ mod tests {
         let mut chunk = context_chunk_from_hybrid(hit("code", "src/lib.rs", 151, 153, 1.0));
         chunk.content = "a\nb\nc\nd\ne\nhello\nworld\n".to_string();
         let mut config = config();
-        let full = allocate_budget(vec![chunk.clone()], &config).expect("full budget");
+        let (full, _) = allocate_budget(vec![chunk.clone()], &config).expect("full budget");
         assert_eq!(full[0].content, "hello\nworld\n");
         assert_eq!(full[0].lines, (151, 153));
         assert!(!full[0].reason.contains("trimmed"));
 
         config.token_budget = TokenCounter::count_exact("hello\n").expect("exact count");
-        let chunks = allocate_budget(vec![chunk], &config).expect("trim to budget");
+        let (chunks, _) = allocate_budget(vec![chunk], &config).expect("trim to budget");
         assert_eq!(chunks[0].content, "hello\n");
         assert_eq!(chunks[0].lines, (151, 151));
     }
@@ -924,7 +1067,7 @@ mod tests {
         let mut config = config();
         config.token_budget = TokenCounter::count_exact("    x = 151\n    ").expect("exact count");
 
-        let chunks = allocate_budget(vec![chunk], &config).expect("trim to budget");
+        let (chunks, _) = allocate_budget(vec![chunk], &config).expect("trim to budget");
         assert_eq!(chunks[0].content, "    x = 151\n");
         assert_eq!(chunks[0].lines, (151, 151));
     }

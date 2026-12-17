@@ -1,0 +1,500 @@
+{
+  "manifest_sha256": "b7879371f7086b8b021cbc8d8698601e9a3daf9224c9a0d64b798b77414622c9",
+  "arms": {
+    "a": {
+      "index": [
+        {
+          "arm": "a",
+          "repo": "V",
+          "cold_s": 14.99713,
+          "disk_bytes": 250093,
+          "file_count": 20,
+          "files": 4,
+          "changed": 4,
+          "unchanged": 0,
+          "failed": 0,
+          "chunks": 80,
+          "embeddings": 80,
+          "reused": 0,
+          "skipped_secrets": 0
+        },
+        {
+          "arm": "a",
+          "repo": "G",
+          "cold_s": 16.39282,
+          "disk_bytes": 106713,
+          "file_count": 20,
+          "files": 3,
+          "changed": 3,
+          "unchanged": 0,
+          "failed": 0,
+          "chunks": 28,
+          "embeddings": 28,
+          "reused": 0,
+          "skipped_secrets": 0
+        },
+        {
+          "arm": "a",
+          "repo": "R",
+          "cold_s": 25.44704,
+          "disk_bytes": 310862,
+          "file_count": 20,
+          "files": 3,
+          "changed": 3,
+          "unchanged": 0,
+          "failed": 0,
+          "chunks": 91,
+          "embeddings": 91,
+          "reused": 0,
+          "skipped_secrets": 0
+        }
+      ],
+      "budgets": {
+        "2000": {
+          "p": {
+            "by_repo": {
+              "V": {
+                "recall": 0.272727,
+                "precision": 0.015544,
+                "hits": 6,
+                "gold": 19,
+                "emitted": 397
+              },
+              "G": {
+                "recall": 0.181818,
+                "precision": 0.008734,
+                "hits": 4,
+                "gold": 21,
+                "emitted": 448
+              },
+              "R": {
+                "recall": 0.3625,
+                "precision": 0.009232,
+                "hits": 4,
+                "gold": 13,
+                "emitted": 439
+              }
+            },
+            "macro_recall": 0.272348,
+            "macro_precision": 0.01117
+          },
+          "o": {
+            "by_repo": {
+              "V": {
+                "recall": 0.833333,
+                "precision": 0.053089,
+                "hits": 20,
+                "gold": 24,
+                "emitted": 373
+              },
+              "G": {
+                "recall": 1.0,
+                "precision": 0.026834,
+                "hits": 12,
+                "gold": 12,
+                "emitted": 446
+              },
+              "R": {
+                "recall": 0.6875,
+                "precision": 0.017614,
+                "hits": 8,
+                "gold": 13,
+                "emitted": 460
+              }
+            },
+            "macro_recall": 0.840278,
+            "macro_precision": 0.032512
+          },
+          "neg_nonempty": [
+            "vn1",
+            "gn1",
+            "rn1"
+          ],
+          "warm_bypass": {
+            "p95_ms": 565.145062,
+            "median_ms": 357.6454,
+            "cache_hits": 0,
+            "timings": 30
+          },
+          "warm_cache": {
+            "p95_ms": 453.127523,
+            "median_ms": 382.213302,
+            "cache_hits": 30,
+            "timings": 30
+          }
+        },
+        "8000": {
+          "p": {
+            "by_repo": {
+              "V": {
+                "recall": 0.272727,
+                "precision": 0.00358,
+                "hits": 6,
+                "gold": 19,
+                "emitted": 1660
+              },
+              "G": {
+                "recall": 0.481818,
+                "precision": 0.010804,
+                "hits": 10,
+                "gold": 21,
+                "emitted": 927
+              },
+              "R": {
+                "recall": 0.3625,
+                "precision": 0.002151,
+                "hits": 4,
+                "gold": 13,
+                "emitted": 1851
+              }
+            },
+            "macro_recall": 0.372348,
+            "macro_precision": 0.005512
+          },
+          "o": {
+            "by_repo": {
+              "V": {
+                "recall": 0.875,
+                "precision": 0.012433,
+                "hits": 21,
+                "gold": 24,
+                "emitted": 1686
+              },
+              "G": {
+                "recall": 1.0,
+                "precision": 0.012753,
+                "hits": 12,
+                "gold": 12,
+                "emitted": 940
+              },
+              "R": {
+                "recall": 1.0,
+                "precision": 0.007012,
+                "hits": 13,
+                "gold": 13,
+                "emitted": 1857
+              }
+            },
+            "macro_recall": 0.958333,
+            "macro_precision": 0.010733
+          },
+          "neg_nonempty": [
+            "vn1",
+            "gn1",
+            "rn1"
+          ],
+          "warm_bypass": {
+            "p95_ms": 775.832796,
+            "median_ms": 578.105845,
+            "cache_hits": 0,
+            "timings": 30
+          },
+          "warm_cache": {
+            "p95_ms": 725.700333,
+            "median_ms": 574.907154,
+            "cache_hits": 30,
+            "timings": 30
+          }
+        }
+      },
+      "violations": {
+        "source": 0,
+        "boundary_trim": 318,
+        "scope": 0,
+        "token_overrun": 0,
+        "token_count_mismatch": 0
+      },
+      "stability": {}
+    },
+    "b": {
+      "index": [
+        {
+          "arm": "b",
+          "repo": "V",
+          "cold_s": 17.947,
+          "disk_bytes": 257260,
+          "file_count": 20,
+          "files": 4,
+          "changed": 4,
+          "unchanged": 0,
+          "failed": 0,
+          "chunks": 84,
+          "embeddings": 84,
+          "reused": 0,
+          "skipped_secrets": 0
+        },
+        {
+          "arm": "b",
+          "repo": "G",
+          "cold_s": 13.05485,
+          "disk_bytes": 117590,
+          "file_count": 20,
+          "files": 3,
+          "changed": 3,
+          "unchanged": 0,
+          "failed": 0,
+          "chunks": 31,
+          "embeddings": 31,
+          "reused": 0,
+          "skipped_secrets": 0
+        },
+        {
+          "arm": "b",
+          "repo": "R",
+          "cold_s": 25.49172,
+          "disk_bytes": 325136,
+          "file_count": 20,
+          "files": 3,
+          "changed": 3,
+          "unchanged": 0,
+          "failed": 0,
+          "chunks": 99,
+          "embeddings": 99,
+          "reused": 0,
+          "skipped_secrets": 0
+        }
+      ],
+      "budgets": {
+        "2000": {
+          "p": {
+            "by_repo": {
+              "V": {
+                "recall": 0.272727,
+                "precision": 0.015544,
+                "hits": 6,
+                "gold": 19,
+                "emitted": 397
+              },
+              "G": {
+                "recall": 0.7,
+                "precision": 0.033991,
+                "hits": 15,
+                "gold": 21,
+                "emitted": 439
+              },
+              "R": {
+                "recall": 0.5625,
+                "precision": 0.014015,
+                "hits": 6,
+                "gold": 13,
+                "emitted": 437
+              }
+            },
+            "macro_recall": 0.511742,
+            "macro_precision": 0.021183
+          },
+          "o": {
+            "by_repo": {
+              "V": {
+                "recall": 0.833333,
+                "precision": 0.053089,
+                "hits": 20,
+                "gold": 24,
+                "emitted": 373
+              },
+              "G": {
+                "recall": 1.0,
+                "precision": 0.027183,
+                "hits": 12,
+                "gold": 12,
+                "emitted": 440
+              },
+              "R": {
+                "recall": 0.6875,
+                "precision": 0.017614,
+                "hits": 8,
+                "gold": 13,
+                "emitted": 460
+              }
+            },
+            "macro_recall": 0.840278,
+            "macro_precision": 0.032629
+          },
+          "neg_nonempty": [
+            "vn1",
+            "gn1",
+            "rn1"
+          ],
+          "warm_bypass": {
+            "p95_ms": 521.279974,
+            "median_ms": 390.989565,
+            "cache_hits": 0,
+            "timings": 30
+          },
+          "warm_cache": {
+            "p95_ms": 523.798821,
+            "median_ms": 390.61517,
+            "cache_hits": 30,
+            "timings": 30
+          }
+        },
+        "8000": {
+          "p": {
+            "by_repo": {
+              "V": {
+                "recall": 0.5,
+                "precision": 0.00654,
+                "hits": 11,
+                "gold": 19,
+                "emitted": 1667
+              },
+              "G": {
+                "recall": 1.0,
+                "precision": 0.020278,
+                "hits": 21,
+                "gold": 21,
+                "emitted": 1035
+              },
+              "R": {
+                "recall": 1.0,
+                "precision": 0.007058,
+                "hits": 13,
+                "gold": 13,
+                "emitted": 1843
+              }
+            },
+            "macro_recall": 0.833333,
+            "macro_precision": 0.011292
+          },
+          "o": {
+            "by_repo": {
+              "V": {
+                "recall": 0.875,
+                "precision": 0.012413,
+                "hits": 21,
+                "gold": 24,
+                "emitted": 1689
+              },
+              "G": {
+                "recall": 1.0,
+                "precision": 0.011262,
+                "hits": 12,
+                "gold": 12,
+                "emitted": 1065
+              },
+              "R": {
+                "recall": 1.0,
+                "precision": 0.007012,
+                "hits": 13,
+                "gold": 13,
+                "emitted": 1857
+              }
+            },
+            "macro_recall": 0.958333,
+            "macro_precision": 0.010229
+          },
+          "neg_nonempty": [
+            "vn1",
+            "gn1",
+            "rn1"
+          ],
+          "warm_bypass": {
+            "p95_ms": 748.097445,
+            "median_ms": 594.995212,
+            "cache_hits": 0,
+            "timings": 30
+          },
+          "warm_cache": {
+            "p95_ms": 803.433177,
+            "median_ms": 579.457701,
+            "cache_hits": 30,
+            "timings": 30
+          }
+        }
+      },
+      "violations": {
+        "source": 0,
+        "boundary_trim": 321,
+        "scope": 0,
+        "token_overrun": 0,
+        "token_count_mismatch": 0
+      },
+      "stability": {}
+    }
+  },
+  "delta": {
+    "2000": {
+      "p": {
+        "macro_recall_pp": 23.939394,
+        "macro_precision_pp": 1.001362,
+        "repo_recall_delta_pp": {
+          "V": 0.0,
+          "G": 51.818182,
+          "R": 20.0
+        }
+      },
+      "o": {
+        "macro_recall_pp": 0.0,
+        "macro_precision_pp": 0.011648,
+        "repo_recall_delta_pp": {
+          "V": 0.0,
+          "G": 0.0,
+          "R": 0.0
+        }
+      },
+      "new_noanswer_nonempty": [],
+      "warm_bypass_p95_pct": -7.76174,
+      "warm_cache_p95_pct": 15.596337
+    },
+    "8000": {
+      "p": {
+        "macro_recall_pp": 46.098485,
+        "macro_precision_pp": 0.578029,
+        "repo_recall_delta_pp": {
+          "V": 22.727273,
+          "G": 51.818182,
+          "R": 63.75
+        }
+      },
+      "o": {
+        "macro_recall_pp": 0.0,
+        "macro_precision_pp": -0.050332,
+        "repo_recall_delta_pp": {
+          "V": 0.0,
+          "G": 0.0,
+          "R": 0.0
+        }
+      },
+      "new_noanswer_nonempty": [],
+      "warm_bypass_p95_pct": -3.574914,
+      "warm_cache_p95_pct": 10.711425
+    },
+    "chunks": {
+      "values": [
+        199,
+        214
+      ],
+      "pct": 7.537688
+    },
+    "embeddings": {
+      "values": [
+        199,
+        214
+      ],
+      "pct": 7.537688
+    },
+    "disk_bytes": {
+      "values": [
+        667668,
+        699986
+      ],
+      "pct": 4.84043
+    },
+    "cold_s": {
+      "values": [
+        56.83699,
+        56.49357
+      ],
+      "pct": -0.604219
+    }
+  },
+  "gate": {
+    "targeted_all_three_both": false,
+    "ordinary_noreg_gt2pp": true,
+    "no_new_negatives": true,
+    "valid_ranges_token_scope": true,
+    "strict_full_line_fidelity": false,
+    "size_threshold": true,
+    "timing_threshold_observed": true
+  }
+}
