@@ -3593,6 +3593,94 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn context_unhydrated_keyword_hit_cannot_mask_source() {
+        const BODY: &str = "def stable_definition():\n    return 42";
+        const QUERY: &str = "orphan_lookup";
+        let fixture = indexed_fixture(&[("src/current.py", BODY)]).await;
+        let embedder = FakeEmbedder::new();
+
+        let get_context = async |limit| {
+            let mut args = search_args(&fixture.repo, QUERY);
+            args.extend(
+                json!({
+                    "scope": "src",
+                    "include_related": false,
+                    "budget_mode": "rendered",
+                    "token_budget": limit,
+                    "min_relevance": 0.8,
+                    "bypass_cache": true,
+                })
+                .as_object()
+                .unwrap()
+                .clone(),
+            );
+            let request = parse_context_tool_request(Some(args)).unwrap();
+            run_context_with_embedder(&request, &fixture.repo, &fixture.config, &embedder)
+                .await
+                .unwrap()
+        };
+        let clean = [get_context(2_000).await, get_context(8_000).await];
+
+        {
+            let mut text = TextIndex::new(&fixture.repo, &fixture.config).unwrap();
+            text.add_chunks(&[Chunk {
+                id: "text-only-test-row".to_owned(),
+                content: QUERY.to_owned(),
+                content_hash: crate::state::hash_content(QUERY),
+                rel_path: "src/no_vector.py".to_owned(),
+                start_line: 1,
+                end_line: 1,
+                symbol_name: Some(QUERY.to_owned()),
+                symbol_type: Some("function".to_owned()),
+                language: Some(Language::Python),
+            }])
+            .unwrap();
+            text.commit().unwrap();
+        }
+
+        // search_code deliberately retains this metadata-only row, first for
+        // this identifier-heavy query. It must not set the context relevance scale.
+        let (search, _) = search_project(
+            QUERY,
+            SearchMode::Hybrid,
+            1,
+            None,
+            &fixture.repo,
+            &fixture.config,
+            &embedder,
+        )
+        .await
+        .unwrap();
+        assert_eq!(search.len(), 1);
+        assert_eq!(search[0].chunk_id, "text-only-test-row");
+        assert!(search[0].content.is_empty());
+        let retained = [get_context(2_000).await, get_context(8_000).await];
+        assert_eq!(
+            retained
+                .each_ref()
+                .map(|r| r["context"].as_array().unwrap().len()),
+            [1, 1],
+            "expected one source hit at both rendered budgets",
+        );
+        let tokens = tiktoken_rs::cl100k_base()
+            .unwrap()
+            .encode_ordinary(&format!("src/current.py:1-2\n{BODY}"))
+            .len();
+        for ((limit, before), after) in [2_000, 8_000].into_iter().zip(clean).zip(retained) {
+            assert_eq!(before["metadata"]["index_status"], "full");
+            assert_eq!(after["metadata"]["index_status"], "full");
+            assert_eq!(before["context"].as_array().unwrap().len(), 1);
+            assert_eq!(before["context"], after["context"], "cap {limit}");
+            let hit = &after["context"][0];
+            assert_eq!(hit["file"], "src/current.py");
+            assert_eq!(hit["lines"], "1-2");
+            assert_eq!(hit["content"], BODY);
+            assert_eq!(after["metadata"]["rendered_budget"]["total_tokens"], tokens);
+            assert!(tokens <= limit);
+        }
+    }
+
+    #[tokio::test]
     async fn get_context_returns_context_package() {
         let fixture = indexed_fixture(&[(
             "src/auth.rs",

@@ -106,6 +106,8 @@ impl ContextAssembler {
             allows_path(&result.rel_path)
                 && !(config.budget_mode == BudgetMode::Rendered && result.is_preview)
         });
+        // Metadata-only hits cannot contribute context or define its relevance floor.
+        results.retain(|hit| !hit.content.is_empty());
         let max_raw_score = max_hybrid_score(&results);
         let mut threshold_filtered = false;
         let mut direct = Vec::new();
