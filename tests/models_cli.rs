@@ -37,10 +37,43 @@ fn selected(output: Output, model: &str) -> String {
     let message = stderr(&output);
     assert!(output.status.success(), "{message}");
     assert!(
-        message.contains(&format!("Model '{model}' is ready.")),
+        message.contains(&format!(
+            "Model '{model}' cache step finished; contents were not validated."
+        )),
         "{message}"
     );
     message
+}
+
+#[test]
+fn cached_download_does_not_claim_malformed_artifacts_are_valid() {
+    let home = tempfile::tempdir().unwrap();
+    seed_model(home.path(), JINA);
+    let target = home
+        .path()
+        .join(".vektor/models")
+        .join(JINA.replace('/', "--"));
+    let config = home.path().join("defaults.toml");
+    let contents = "# all defaults\n";
+    fs::write(&config, contents).unwrap();
+
+    let output = command(home.path())
+        .arg("--config")
+        .arg(&config)
+        .args(["models", "download"])
+        .output()
+        .unwrap();
+    let message = stderr(&output);
+    assert!(output.status.success(), "{message}");
+    assert!(output.stdout.is_empty());
+    assert_eq!(message.matches("[skip]").count(), 2, "{message}");
+    for name in ["tokenizer.json", "onnx/model.onnx"] {
+        assert_eq!(fs::read(target.join(name)).unwrap(), b"offline fixture");
+    }
+    assert_eq!(fs::read_to_string(&config).unwrap(), contents);
+    assert!(!home.path().join(".vektor/config.toml").exists());
+    assert!(!message.contains("is ready"), "{message}");
+    selected(output, JINA);
 }
 
 #[cfg(not(windows))]

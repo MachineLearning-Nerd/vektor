@@ -25,9 +25,8 @@
 //! `.part` (resumable next run); the final path is never half-written.
 //!
 //! ### Idempotency
-//! If the final file already exists (any non-zero length), it is treated as
-//! complete and the download is skipped. A zero-byte file (truncation artifact)
-//! is re-downloaded.
+//! A nonempty final file is reused without validating its contents. A zero-byte
+//! file is removed and downloaded again.
 //!
 //! ### Progress
 //! `indicatif` progress bar written to **stderr** so stdout stays script-friendly.
@@ -162,7 +161,11 @@ pub async fn download_model(spec: &ModelSpec, config: &Config, base_url: &str) -
         download_artifact(&client, &url, &local_path, artifact.local_path).await?;
     }
 
-    eprintln!("Model '{}' is ready.", spec.model_name);
+    eprintln!(
+        "Model '{}' cache step finished; contents were not validated. \
+         To use these assets, select this local ONNX model for indexing or serving.",
+        spec.model_name
+    );
     Ok(())
 }
 
