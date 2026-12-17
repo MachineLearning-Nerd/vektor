@@ -133,7 +133,11 @@ pub(super) fn pack(
         debug_assert!(tokens <= limit, "only a measured fit may be returned");
         chunk.content = lines[..keep].join("\n");
         if keep < n {
+            #[cfg(test)]
+            let original_end = chunk.lines.1;
             chunk.lines.1 = chunk.lines.0 + keep as u64 - 1;
+            #[cfg(test)]
+            super::stage_trace::rendered_prefix_clip(&chunk, original_end);
             chunk
                 .reason
                 .push_str("; trimmed to complete lines for the rendered token budget");

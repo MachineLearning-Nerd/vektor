@@ -1,0 +1,1 @@
+{"version":1,"files":{"src/strong.rs":"fn strong() {\n    strength_probe(); }","src/weak.rs":"fn weak() {}"},"probes":[["src/strong.rs",1],["src/strong.rs",2],["src/weak.rs",1]]}

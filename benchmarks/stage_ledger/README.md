@@ -1,13 +1,14 @@
-# Offline stage ledger v1 (authored controls only)
+# Offline stage ledger v1
 
-This checks a small, **direct-only** record. It does not invoke Vektor or
-replay its ranking or token allocator. The fixture deliberately exercises
-different transitions in one example; it is not a native capture. For
-example, an overlapping candidate at lines 3–5 disappears before packing
-while the one at lines 4–6 remains. No ranking, tokenizer or native allocator
-has been run to reproduce those choices. This tool is not wired into the
-existing benchmark harness or MCP; two private JSON inputs are its entire
-interface.
+This verifier checks a small, **direct-only** record. It does not invoke
+Vektor or replay its ranking or token allocator. The authored fixture below
+deliberately exercises different transitions in one example; it is not a
+native capture. For example, an overlapping candidate at lines 3–5 disappears
+before packing while the one at lines 4–6 remains. No ranking, tokenizer or
+native allocator has been run to reproduce those choices. The verifier is not
+wired into the existing benchmark harness or MCP.
+
+## Authored controls
 
 From `benchmarks/stage_ledger`, with Python 3.10+ and the standard library:
 
@@ -17,6 +18,36 @@ python3 -B verify.py --manifest fixture.json \
   --pin b173307000387bfb6e506b54fcc3f2ca95e5665addaf8f93010ac0dbe24ff60e \
   --trace trace.json
 ```
+
+## Native assembly controls
+
+From the repository root, with Rust test dependencies available:
+
+```bash
+set -o pipefail
+cargo test --locked --lib mcp::handlers::tests::trace_floor_and_clip_controls \
+  -- --exact --nocapture | python3 -B benchmarks/stage_ledger/check_native.py
+```
+
+The test feeds synthetic hits to Vektor's real assembler and rendered packer.
+It compares each package and its serialized context JSON with task-local
+observation off and on in **the same test binary**. The tagged output contains
+only these synthetic source rows, branch events, budgets and response hashes.
+The Python check replays the four traces against the independently pinned
+`native.json` (one UTF-8 line without a final newline). It fails if the Rust
+filter matches no tests, or if a receipt lacks its expected branch events,
+observations, token counts or SHA-256 format. Only Rust checks the actual
+serialized response: Python cannot reproduce its digest from the trace.
+
+- With an out-of-scope high score, the weaker in-scope hit survives equality
+  at 0.6875 and is rejected at floor 1.0. Only the excluded count is recorded.
+- With one two-line hit, the 2,000-token cap keeps both lines. A cap priced
+  from the literal first cited line keeps exactly that line. Rust checks the
+  final packet using a fresh cl100k encoder. Python does not tokenize it.
+
+These are branch controls, not retrieval scores. They exercise neither index
+or model selection nor MCP transport, related expansion or cache behavior.
+A test binary with capture disabled is not an unmodified stock build.
 
 ## Evidence
 

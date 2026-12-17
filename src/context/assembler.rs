@@ -106,6 +106,13 @@ impl ContextAssembler {
             allows_path(&result.rel_path)
                 && !(config.budget_mode == BudgetMode::Rendered && result.is_preview)
         });
+        #[cfg(test)]
+        super::stage_trace::scoped(
+            &results,
+            direct_results_count,
+            self.index_status == "full",
+            config.include_related,
+        );
         let max_raw_score = max_hybrid_score(&results);
         let mut threshold_filtered = false;
         let mut direct = Vec::new();
@@ -113,12 +120,16 @@ impl ContextAssembler {
         for mut result in results {
             result.relevance_score = normalized_score(result.relevance_score, max_raw_score);
             if result.relevance_score < config.min_relevance {
+                #[cfg(test)]
+                super::stage_trace::threshold_rejected(&result, config.min_relevance);
                 threshold_filtered = true;
                 continue;
             }
             direct.push(result);
         }
 
+        #[cfg(test)]
+        super::stage_trace::admitted(&direct);
         let before_dedup = direct.len();
         if config.deduplicate {
             direct = Deduplicator::deduplicate(direct);
@@ -155,6 +166,8 @@ impl ContextAssembler {
                 .then_with(|| left.lines.cmp(&right.lines))
         });
 
+        #[cfg(test)]
+        super::stage_trace::chunks("prepack", &chunks);
         let (allocated, rendered_budget, budget_excluded) = match config.budget_mode {
             BudgetMode::Source => (allocate_budget(chunks, config)?, None, false),
             BudgetMode::Rendered => {
@@ -172,6 +185,8 @@ impl ContextAssembler {
                 )
             }
         };
+        #[cfg(test)]
+        super::stage_trace::chunks("emitted", &allocated);
         let expanded_results = allocated.iter().filter(|chunk| chunk.is_expanded).count();
         let total_tokens = TokenCounter::count_exact(&package_text(&allocated))?;
         let files_included = files_included(&allocated);
