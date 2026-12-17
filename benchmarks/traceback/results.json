@@ -1,0 +1,862 @@
+{
+  "stock": "9dd35665104cf45eee4781931edaa9a5b59e45d022973a92fa59e1e0f6a40988",
+  "candidate": "53733ba26e4e1c0ae03d772109ea9428006c65e122bf87f07769fedf69883329",
+  "cohorts": {
+    "control/2000": {
+      "cases": 20,
+      "inputs": "6f73e00e1e53bbfd9bbdd1a797051294eba9827e0dbcafd4cd75e4245eb2a113",
+      "stock": {
+        "calls": 20,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 12,
+        "returned": 38,
+        "tokens": 322,
+        "request_tokens": 1466,
+        "reply_tokens": 3671,
+        "result_bytes": 13596,
+        "metadata_tokens": 664,
+        "statuses": {
+          "off": 20
+        },
+        "context_sha": "aba6653f3eb6211939fed5acb7d806218f1422dfe27dbd78bff417090f1f9994"
+      },
+      "literal": {
+        "calls": 30,
+        "links": 5,
+        "wrong": 2,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 3,
+        "span_hit": 3,
+        "hits": 9,
+        "needed": 12,
+        "returned": 53,
+        "tokens": 422,
+        "request_tokens": 2054,
+        "reply_tokens": 5970,
+        "result_bytes": 20836,
+        "metadata_tokens": 875,
+        "statuses": {
+          "abstain": 10,
+          "ambiguous": 1,
+          "not_found": 1,
+          "over_budget": 1,
+          "resolved": 5,
+          "unavailable": 2
+        },
+        "context_sha": "fa6d504b4ef8f5ee3f3b2ff51ad6b684d4ea404d7268b5838c8d22dc78877ff6"
+      },
+      "linked": {
+        "calls": 20,
+        "links": 4,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 4,
+        "span_hit": 4,
+        "hits": 12,
+        "needed": 12,
+        "returned": 55,
+        "tokens": 473,
+        "request_tokens": 1548,
+        "reply_tokens": 5009,
+        "result_bytes": 19018,
+        "metadata_tokens": 1003,
+        "statuses": {
+          "ambiguous": 7,
+          "file_limit": 1,
+          "linked": 4,
+          "over_budget": 1,
+          "source_mismatch": 1,
+          "unavailable": 4,
+          "unsupported": 2
+        },
+        "context_sha": "de1e7b273c0f2938a1c114d927f1842afb2d19f44e503a7452a0fa6c08ad3e56"
+      }
+    },
+    "control/8000": {
+      "cases": 20,
+      "inputs": "6f73e00e1e53bbfd9bbdd1a797051294eba9827e0dbcafd4cd75e4245eb2a113",
+      "stock": {
+        "calls": 20,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 12,
+        "returned": 38,
+        "tokens": 322,
+        "request_tokens": 1466,
+        "reply_tokens": 3671,
+        "result_bytes": 13596,
+        "metadata_tokens": 664,
+        "statuses": {
+          "off": 20
+        },
+        "context_sha": "aba6653f3eb6211939fed5acb7d806218f1422dfe27dbd78bff417090f1f9994"
+      },
+      "literal": {
+        "calls": 30,
+        "links": 5,
+        "wrong": 2,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 3,
+        "span_hit": 3,
+        "hits": 9,
+        "needed": 12,
+        "returned": 53,
+        "tokens": 422,
+        "request_tokens": 2054,
+        "reply_tokens": 5970,
+        "result_bytes": 20836,
+        "metadata_tokens": 875,
+        "statuses": {
+          "abstain": 10,
+          "ambiguous": 1,
+          "not_found": 1,
+          "over_budget": 1,
+          "resolved": 5,
+          "unavailable": 2
+        },
+        "context_sha": "fa6d504b4ef8f5ee3f3b2ff51ad6b684d4ea404d7268b5838c8d22dc78877ff6"
+      },
+      "linked": {
+        "calls": 20,
+        "links": 4,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 4,
+        "span_hit": 4,
+        "hits": 12,
+        "needed": 12,
+        "returned": 55,
+        "tokens": 473,
+        "request_tokens": 1548,
+        "reply_tokens": 5009,
+        "result_bytes": 19018,
+        "metadata_tokens": 1003,
+        "statuses": {
+          "ambiguous": 7,
+          "file_limit": 1,
+          "linked": 4,
+          "over_budget": 1,
+          "source_mismatch": 1,
+          "unavailable": 4,
+          "unsupported": 2
+        },
+        "context_sha": "de1e7b273c0f2938a1c114d927f1842afb2d19f44e503a7452a0fa6c08ad3e56"
+      }
+    },
+    "dev/2000": {
+      "cases": 16,
+      "inputs": "693391acc09b08ec524c198d43950650d3ac2cf53bc1263d1f5bfd68305d3e56",
+      "stock": {
+        "calls": 16,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 148,
+        "returned": 24,
+        "tokens": 283,
+        "request_tokens": 1404,
+        "reply_tokens": 2736,
+        "result_bytes": 11120,
+        "metadata_tokens": 568,
+        "statuses": {
+          "off": 16
+        },
+        "context_sha": "3e55d04a12d645223120d7a09594b660d4edef3df28f05c116f3d3b935fa450f"
+      },
+      "literal": {
+        "calls": 18,
+        "links": 2,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 1,
+        "file_hit": 1,
+        "span_hit": 1,
+        "hits": 87,
+        "needed": 148,
+        "returned": 174,
+        "tokens": 1522,
+        "request_tokens": 1544,
+        "reply_tokens": 6189,
+        "result_bytes": 25184,
+        "metadata_tokens": 608,
+        "statuses": {
+          "abstain": 14,
+          "resolved": 2
+        },
+        "context_sha": "34f65fa68176185a29bd613a5f179118e12c7bcb9a01adf5aca3af0f578f8ada"
+      },
+      "linked": {
+        "calls": 16,
+        "links": 3,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 1,
+        "file_hit": 2,
+        "span_hit": 2,
+        "hits": 101,
+        "needed": 148,
+        "returned": 197,
+        "tokens": 1763,
+        "request_tokens": 1469,
+        "reply_tokens": 7089,
+        "result_bytes": 29597,
+        "metadata_tokens": 874,
+        "statuses": {
+          "linked": 3,
+          "source_mismatch": 10,
+          "unsupported": 3
+        },
+        "context_sha": "a7310fc3bbc08911b3ee28cb433eaaf429e414385e429558987ecdc76d355606"
+      }
+    },
+    "dev/8000": {
+      "cases": 16,
+      "inputs": "693391acc09b08ec524c198d43950650d3ac2cf53bc1263d1f5bfd68305d3e56",
+      "stock": {
+        "calls": 16,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 148,
+        "returned": 24,
+        "tokens": 283,
+        "request_tokens": 1404,
+        "reply_tokens": 2736,
+        "result_bytes": 11120,
+        "metadata_tokens": 568,
+        "statuses": {
+          "off": 16
+        },
+        "context_sha": "3e55d04a12d645223120d7a09594b660d4edef3df28f05c116f3d3b935fa450f"
+      },
+      "literal": {
+        "calls": 18,
+        "links": 2,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 1,
+        "file_hit": 1,
+        "span_hit": 1,
+        "hits": 87,
+        "needed": 148,
+        "returned": 174,
+        "tokens": 1522,
+        "request_tokens": 1544,
+        "reply_tokens": 6189,
+        "result_bytes": 25184,
+        "metadata_tokens": 608,
+        "statuses": {
+          "abstain": 14,
+          "resolved": 2
+        },
+        "context_sha": "34f65fa68176185a29bd613a5f179118e12c7bcb9a01adf5aca3af0f578f8ada"
+      },
+      "linked": {
+        "calls": 16,
+        "links": 3,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 1,
+        "file_hit": 2,
+        "span_hit": 2,
+        "hits": 101,
+        "needed": 148,
+        "returned": 197,
+        "tokens": 1763,
+        "request_tokens": 1469,
+        "reply_tokens": 7089,
+        "result_bytes": 29597,
+        "metadata_tokens": 874,
+        "statuses": {
+          "linked": 3,
+          "source_mismatch": 10,
+          "unsupported": 3
+        },
+        "context_sha": "a7310fc3bbc08911b3ee28cb433eaaf429e414385e429558987ecdc76d355606"
+      }
+    },
+    "dev-aligned/2000": {
+      "cases": 16,
+      "inputs": "d401738a33b7a611e616932287d37a8e42b02d3da0d9cdfef9fa3c66acf0f5bf",
+      "stock": {
+        "calls": 16,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 561,
+        "returned": 52,
+        "tokens": 615,
+        "request_tokens": 1404,
+        "reply_tokens": 3663,
+        "result_bytes": 15092,
+        "metadata_tokens": 540,
+        "statuses": {
+          "off": 16
+        },
+        "context_sha": "92ae037706abcedb5a3ef0dde55e593b97f175d451b385643eff0da8324d71a0"
+      },
+      "literal": {
+        "calls": 23,
+        "links": 7,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 7,
+        "span_hit": 7,
+        "hits": 392,
+        "needed": 561,
+        "returned": 444,
+        "tokens": 3920,
+        "request_tokens": 1889,
+        "reply_tokens": 13253,
+        "result_bytes": 53599,
+        "metadata_tokens": 680,
+        "statuses": {
+          "abstain": 9,
+          "resolved": 7
+        },
+        "context_sha": "f34ae0cfc88c7047c85ee56910a05f6761bbe6b6dfd7caaaf8751cdcdff21e47"
+      },
+      "linked": {
+        "calls": 16,
+        "links": 6,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 6,
+        "span_hit": 6,
+        "hits": 295,
+        "needed": 561,
+        "returned": 362,
+        "tokens": 3338,
+        "request_tokens": 1469,
+        "reply_tokens": 11460,
+        "result_bytes": 47944,
+        "metadata_tokens": 1014,
+        "statuses": {
+          "ambiguous": 1,
+          "linked": 6,
+          "source_mismatch": 3,
+          "unsupported": 6
+        },
+        "context_sha": "8268a45c13d8e46ad14d2a3efd096e22e595059607f2fdcf93dabbe9403a25ca"
+      }
+    },
+    "dev-aligned/8000": {
+      "cases": 16,
+      "inputs": "d401738a33b7a611e616932287d37a8e42b02d3da0d9cdfef9fa3c66acf0f5bf",
+      "stock": {
+        "calls": 16,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 561,
+        "returned": 52,
+        "tokens": 615,
+        "request_tokens": 1404,
+        "reply_tokens": 3663,
+        "result_bytes": 15092,
+        "metadata_tokens": 540,
+        "statuses": {
+          "off": 16
+        },
+        "context_sha": "92ae037706abcedb5a3ef0dde55e593b97f175d451b385643eff0da8324d71a0"
+      },
+      "literal": {
+        "calls": 23,
+        "links": 7,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 7,
+        "span_hit": 7,
+        "hits": 392,
+        "needed": 561,
+        "returned": 444,
+        "tokens": 3920,
+        "request_tokens": 1889,
+        "reply_tokens": 13253,
+        "result_bytes": 53599,
+        "metadata_tokens": 680,
+        "statuses": {
+          "abstain": 9,
+          "resolved": 7
+        },
+        "context_sha": "f34ae0cfc88c7047c85ee56910a05f6761bbe6b6dfd7caaaf8751cdcdff21e47"
+      },
+      "linked": {
+        "calls": 16,
+        "links": 6,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 6,
+        "span_hit": 6,
+        "hits": 295,
+        "needed": 561,
+        "returned": 362,
+        "tokens": 3338,
+        "request_tokens": 1469,
+        "reply_tokens": 11460,
+        "result_bytes": 47944,
+        "metadata_tokens": 1014,
+        "statuses": {
+          "ambiguous": 1,
+          "linked": 6,
+          "source_mismatch": 3,
+          "unsupported": 6
+        },
+        "context_sha": "8268a45c13d8e46ad14d2a3efd096e22e595059607f2fdcf93dabbe9403a25ca"
+      }
+    },
+    "fresh/2000": {
+      "cases": 6,
+      "inputs": "1a12abf3c306656299f5be4e0e441ee0336b3264f9857dd9c9dcc1d9e3a976e8",
+      "stock": {
+        "calls": 6,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 157,
+        "returned": 24,
+        "tokens": 370,
+        "request_tokens": 533,
+        "reply_tokens": 1707,
+        "result_bytes": 7112,
+        "metadata_tokens": 198,
+        "statuses": {
+          "off": 6
+        },
+        "context_sha": "6245f403b895f1fcefa91268071d60369d698c02529bf3431e02f9b5aae0bb8f"
+      },
+      "literal": {
+        "calls": 12,
+        "links": 6,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 6,
+        "span_hit": 6,
+        "hits": 157,
+        "needed": 157,
+        "returned": 181,
+        "tokens": 1587,
+        "request_tokens": 943,
+        "reply_tokens": 6144,
+        "result_bytes": 24737,
+        "metadata_tokens": 318,
+        "statuses": {
+          "resolved": 6
+        },
+        "context_sha": "aa4d2ff5a45b263bee92cffbbf5b6785e4601a29b432c1e0185838212cb1394c"
+      },
+      "linked": {
+        "calls": 6,
+        "links": 3,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 3,
+        "span_hit": 3,
+        "hits": 138,
+        "needed": 157,
+        "returned": 171,
+        "tokens": 1522,
+        "request_tokens": 557,
+        "reply_tokens": 5160,
+        "result_bytes": 22179,
+        "metadata_tokens": 435,
+        "statuses": {
+          "ambiguous": 1,
+          "linked": 3,
+          "unsupported": 2
+        },
+        "context_sha": "07e821882ab06c5195c9621c182d5f6155e9f1cb7d6051be31b2e4fbf65b96b2"
+      }
+    },
+    "fresh/8000": {
+      "cases": 6,
+      "inputs": "1a12abf3c306656299f5be4e0e441ee0336b3264f9857dd9c9dcc1d9e3a976e8",
+      "stock": {
+        "calls": 6,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 157,
+        "returned": 24,
+        "tokens": 370,
+        "request_tokens": 533,
+        "reply_tokens": 1707,
+        "result_bytes": 7112,
+        "metadata_tokens": 198,
+        "statuses": {
+          "off": 6
+        },
+        "context_sha": "6245f403b895f1fcefa91268071d60369d698c02529bf3431e02f9b5aae0bb8f"
+      },
+      "literal": {
+        "calls": 12,
+        "links": 6,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 6,
+        "span_hit": 6,
+        "hits": 157,
+        "needed": 157,
+        "returned": 181,
+        "tokens": 1587,
+        "request_tokens": 943,
+        "reply_tokens": 6144,
+        "result_bytes": 24737,
+        "metadata_tokens": 318,
+        "statuses": {
+          "resolved": 6
+        },
+        "context_sha": "aa4d2ff5a45b263bee92cffbbf5b6785e4601a29b432c1e0185838212cb1394c"
+      },
+      "linked": {
+        "calls": 6,
+        "links": 3,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 3,
+        "span_hit": 3,
+        "hits": 138,
+        "needed": 157,
+        "returned": 171,
+        "tokens": 1522,
+        "request_tokens": 557,
+        "reply_tokens": 5160,
+        "result_bytes": 22179,
+        "metadata_tokens": 435,
+        "statuses": {
+          "ambiguous": 1,
+          "linked": 3,
+          "unsupported": 2
+        },
+        "context_sha": "07e821882ab06c5195c9621c182d5f6155e9f1cb7d6051be31b2e4fbf65b96b2"
+      }
+    },
+    "native/2000": {
+      "cases": 20,
+      "inputs": "a4086df253f9f1f53a33c66534d104eff56c3909e4f120da58933db3ee514e34",
+      "stock": {
+        "calls": 20,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 798,
+        "returned": 100,
+        "tokens": 858,
+        "request_tokens": 10872,
+        "reply_tokens": 5316,
+        "result_bytes": 20388,
+        "metadata_tokens": 763,
+        "statuses": {
+          "off": 20
+        },
+        "context_sha": "5a4922ab4fde94f257421b1fbe6ff507296847d3e76e529e0b0d661473328ce0"
+      },
+      "literal": {
+        "calls": 21,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 798,
+        "returned": 100,
+        "tokens": 858,
+        "request_tokens": 10945,
+        "reply_tokens": 5419,
+        "result_bytes": 20750,
+        "metadata_tokens": 783,
+        "statuses": {
+          "abstain": 19,
+          "not_found": 1
+        },
+        "context_sha": "5a4922ab4fde94f257421b1fbe6ff507296847d3e76e529e0b0d661473328ce0"
+      },
+      "linked": {
+        "calls": 20,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 798,
+        "returned": 100,
+        "tokens": 858,
+        "request_tokens": 10972,
+        "reply_tokens": 5564,
+        "result_bytes": 21808,
+        "metadata_tokens": 887,
+        "statuses": {
+          "ambiguous": 1,
+          "source_mismatch": 8,
+          "unavailable": 8,
+          "unsupported": 3
+        },
+        "context_sha": "5a4922ab4fde94f257421b1fbe6ff507296847d3e76e529e0b0d661473328ce0"
+      }
+    },
+    "native/8000": {
+      "cases": 20,
+      "inputs": "a4086df253f9f1f53a33c66534d104eff56c3909e4f120da58933db3ee514e34",
+      "stock": {
+        "calls": 20,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 798,
+        "returned": 100,
+        "tokens": 858,
+        "request_tokens": 10872,
+        "reply_tokens": 5316,
+        "result_bytes": 20388,
+        "metadata_tokens": 763,
+        "statuses": {
+          "off": 20
+        },
+        "context_sha": "5a4922ab4fde94f257421b1fbe6ff507296847d3e76e529e0b0d661473328ce0"
+      },
+      "literal": {
+        "calls": 21,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 798,
+        "returned": 100,
+        "tokens": 858,
+        "request_tokens": 10945,
+        "reply_tokens": 5419,
+        "result_bytes": 20750,
+        "metadata_tokens": 783,
+        "statuses": {
+          "abstain": 19,
+          "not_found": 1
+        },
+        "context_sha": "5a4922ab4fde94f257421b1fbe6ff507296847d3e76e529e0b0d661473328ce0"
+      },
+      "linked": {
+        "calls": 20,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 798,
+        "returned": 100,
+        "tokens": 858,
+        "request_tokens": 10972,
+        "reply_tokens": 5564,
+        "result_bytes": 21808,
+        "metadata_tokens": 887,
+        "statuses": {
+          "ambiguous": 1,
+          "source_mismatch": 8,
+          "unavailable": 8,
+          "unsupported": 3
+        },
+        "context_sha": "5a4922ab4fde94f257421b1fbe6ff507296847d3e76e529e0b0d661473328ce0"
+      }
+    },
+    "native-familiar/2000": {
+      "cases": 7,
+      "inputs": "6af2666348dc7820127f0163bde09d54c18591835959747d061d74ed742c6661",
+      "stock": {
+        "calls": 7,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 470,
+        "returned": 45,
+        "tokens": 436,
+        "request_tokens": 5090,
+        "reply_tokens": 2263,
+        "result_bytes": 8538,
+        "metadata_tokens": 265,
+        "statuses": {
+          "off": 7
+        },
+        "context_sha": "493f1e972fb9578d869101e201af1fbc3a33701daf240addd88451e7e6776300"
+      },
+      "literal": {
+        "calls": 7,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 470,
+        "returned": 45,
+        "tokens": 436,
+        "request_tokens": 5090,
+        "reply_tokens": 2263,
+        "result_bytes": 8538,
+        "metadata_tokens": 265,
+        "statuses": {
+          "abstain": 7
+        },
+        "context_sha": "493f1e972fb9578d869101e201af1fbc3a33701daf240addd88451e7e6776300"
+      },
+      "linked": {
+        "calls": 7,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 470,
+        "returned": 45,
+        "tokens": 436,
+        "request_tokens": 5124,
+        "reply_tokens": 2347,
+        "result_bytes": 9022,
+        "metadata_tokens": 307,
+        "statuses": {
+          "ambiguous": 2,
+          "source_mismatch": 2,
+          "unavailable": 3
+        },
+        "context_sha": "493f1e972fb9578d869101e201af1fbc3a33701daf240addd88451e7e6776300"
+      }
+    },
+    "native-familiar/8000": {
+      "cases": 7,
+      "inputs": "6af2666348dc7820127f0163bde09d54c18591835959747d061d74ed742c6661",
+      "stock": {
+        "calls": 7,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 470,
+        "returned": 45,
+        "tokens": 436,
+        "request_tokens": 5090,
+        "reply_tokens": 2263,
+        "result_bytes": 8538,
+        "metadata_tokens": 265,
+        "statuses": {
+          "off": 7
+        },
+        "context_sha": "493f1e972fb9578d869101e201af1fbc3a33701daf240addd88451e7e6776300"
+      },
+      "literal": {
+        "calls": 7,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 470,
+        "returned": 45,
+        "tokens": 436,
+        "request_tokens": 5090,
+        "reply_tokens": 2263,
+        "result_bytes": 8538,
+        "metadata_tokens": 265,
+        "statuses": {
+          "abstain": 7
+        },
+        "context_sha": "493f1e972fb9578d869101e201af1fbc3a33701daf240addd88451e7e6776300"
+      },
+      "linked": {
+        "calls": 7,
+        "links": 0,
+        "wrong": 0,
+        "unverified": 0,
+        "moved_match": 0,
+        "file_hit": 0,
+        "span_hit": 0,
+        "hits": 0,
+        "needed": 470,
+        "returned": 45,
+        "tokens": 436,
+        "request_tokens": 5124,
+        "reply_tokens": 2347,
+        "result_bytes": 9022,
+        "metadata_tokens": 307,
+        "statuses": {
+          "ambiguous": 2,
+          "source_mismatch": 2,
+          "unavailable": 3
+        },
+        "context_sha": "493f1e972fb9578d869101e201af1fbc3a33701daf240addd88451e7e6776300"
+      }
+    }
+  }
+}

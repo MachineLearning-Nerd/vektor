@@ -155,12 +155,7 @@ impl Request {
                         if qualified_name.len() > 256 {
                             return None;
                         }
-                        let span = node
-                            .parent()
-                            .filter(|p| p.kind() == "decorated_definition")
-                            .unwrap_or(node);
-                        let start = span.start_position().row + 1;
-                        let end = end_line(node)?;
+                        let (start, end) = declaration_range(node)?;
                         let lines = format!("{start}-{end}");
                         let handle =
                             hash_content(&format!("{snapshot}\0{qualified_name}\0{kind}\0{lines}"));
@@ -211,6 +206,14 @@ fn declaration_kind(node: Node<'_>) -> Option<&'static str> {
     }
 }
 
+pub(super) fn declaration_range(node: Node<'_>) -> Option<(usize, usize)> {
+    let span = node
+        .parent()
+        .filter(|p| p.kind() == "decorated_definition")
+        .unwrap_or(node);
+    Some((span.start_position().row + 1, end_line(node)?))
+}
+
 // A trailing standalone comment can be inside a Tree-sitter block but is not a statement.
 fn end_line(mut node: Node<'_>) -> Option<usize> {
     while node.child_count() > 0 {
@@ -237,7 +240,7 @@ fn same_version(a: &Metadata, b: &Metadata) -> bool {
         && a.modified().is_ok_and(|m| b.modified().ok() == Some(m))
 }
 
-fn read_source(root: &Path, file: &str, config: &Config) -> Option<String> {
+pub(super) fn read_source(root: &Path, file: &str, config: &Config) -> Option<String> {
     let detector = SecretDetector::new();
     let path = root.join(file);
     if detector.should_skip_file(file)

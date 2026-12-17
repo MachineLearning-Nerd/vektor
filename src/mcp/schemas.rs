@@ -31,6 +31,7 @@ pub fn tools() -> Vec<Tool> {
                 ("token_budget", json!({"type":"integer","minimum":1,"maximum":32000,"default":8000})),
                 ("max_files", json!({"type":"integer","minimum":1,"maximum":16,"default":10})),
                 ("include_docs", json!({"type":"boolean","default":true})),
+                ("resolve_calls", json!({"type":"boolean","default":false,"description":"Try to append a complete static Python import-to-declaration path without displacing existing evidence. Not runtime dispatch."})),
             ], ["path","error_text"]),
         ).with_title("Get context for a pytest failure"),
         Tool::new(

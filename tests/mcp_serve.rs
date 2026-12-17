@@ -203,6 +203,52 @@ fn mcp_stdio_initialize_list_and_call() {
         result["context"][0]["content"],
         "    def save(self): return 1"
     );
+    assert_tool_schema_property(tools, "get_context_for_error", "resolve_calls");
+    std::fs::write(&source, "from bill import charge as pay\npay(2)\n").unwrap();
+    std::fs::write(
+        project.path().join("bill.py"),
+        "def charge(n): return n + 1\n",
+    )
+    .unwrap();
+    let trace = "app.py:2\nE PRIVATE_SENTINEL";
+    send(
+        &mut stdin,
+        json!({
+            "jsonrpc": "2.0", "id": 8, "method": "tools/call",
+            "params": {"name":"get_context_for_error", "arguments":{
+                "path":project.path(), "error_text":trace, "resolve_calls":true
+            }}
+        }),
+    );
+    let response = read_response(&line_rx, "linked traceback");
+    let result = &response["result"]["structuredContent"];
+    assert_eq!(result["metadata"]["call_resolution"], "linked");
+    assert_eq!(result["metadata"]["call_path"][2]["file"], "bill.py");
+    assert!(!response.to_string().contains("PRIVATE_SENTINEL"));
+
+    let mut cli = Command::new(env!("CARGO_BIN_EXE_vektor"))
+        .arg("explain")
+        .arg(project.path())
+        .env("HOME", fake_home.path())
+        .env("USERPROFILE", fake_home.path())
+        .env("VEKTOR_LOG", "trace")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    cli.stdin
+        .take()
+        .unwrap()
+        .write_all(trace.as_bytes())
+        .unwrap();
+    let output = cli.wait_with_output().unwrap();
+    assert!(output.status.success());
+    assert!(!String::from_utf8_lossy(&output.stderr).contains("PRIVATE_SENTINEL"));
+    assert_eq!(
+        serde_json::from_slice::<Value>(&output.stdout).unwrap(),
+        *result
+    );
     drop(stdin);
     wait_or_kill(&mut child);
     reader_handle.join().expect("stdout reader join");
