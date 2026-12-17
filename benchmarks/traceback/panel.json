@@ -1,0 +1,322 @@
+[
+  {
+    "split": "reserve",
+    "id": "astropy__astropy-13417",
+    "repo": "astropy/astropy",
+    "commit": "7539d76ceae146f930d4473107d9940d2fc0b74f",
+    "pair": 0,
+    "method": true
+  },
+  {
+    "split": "reserve",
+    "id": "astropy__astropy-14182",
+    "repo": "astropy/astropy",
+    "commit": "a5917978be39d13cd90b517e1de4e7a539ffaa48",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "astropy__astropy-14213",
+    "repo": "astropy/astropy",
+    "commit": "a5ccc9522ca139df7a7cf4e2e506ffd288e55620",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "django__django-10390",
+    "repo": "django/django",
+    "commit": "4c086d7da4c5cf23935a5340dbb9a8d6835cf7cc",
+    "pair": 0,
+    "method": true
+  },
+  {
+    "split": "dev",
+    "id": "django__django-11356",
+    "repo": "django/django",
+    "commit": "330638b89f14e1fb06e9d313ccc9768ae167c53f",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "django__django-12396",
+    "repo": "django/django",
+    "commit": "9cc743d0c82e019306d80eb8a83f86f8c6244610",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "django__django-12407",
+    "repo": "django/django",
+    "commit": "86908785076b2bbc31b908781da6b6ad1779b18b",
+    "pair": 2,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "django__django-14779",
+    "repo": "django/django",
+    "commit": "231de683d86374c2b74da2185efc6ddfb5eb3341",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "django__django-15044",
+    "repo": "django/django",
+    "commit": "1f9874d4ca3e7376036646aedf6ac3060f22fd69",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "django__django-16002",
+    "repo": "django/django",
+    "commit": "806e9e2d0dcf8f58e376fb7e2a8b9771e2a9ce16",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "django__django-16816",
+    "repo": "django/django",
+    "commit": "191f6a9a4586b5e5f79f4f42f190e7ad4bbacc84",
+    "pair": 13,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "django__django-16888",
+    "repo": "django/django",
+    "commit": "eb9df03a43f34c44131ec3a295643327b8a68bb4",
+    "pair": 4,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "matplotlib__matplotlib-20788",
+    "repo": "matplotlib/matplotlib",
+    "commit": "89645b86300a82ea769a80929d61a14afea13759",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "matplotlib__matplotlib-21481",
+    "repo": "matplotlib/matplotlib",
+    "commit": "d448de31b7deaec8310caaf8bba787e097bf9211",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "matplotlib__matplotlib-22945",
+    "repo": "matplotlib/matplotlib",
+    "commit": "89b21b517df0b2a9c378913bae8e1f184988b554",
+    "pair": 6,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "matplotlib__matplotlib-24026",
+    "repo": "matplotlib/matplotlib",
+    "commit": "14c96b510ebeba40f573e512299b1976f35b620e",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "psf__requests-1537",
+    "repo": "psf/requests",
+    "commit": "d8268fb7b44da7b8aa225eb1ca6fbdb4f9dc2457",
+    "pair": 2,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "psf__requests-1713",
+    "repo": "psf/requests",
+    "commit": "340b2459031feb421d678c3c75865c3b11c07938",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "psf__requests-1724",
+    "repo": "psf/requests",
+    "commit": "1ba83c47ce7b177efe90d5f51f7760680f72eda0",
+    "pair": 0,
+    "method": true
+  },
+  {
+    "split": "dev",
+    "id": "pydata__xarray-3338",
+    "repo": "pydata/xarray",
+    "commit": "3f0049ffc51e4c709256cf174c435f741370148d",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "pydata__xarray-6882",
+    "repo": "pydata/xarray",
+    "commit": "3c8ce0f4f6fd287bcd1bc3783d51d4ce5a6bc55d",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "dev",
+    "id": "pylint-dev__pylint-4421",
+    "repo": "pylint-dev/pylint",
+    "commit": "24b5159e00b8a380c1776dab6ce096df7bad79b1",
+    "pair": 0,
+    "method": true
+  },
+  {
+    "split": "dev",
+    "id": "pylint-dev__pylint-6506",
+    "repo": "pylint-dev/pylint",
+    "commit": "0a4204fd7555cfedd43f43017c94d24ef48244a5",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "pytest-dev__pytest-11143",
+    "repo": "pytest-dev/pytest",
+    "commit": "6995257cf470d2143ad1683824962de4071c0eb7",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "pytest-dev__pytest-5631",
+    "repo": "pytest-dev/pytest",
+    "commit": "cb828ebe70b4fa35cd5f9a7ee024272237eab351",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "pytest-dev__pytest-7205",
+    "repo": "pytest-dev/pytest",
+    "commit": "5e7f1ab4bf58e473e5d7f878eb2b499d7deabd29",
+    "pair": 0,
+    "method": true
+  },
+  {
+    "split": "reserve",
+    "id": "scikit-learn__scikit-learn-26242",
+    "repo": "scikit-learn/scikit-learn",
+    "commit": "b747bacfa1d706bf3c52680566590bfaf0d74363",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "scikit-learn__scikit-learn-8554",
+    "repo": "scikit-learn/scikit-learn",
+    "commit": "a320c085b75b8d18b3d10e7283a5e7695806bc1a",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sphinx-doc__sphinx-7859",
+    "repo": "sphinx-doc/sphinx",
+    "commit": "da395b413245e8001f576e547614dc6baa7d5575",
+    "pair": 2,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-13877",
+    "repo": "sympy/sympy",
+    "commit": "1659712001810f5fc563a443949f8e3bb38af4bd",
+    "pair": 2,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-14817",
+    "repo": "sympy/sympy",
+    "commit": "0dbdc0ea83d339936da175f8c3a97d0d6bafb9f8",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-15523",
+    "repo": "sympy/sympy",
+    "commit": "61e5c20c02328815270ddda385f0108a2b40d24d",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-17139",
+    "repo": "sympy/sympy",
+    "commit": "1d3327b8e90a186df6972991963a5ae87053259d",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-17318",
+    "repo": "sympy/sympy",
+    "commit": "d4e0231b08147337745dcf601e62de7eefe2fb2d",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-18057",
+    "repo": "sympy/sympy",
+    "commit": "62000f37b8821573ba00280524ffb4ac4a380875",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-18630",
+    "repo": "sympy/sympy",
+    "commit": "44664d9f625a1c68bc492006cfe1012cb0b49ee4",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-20428",
+    "repo": "sympy/sympy",
+    "commit": "c0e85160406f9bf2bcaa2992138587668a1cd0bc",
+    "pair": 1,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-20438",
+    "repo": "sympy/sympy",
+    "commit": "33b47e4bd60e2302e42616141e76285038b724d6",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-23021",
+    "repo": "sympy/sympy",
+    "commit": "706ab9045effd9886fcf3efd670644a592931b86",
+    "pair": 0,
+    "method": false
+  },
+  {
+    "split": "reserve",
+    "id": "sympy__sympy-23141",
+    "repo": "sympy/sympy",
+    "commit": "0bc2587aef09ab150bd408b7cd9e08baf7b5fd9c",
+    "pair": 0,
+    "method": false
+  }
+]

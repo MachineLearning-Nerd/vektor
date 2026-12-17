@@ -41,6 +41,18 @@ pub enum Command {
     /// Index a codebase for later search and context assembly
     Index(IndexArgs),
 
+    /// Read a Python traceback from stdin; print current cited context as JSON
+    Explain {
+        /// Project root for relative file paths
+        path: PathBuf,
+        #[arg(long)]
+        token_budget: Option<usize>,
+        #[arg(long)]
+        scope: Option<String>,
+        #[arg(long)]
+        max_files: Option<usize>,
+    },
+
     /// Start the MCP server for AI coding agents
     Serve(ServeArgs),
 
@@ -106,6 +118,28 @@ pub async fn run(cli: Cli) -> Result<()> {
                 "vektor index requested"
             );
             run_index(args, &config).await
+        }
+        Command::Explain {
+            path,
+            token_budget,
+            scope,
+            max_files,
+        } => {
+            use std::io::Read;
+            let mut text = String::new();
+            std::io::stdin().take(65537).read_to_string(&mut text)?;
+            let request = crate::context::failure::Request::explain(
+                path,
+                text,
+                token_budget,
+                scope,
+                max_files,
+            );
+            let output = request
+                .assemble(&config)
+                .map_err(|s| VektorError::Config(s.into()))?;
+            println!("{output}");
+            Ok(())
         }
         Command::Serve(args) => {
             let transport = args.transport.unwrap_or_else(|| config.server.mode.clone());

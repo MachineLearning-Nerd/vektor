@@ -1,4 +1,6 @@
 //! Resolve reported Python locations against current files, not historical index rows.
+mod calls;
+
 use std::{
     collections::{BTreeSet, HashMap, HashSet},
     fs::File,
@@ -28,6 +30,8 @@ pub(crate) struct Request {
     token_budget: Option<usize>,
     max_files: Option<usize>,
     include_docs: Option<bool>,
+    #[serde(default)]
+    resolve_calls: bool,
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Serialize)]
@@ -40,6 +44,10 @@ enum Source {
     InferredFixture,
     PytestConfig,
     TestDocumentation,
+    CallSite,
+    CallImport,
+    CallReexport,
+    CallDeclaration,
 }
 
 #[derive(Serialize)]
@@ -55,6 +63,24 @@ type Gaps = BTreeSet<&'static str>;
 type Response = Result<Value, &'static str>;
 
 impl Request {
+    pub(crate) fn explain(
+        path: PathBuf,
+        error_text: String,
+        token_budget: Option<usize>,
+        scope: Option<String>,
+        max_files: Option<usize>,
+    ) -> Self {
+        Self {
+            path,
+            error_text,
+            token_budget,
+            scope,
+            max_files,
+            include_docs: None,
+            resolve_calls: true,
+        }
+    }
+
     pub(crate) fn assemble(&self, config: &Config) -> Response {
         let budget = self.token_budget.unwrap_or(8000);
         let max_files = self.max_files.unwrap_or(10);
@@ -78,7 +104,7 @@ impl Request {
             .ok_or("path must be a project directory")?;
         let detector = SecretDetector::new();
         let mut gaps = Gaps::new();
-        let refs = parse(&self.error_text, &mut gaps);
+        let refs = parse(&self.error_text, &mut gaps, self.resolve_calls);
         let mut files = HashMap::new();
         let mut anchors = Vec::new();
         if !refs.is_empty() {
@@ -114,7 +140,7 @@ impl Request {
             };
             let mut inferred = Vec::new();
             let mut mismatched = HashSet::new();
-            for reference in refs {
+            for reference in &refs {
                 let file = reference.file;
                 if mismatched.contains(file) {
                     continue;
@@ -181,7 +207,10 @@ impl Request {
                 }
             }
         }
-        pack(&files, anchors, budget, max_files, gaps)
+        let route = self
+            .resolve_calls
+            .then(|| calls::resolve(self, &root, config, &refs, &files, &gaps));
+        pack(&files, anchors, budget, max_files, gaps, route)
     }
 }
 
@@ -189,6 +218,7 @@ impl Request {
 struct Reference<'a> {
     file: &'a str,
     target: Target<'a>,
+    caller: Option<&'a str>,
     source: Source,
 }
 
@@ -198,7 +228,7 @@ enum Target<'a> {
     Test(&'a str),
 }
 
-fn parse<'a>(text: &'a str, gaps: &mut Gaps) -> Vec<Reference<'a>> {
+fn parse<'a>(text: &'a str, gaps: &mut Gaps, with_caller: bool) -> Vec<Reference<'a>> {
     static FRAME: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
         r#"^(?:File "([^"]+\.py)", line ([0-9]+)(?:, in .*)?|([A-Za-z0-9_./-]+\.py):([0-9]+)(?::.*)?)$"#
@@ -226,18 +256,31 @@ fn parse<'a>(text: &'a str, gaps: &mut Gaps) -> Vec<Reference<'a>> {
             }
             let expected = lines
                 .peek()
-                .filter(|l| (traceback || s.contains(": in ")) && l.starts_with("    "))
-                .map(|l| l.trim())
+                .filter(|_| traceback || s.contains(": in "))
+                .and_then(|l| {
+                    if with_caller && let Some(witness) = l.trim_start().strip_prefix('>') {
+                        return Some(witness.trim());
+                    }
+                    l.starts_with("    ").then(|| l.trim())
+                })
                 .filter(|l| !l.is_empty() && !l.starts_with(['^', '~']) && !l.starts_with("E "));
             Reference {
                 file: m.get(idx).unwrap().as_str(),
                 target: Target::Line(line, expected),
+                caller: if with_caller {
+                    m.get(idx + 1).and_then(|n| {
+                        s[n.end()..].strip_prefix(if traceback { ", in " } else { ": in " })
+                    })
+                } else {
+                    None
+                },
                 source: Source::ReportedFrame,
             }
         } else if let Some(m) = TEST.captures(s) {
             Reference {
                 file: m.get(2).unwrap().as_str(),
                 target: Target::Test(m.get(3).unwrap().as_str()),
+                caller: None,
                 source: if m.get(1).is_some() {
                     Source::FailedTest
                 } else {
@@ -400,6 +443,7 @@ fn pack(
     budget: usize,
     max_files: usize,
     mut gaps: Gaps,
+    route: Option<calls::Route>,
 ) -> Response {
     let mut context = Vec::new();
     let mut selected = HashSet::new();
@@ -468,11 +512,17 @@ fn pack(
             context[i].lines = format!("{anchor}-{anchor}");
         }
     }
-    Ok(json!({"context":context,"metadata":{
+    let mut metadata = json!({
         "source":"current_workspace", "revision_verified":false,
         "token_budget":budget,"tokens_used":tokens(&context)?, "files_included":selected.len(),
         "missing_context_warnings":gaps
-    }}))
+    });
+    if let Some(route) = route {
+        let status =
+            route.and_then(|r| calls::append(r, &mut context, &mut metadata, max_files, budget));
+        metadata["call_resolution"] = json!(status.err().unwrap_or("linked"));
+    }
+    Ok(json!({"context":context, "metadata":metadata}))
 }
 
 #[cfg(test)]
@@ -488,6 +538,7 @@ mod tests {
             token_budget: None,
             max_files: None,
             include_docs: None,
+            resolve_calls: false,
         }
     }
 

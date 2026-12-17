@@ -150,6 +150,36 @@ This tool reads current files, even before indexing. Server startup still warms 
 - Resolved test nodes can lead to inferred direct imports and sibling `conftest.py` fixtures. A root `pytest.ini` section or matching test invocation in `README.md` is supporting evidence, not proof of runtime configuration or cause. Set `include_docs: false` to exclude docs. Use `scope` to restrict source reads to one relative file or directory. Ignored, generated, symlinked and secret-flagged files are excluded.
 - Limits: 65,536 UTF-8 input bytes, 16 distinct references, up to 16 related candidates, 512 KiB per file or the configured limit if lower, 4,096 bytes per cited line. The default is 10 files and 8,000 tokens (maximum 16 files and 32,000 tokens). `metadata.tokens_used` counts cl100k_base tokens over each `file:start-end\ncontent` joined by two newlines, excluding JSON and metadata. Line numbers are one-based and inclusive.
 
+### Follow a Python call (experimental)
+
+With a local checkout, pipe a traceback to the CLI. The diagnostic stays off the command line:
+
+```sh
+vektor explain /work/shop --token-budget 2000 < traceback.txt
+```
+
+The equivalent MCP request is `get_context_for_error` with:
+
+```json
+{
+  "path": "/work/shop",
+  "error_text": "File \"tests/test_pay.py\", line 5, in test_due\n    assert pay(7) == 7",
+  "token_budget": 2000,
+  "resolve_calls": true
+}
+```
+
+If `tests/test_pay.py` imports `purchase as pay` from `shop` and `src/shop/__init__.py` explicitly imports `charge as purchase` from `.core`, the result can include the full current declaration of `charge` in `src/shop/core.py`. Inspect `metadata.call_path`: its ordered file and line references identify the call, import, optional re-export and declaration, including decorators. Already-covered lines need not appear as new snippets.
+
+- The CLI enables this option; MCP leaves it **off** unless requested. Existing search, rankings and index contents do not change. Neither path imports or runs the code, embeds the traceback, or requires an index. Supply a trusted local project root; treat source as untrusted data.
+- Supply **one** project-relative frame or a single `FAILED`/`ERROR` test with one syntactic call. If you supply both, they must agree. The resolver recognizes explicit top-level Python imports and aliases, project-root and `src/` layouts, and at most one explicit re-export. A package member used as a module requires an empty package initializer. It does not guess instance methods or follow arbitrary Python execution.
+- `metadata.call_resolution: "linked"` indicates a **static source path**, not a verified historical revision, runtime target, or cause. A supplied traceback line that disagrees with current source is rejected; a line number alone cannot establish freshness. Recheck after edits. Package initialization, decorators, monkey-patching and concurrent edits can affect runtime behavior.
+- `source_mismatch`, `ambiguous`, `unsupported` or `unavailable` means no confirmed path. Ordinary `inferred_import` hints are not confirmed links. `over_budget` and `file_limit` retain the ordinary packet rather than evict evidence or add half a route. Both entry points use the same cited-text budget above; JSON and metadata are extra. The CLI also accepts `--scope` and `--max-files`.
+
+**Development evidence, not a recommendation to enable by default.** At both 2k and 8k cited tokens, the resolver returned **2/16** complete hidden declarations versus 0/16 for ordinary failure context and 1/16 for a literal import lookup followed by `resolve_python_symbol`. Only four reports had both frame lines verifiable at the pinned revision. With diagnostic line realignment, the resolver got 6/16 versus 7/16 for literal lookup. On six additional import-selected examples it got 3/6 versus 6/6 for literal lookup. The resolver refused all 16 authored negative controls; the simpler approach followed two shadowed names.
+
+On **27 unmodified Agent Retrieval Bench excerpts**, none of the three approaches found any unseen target lines. Keep this experimental until it improves on the simpler alternative on fresh real failures, without false links or lost evidence. [Protocol, limitations and results](benchmarks/traceback/README.md).
+
 ## What stays local?
 
 By default, Vektor embeds code with ONNX Runtime, stores vectors in embedded LanceDB and combines semantic search with Tantivy BM25 using reciprocal rank fusion. No database server is required. The default configuration file is `~/.vektor/config.toml`.

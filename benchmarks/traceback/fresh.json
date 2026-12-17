@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pydata__xarray-6889",
+    "repo": "pydata/xarray",
+    "commit": "790a444b11c244fd2d33e2d2484a590f8fc000ff",
+    "k": 44,
+    "input_sha": "1fadd571f5d8e799d07c248c0aefdf77d11d2858896ef1b0fcc6e7603cef6669",
+    "module": "xarray/core/merge",
+    "symbol": "merge_data_and_coords",
+    "caller_sha": "e1e605f7309aa4599449d408b0cb297693c5993829bdb4dd95636bc96bb06344"
+  },
+  {
+    "id": "django__django-15525",
+    "repo": "django/django",
+    "commit": "fbacaa58ffc5a62456ee68b90efa13957f761ce4",
+    "k": 19,
+    "input_sha": "4c23cdc5acc27fe9dff1e3f44f78485566ba2d4cc1f41add7b783ae2dd74823b",
+    "module": "django/core/serializers/python",
+    "symbol": "Deserializer",
+    "caller_sha": "18af5296a8f570279055953e8e46a04c2fe146cbe07f690199d12c781711a67f"
+  },
+  {
+    "id": "django__django-13354",
+    "repo": "django/django",
+    "commit": "225261b70136fa90e63b6cf4ea10341e793d7341",
+    "k": 56,
+    "input_sha": "4f25047c235788b9db7b5d558f677b267d5e4e644d846d04788a320b7d5ec7b5",
+    "module": "django/db/migrations/exceptions",
+    "symbol": "InvalidBasesError",
+    "caller_sha": "65398d0931b801ef9dd690ef0133762b785411e0a77e1eb78591395693d97f26"
+  },
+  {
+    "id": "django__django-16757",
+    "repo": "django/django",
+    "commit": "83c9765f45e4622e4a5af3adcd92263a28b13624",
+    "k": 134,
+    "input_sha": "67241249b420e647e41a1ad79028e416d2060e5ab59fb17329a97f56841ca03a",
+    "module": "django/contrib/admin/utils",
+    "symbol": "lookup_field",
+    "caller_sha": "ba1934638b7832e01cef02030b950edf20d0b07309fb67fc41e91d70b871a7d2"
+  },
+  {
+    "id": "django__django-16938",
+    "repo": "django/django",
+    "commit": "1136aa5005f0ae70fea12796b7e37d6f027b9263",
+    "k": 62,
+    "input_sha": "3bb9b07e0b1a62eba0366208a56b763890301130662f0e0b7872b3061b5e0321",
+    "module": "django/core/exceptions",
+    "symbol": "FieldError",
+    "caller_sha": "7a3a4320e1df4f9cac9fbbdde6947215496041c821fffd0f66649679c0cf2a9d"
+  },
+  {
+    "id": "pydata__xarray-3976",
+    "repo": "pydata/xarray",
+    "commit": "2c77eb531b6689f9f1d2adbde0d8bf852f1f7362",
+    "k": 36,
+    "input_sha": "741df7a3d769b54e6ea6b4b760b524fec9bd72f7437c684fbe39ce0b128e2fd4",
+    "module": "xarray/core/merge",
+    "symbol": "merge_coordinates_without_align",
+    "caller_sha": "b716b32de8f61433555d999321e3dba470ba789d7432a762e242d06cd27fa9e4"
+  }
+]
