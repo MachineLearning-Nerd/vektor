@@ -152,7 +152,7 @@ This tool reads current files, even before indexing. Server startup still warms 
 
 By default, Vektor embeds code with ONNX Runtime, stores vectors in embedded LanceDB and combines semantic search with Tantivy BM25 using reciprocal rank fusion. No database server is required. The default configuration file is `~/.vektor/config.toml`.
 
-If you opt into a remote OpenAI-compatible embedding backend, it receives text for embedding. Your MCP client may also send retrieved snippets to its own model provider. Check both settings before indexing or querying private code.
+With the default `embedding.backend = "onnx"`, the MCP server won't switch to OpenAI-compatible embeddings because of a tool argument, a stored index or an API key. Use `search_code` in `keyword` mode to search an existing remote-model index locally. To opt into sending text for embedding, explicitly configure the server with `embedding.backend = "openai"` and restart it. Your MCP client may also send retrieved snippets to its own model provider. Check both settings before indexing or querying private code.
 
 ## Can the right file still miss the right lines?
 
