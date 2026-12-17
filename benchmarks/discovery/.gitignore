@@ -1,0 +1,8 @@
+/archives/
+/roots/
+/state/
+/codanna-index/
+/runs/
+/selection.json
+*.parquet
+__pycache__/
