@@ -190,6 +190,10 @@ The caps were equal, not the delivered lengths. Across all eight tasks the four 
 
 This is a retrieval pilot, not an official benchmark score or a coding-agent success rate. The default Jina model run was killed while indexing Requests; the cause was not confirmed. All reported results use BGE. [Reproduce the pilot](benchmarks/graph/README.md) · [Per-task packets and scores](benchmarks/graph/results.jsonl) · [64-candidate replay](benchmarks/graph/sensitivity64.jsonl)
 
+## Do declaration chunks help with natural-language questions?
+
+On six declaration questions over three small Rust, Go and Python repository slices, [PR #44](https://github.com/MachineLearning-Nerd/vektor/pull/44) recovered **27 vs 14 of 53** answer-bearing lines at a rendered 2k budget and **45 vs 20** at 8k. Ordinary questions stayed at 40/49 and 46/49 respectively. The change used **7.5% more chunks**. We held the default change: Vektor’s own Rust slice was flat at 2k, missing the predeclared three-repo gate, and both arms still trimmed whitespace from some excerpts. This is a small local BGE test, not an overall retrieval or agent success score. [Method, frozen questions, and full results](benchmarks/paired-declarations-20261217/README.md).
+
 ## Known issues / open decisions
 
 - **Crate name:** A rename is required before publishing to crates.io. See the [roadmap](VEKTOR_ROADMAP.md) and [release checklist](release-checklist-v0.4.0.md).
