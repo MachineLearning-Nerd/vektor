@@ -74,15 +74,14 @@ impl IndexStatusTracker {
             .unwrap_or(IndexPhase::Building)
     }
 
-    pub(crate) fn status_for_root(&self, root: &Path, config: &Config) -> IndexPhase {
+    pub(crate) async fn status_for_root(&self, root: &Path, config: &Config) -> IndexPhase {
         let project_key = project_key(root);
         if let Some(phase) = self.read_phases().get(&project_key).copied() {
             return phase;
         }
 
-        let phase = phase_from_disk(root, config);
-        self.write_phases().insert(project_key, phase);
-        phase
+        let phase = phase_from_disk(root, config).await;
+        *self.write_phases().entry(project_key).or_insert(phase)
     }
 
     fn read_phases(&self) -> RwLockReadGuard<'_, HashMap<String, IndexPhase>> {
@@ -104,24 +103,21 @@ pub(crate) fn project_key(root: &Path) -> String {
     hash_content(&root.to_string_lossy())
 }
 
-pub(crate) fn phase_from_disk(root: &Path, config: &Config) -> IndexPhase {
-    let text_searchable = TextIndex::open_readonly(root, config)
-        .map(|index| index.is_searchable())
-        .unwrap_or(false);
-    if !text_searchable {
+pub(crate) async fn phase_from_disk(root: &Path, config: &Config) -> IndexPhase {
+    let Ok(index) = TextIndex::open_readonly(root, config) else {
         return IndexPhase::Building;
-    }
-
-    let vector_full = VectorStore::load_meta(root, config)
-        .ok()
-        .flatten()
-        .and_then(|meta| meta.last_full_index_at)
-        .is_some();
-    if vector_full {
+    };
+    if index.is_ready() && has_full_store(root, config).await {
         IndexPhase::Full
     } else {
         IndexPhase::Partial
     }
+}
+
+pub(crate) async fn has_full_store(root: &Path, config: &Config) -> bool {
+    VectorStore::open_existing(root, config)
+        .await
+        .is_ok_and(|store| store.meta().last_full_index_at.is_some())
 }
 
 #[cfg(test)]
@@ -181,6 +177,10 @@ mod tests {
 
         let full_repo = tempdir.path().join("full");
         std::fs::create_dir_all(full_repo.join("src")).expect("mkdir full");
+        let mut store = VectorStore::new(&full_repo, &config, 4, "test-model")
+            .await
+            .expect("vector store");
+        crate::state::HashStore::open(&full_repo, &config).unwrap();
         let mut text_index = TextIndex::new(&full_repo, &config).expect("text index");
         let chunk = Chunk::new(
             "pub fn fullseedneedle() -> bool { true }\n".to_string(),
@@ -193,9 +193,7 @@ mod tests {
         );
         text_index.add_chunks(&[chunk]).expect("add chunk");
         text_index.commit().expect("commit ready");
-        let mut store = VectorStore::new(&full_repo, &config, 4, "test-model")
-            .await
-            .expect("vector store");
+
         store
             .mark_full_index_completed(1_700_000_000)
             .expect("mark full");
@@ -203,15 +201,17 @@ mod tests {
         let tracker = IndexStatusTracker::default();
 
         assert_eq!(
-            tracker.status_for_root(tempdir.path().join("missing").as_path(), &config),
+            tracker
+                .status_for_root(tempdir.path().join("missing").as_path(), &config)
+                .await,
             IndexPhase::Building
         );
         assert_eq!(
-            tracker.status_for_root(&partial_repo, &config),
+            tracker.status_for_root(&partial_repo, &config).await,
             IndexPhase::Partial
         );
         assert_eq!(
-            tracker.status_for_root(&full_repo, &config),
+            tracker.status_for_root(&full_repo, &config).await,
             IndexPhase::Full
         );
     }

@@ -40,7 +40,8 @@ use serde::{Deserialize, Serialize};
 use crate::{
     config::Config,
     error::{Result, VektorError},
-    state::project_data_dir,
+    state::{HashStore, project_data_dir},
+    text_index::TextIndex,
 };
 
 /// Name of the chunks table inside the LanceDB connection.
@@ -92,7 +93,36 @@ pub struct StoreMeta {
     pub chunks_deleted_since: u64,
 }
 
+fn rebuild_error(dir: &Path, reason: impl std::fmt::Display) -> VektorError {
+    VektorError::Storage(format!(
+        "{reason}; re-index required. Stop Vektor, move the entire project index directory {} to a new backup location outside the checkout, then run `vektor index` on the project root.",
+        dir.display()
+    ))
+}
+
 impl StoreMeta {
+    pub(crate) fn check_model(&self, dir: &Path, dim: usize, model_name: &str) -> Result<()> {
+        if self.embedding_dim != dim {
+            return Err(rebuild_error(
+                dir,
+                format!(
+                    "embedding dimension changed ({} -> {dim})",
+                    self.embedding_dim
+                ),
+            ));
+        }
+        if self.model_name != model_name {
+            return Err(rebuild_error(
+                dir,
+                format!(
+                    "embedding model changed ({} -> {model_name})",
+                    self.model_name
+                ),
+            ));
+        }
+        Ok(())
+    }
+
     pub(crate) fn legacy_pooling_warning(
         &self,
         root: &Path,
@@ -222,41 +252,13 @@ impl VectorStore {
         let project_dir = project_data_dir(project_root, config)?;
         let lance_dir = project_dir.join(LANCE_SUBDIR);
         let meta_path = project_dir.join(META_FILE);
+        if let Some(store) = Self::open_for_index(project_root, config).await? {
+            store.meta.check_model(&project_dir, dim, model_name)?;
+            return Ok(store);
+        }
+
         fs::create_dir_all(&lance_dir)?;
-
-        // Reconcile metadata before touching LanceDB so a dim/model mismatch
-        // fails fast with a clear message (no partial table mutation).
-        let meta = match StoreMeta::load(&meta_path)? {
-            Some(existing) => {
-                if existing.embedding_dim != dim {
-                    return Err(VektorError::Storage(format!(
-                        "embedding dimension changed ({} -> {}); re-index required: \
-                         delete {} and run `vektor index` again",
-                        existing.embedding_dim,
-                        dim,
-                        lance_dir.display(),
-                    )));
-                }
-                if existing.model_name != model_name {
-                    return Err(VektorError::Storage(format!(
-                        "embedding model changed ({} -> {}); re-index required: \
-                         delete {} and run `vektor index` again",
-                        existing.model_name,
-                        model_name,
-                        lance_dir.display(),
-                    )));
-                }
-                existing
-            }
-            None if lance_dir.read_dir()?.next().is_some() => {
-                return Err(VektorError::Storage(format!(
-                    "missing embedding metadata for an existing vector store; move the project index directory {} to a new backup location and re-index",
-                    project_dir.display()
-                )));
-            }
-            None => StoreMeta::fresh(model_name, dim),
-        };
-
+        let meta = StoreMeta::fresh(model_name, dim);
         let lance_uri = lance_dir.to_str().ok_or_else(|| {
             VektorError::Storage(format!("non-UTF-8 lance path: {}", lance_dir.display()))
         })?;
@@ -265,21 +267,10 @@ impl VectorStore {
             .await
             .map_err(|e| VektorError::Storage(e.to_string()))?;
 
-        let table_names = conn
-            .table_names()
+        conn.create_empty_table(CHUNKS_TABLE, chunks_schema(dim))
             .execute()
             .await
             .map_err(|e| VektorError::Storage(e.to_string()))?;
-
-        if !table_names.iter().any(|name| name == CHUNKS_TABLE) {
-            let schema = chunks_schema(dim);
-            conn.create_empty_table(CHUNKS_TABLE, schema)
-                .execute()
-                .await
-                .map_err(|e| VektorError::Storage(e.to_string()))?;
-        }
-
-        // Persist (or refresh) metadata last, once the table exists.
         meta.save(&meta_path)?;
 
         Ok(Self {
@@ -290,6 +281,30 @@ impl VectorStore {
         })
     }
 
+    /// Only an uninitialized index may create a table. A shallow preview can
+    /// already have a text index and an empty hash database at first use.
+    pub(crate) async fn open_for_index(root: &Path, config: &Config) -> Result<Option<Self>> {
+        let dir = project_data_dir(root, config)?;
+        if Self::load_meta(root, config)?.is_some() {
+            return Self::open_existing(root, config).await.map(Some);
+        }
+        let lance = dir.join(LANCE_SUBDIR);
+        if (lance.try_exists()? && lance.read_dir()?.next().transpose()?.is_some())
+            || TextIndex::open_readonly(root, config).is_ok_and(|index| index.is_ready())
+            || (HashStore::open_readonly(root, config)?
+                .map(|s| s.tracked_count())
+                .transpose()?
+                .unwrap_or(0)
+                > 0)
+        {
+            return Err(rebuild_error(
+                &dir,
+                "missing embedding metadata for an existing index",
+            ));
+        }
+        Ok(None)
+    }
+
     /// Open an existing project-scoped vector store without requiring a live
     /// embedder. Keyword-only search uses this path because it needs stored chunk
     /// content for hydration, but it does not embed the query.
@@ -297,13 +312,23 @@ impl VectorStore {
         let project_dir = project_data_dir(project_root, config)?;
         let lance_dir = project_dir.join(LANCE_SUBDIR);
         let meta_path = project_dir.join(META_FILE);
-        let meta = StoreMeta::load(&meta_path)?.ok_or_else(|| {
+        let meta = Self::load_meta(project_root, config)?.ok_or_else(|| {
             VektorError::Storage(format!(
                 "vector-store metadata not found at {}; run `vektor index` first",
                 meta_path.display()
             ))
         })?;
 
+        // connect() can create the directory. An absent store must stay absent.
+        if !lance_dir.is_dir() {
+            return Err(rebuild_error(
+                &project_dir,
+                "missing Lance directory for the chunks table",
+            ));
+        }
+        if meta.last_full_index_at.is_some() && !project_dir.join("state.db").is_file() {
+            return Err(rebuild_error(&project_dir, "missing index state.db"));
+        }
         let lance_uri = lance_dir.to_str().ok_or_else(|| {
             VektorError::Storage(format!("non-UTF-8 lance path: {}", lance_dir.display()))
         })?;
@@ -311,18 +336,10 @@ impl VectorStore {
             .execute()
             .await
             .map_err(|e| VektorError::Storage(e.to_string()))?;
-
-        let table_names = conn
-            .table_names()
+        conn.open_table(CHUNKS_TABLE)
             .execute()
             .await
-            .map_err(|e| VektorError::Storage(e.to_string()))?;
-        if !table_names.iter().any(|name| name == CHUNKS_TABLE) {
-            return Err(VektorError::Storage(format!(
-                "chunks table not found in {}; run `vektor index` first",
-                lance_dir.display()
-            )));
-        }
+            .map_err(|e| rebuild_error(&project_dir, format!("cannot open chunks table: {e}")))?;
 
         Ok(Self {
             conn,
@@ -339,32 +356,19 @@ impl VectorStore {
         model_name: &str,
     ) -> Result<Self> {
         let store = Self::open_existing(project_root, config).await?;
-        if store.meta.embedding_dim != dim {
-            return Err(VektorError::Storage(format!(
-                "embedding dimension changed ({} -> {}); re-index required: \
-                 delete {} and run `vektor index` again",
-                store.meta.embedding_dim,
-                dim,
-                store.lance_dir.display(),
-            )));
-        }
-        if store.meta.model_name != model_name {
-            return Err(VektorError::Storage(format!(
-                "embedding model changed ({} -> {}); re-index required: \
-                 delete {} and run `vektor index` again",
-                store.meta.model_name,
-                model_name,
-                store.lance_dir.display(),
-            )));
-        }
-
+        store
+            .meta
+            .check_model(&project_data_dir(project_root, config)?, dim, model_name)?;
         Ok(store)
     }
 
     /// Load persisted vector-store metadata without opening LanceDB.
     pub(crate) fn load_meta(project_root: &Path, config: &Config) -> Result<Option<StoreMeta>> {
         let project_dir = project_data_dir(project_root, config)?;
-        StoreMeta::load(&project_dir.join(META_FILE))
+        StoreMeta::load(&project_dir.join(META_FILE)).map_err(|e| match e {
+            VektorError::Storage(reason) => rebuild_error(&project_dir, reason),
+            other => other,
+        })
     }
 
     /// Persisted metadata for this store.

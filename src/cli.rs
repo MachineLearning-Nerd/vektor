@@ -180,9 +180,8 @@ async fn run_index(args: IndexArgs, config: &Config) -> Result<()> {
 /// Shared async index core used by BOTH the `vektor index` CLI and the
 /// `index_codebase` MCP handler.
 ///
-/// It builds the embedder ONCE ([`build_embedder`]) and the [`VectorStore`] ONCE
-/// (sized to the embedder's `dim`/`name`), then delegates to
-/// [`index_path_with_embedder`], which owns the per-file orchestration loop. The
+/// Open or create the vector store and resolve the embedder at most once.
+/// [`index_path_with_embedder_source`] owns the per-file orchestration loop. The
 /// two entry points are thin wrappers: the CLI prints the returned [`IndexStats`]
 /// as a human summary, the MCP handler serializes them to JSON. There is no
 /// duplicated indexing loop.
@@ -195,6 +194,7 @@ pub(crate) async fn index_path(path: &Path, config: &Config, force: bool) -> Res
     let lease = IndexLease::acquire(&path, config)?;
     index_path_with_options(
         &lease,
+        lease.open_store(config).await?,
         &path,
         config,
         IndexOptions {
@@ -230,19 +230,23 @@ impl IndexLease {
             .open(dir.join("index.lock"))?;
         file.try_lock()
             .map_err(|e| VektorError::State(format!("cannot lock project for indexing: {e}")))?;
-        // Both CLI and MCP must reject old vectors before a shallow write,
-        // a Pending mark, or an unchanged scan that never builds an embedder.
-        if let Some(meta) = VectorStore::load_meta(&root, config)?
-            && let Some(warning) = meta.legacy_pooling_warning(&root, config)?
+        Ok(Self { _file: file, root })
+    }
+
+    pub(crate) async fn open_store(&self, config: &Config) -> Result<Option<VectorStore>> {
+        let store = VectorStore::open_for_index(&self.root, config).await?;
+        if let Some(store) = &store
+            && let Some(warning) = store.meta().legacy_pooling_warning(&self.root, config)?
         {
             return Err(VektorError::Storage(warning));
         }
-        Ok(Self { _file: file, root })
+        Ok(store)
     }
 }
 
 pub(crate) async fn index_path_with_options(
     lease: &IndexLease,
+    store: Option<VectorStore>,
     path: &Path,
     config: &Config,
     options: IndexOptions,
@@ -254,83 +258,42 @@ pub(crate) async fn index_path_with_options(
         ));
     }
     let is_full_directory_path = path == root && options.extensions.is_none();
-
-    // Lazy path: an existing store opens from its persisted meta, deferring
-    // embedder construction (ONNX model load + warm-up) until a changed file
-    // actually needs embedding — a no-change warm run never pays it. The
-    // factory re-checks dim/model against the store meta with the same errors
-    // `VectorStore::new` raises, but only when it fires; a run that embeds
-    // nothing won't notice a config model switch (search's
-    // `open_existing_for_model` still will). Any open failure (no store yet,
-    // corrupt meta) falls back to the eager path, which creates/repairs state
-    // exactly as before.
-    match VectorStore::open_existing(&root, config).await {
-        Ok(store) => {
-            let meta_dim = store.meta().embedding_dim;
-            let meta_model = store.meta().model_name.clone();
-            let lance_dir = store.lance_dir().display().to_string();
-            let mut text_index = TextIndex::new(&root, config)?;
-            let was_text_index_ready = text_index.is_ready();
-            let run_options = IndexRunOptions::from_index_options(
-                &options,
-                was_text_index_ready,
-                is_full_directory_path,
-            );
-
+    // An unchanged run must not load or warm the model.
+    let eager;
+    let (store, source) = match store {
+        Some(store) => {
+            let meta = store.meta().clone();
+            let dir = project_data_dir(&root, config)?;
             let factory: EmbedderFactory<'_> = Box::new(move || {
                 let embedder = build_embedder(config)?;
-                if embedder.dim() != meta_dim {
-                    return Err(VektorError::Storage(format!(
-                        "embedding dimension changed ({meta_dim} -> {}); re-index required: \
-                         delete {lance_dir} and run `vektor index` again",
-                        embedder.dim(),
-                    )));
-                }
-                if embedder.index_identity() != meta_model {
-                    return Err(VektorError::Storage(format!(
-                        "embedding model changed ({meta_model} -> {}); re-index required: \
-                         delete {lance_dir} and run `vektor index` again",
-                        embedder.index_identity(),
-                    )));
-                }
+                meta.check_model(&dir, embedder.dim(), embedder.index_identity())?;
                 Ok(embedder)
             });
-
-            index_path_with_embedder_source(
-                &root,
-                files,
-                config,
-                EmbedderSource::Lazy(factory),
-                store,
-                &mut text_index,
-                run_options,
-            )
-            .await
+            (store, EmbedderSource::Lazy(factory))
         }
-        Err(_) => {
-            let embedder = build_embedder(config)?;
+        None => {
+            eager = build_embedder(config)?;
             let store =
-                VectorStore::new(&root, config, embedder.dim(), embedder.index_identity()).await?;
-            let mut text_index = TextIndex::new(&root, config)?;
-            let was_text_index_ready = text_index.is_ready();
-            let run_options = IndexRunOptions::from_index_options(
-                &options,
-                was_text_index_ready,
-                is_full_directory_path,
-            );
-
-            index_path_with_embedder(
-                &root,
-                files,
-                config,
-                embedder.as_ref(),
-                store,
-                &mut text_index,
-                run_options,
-            )
-            .await
+                VectorStore::new(&root, config, eager.dim(), eager.index_identity()).await?;
+            (store, EmbedderSource::Ready(eager.as_ref()))
         }
-    }
+    };
+    let mut text_index = TextIndex::new(&root, config)?;
+    let run_options = IndexRunOptions::from_index_options(
+        &options,
+        text_index.is_ready(),
+        is_full_directory_path,
+    );
+    index_path_with_embedder_source(
+        &root,
+        files,
+        config,
+        source,
+        store,
+        &mut text_index,
+        run_options,
+    )
+    .await
 }
 
 #[derive(Debug, Clone, Default)]
@@ -403,6 +366,7 @@ impl TextIndexWriter for TextIndex {
 ///
 /// `pub(crate)`: the MCP handler's integration test drives this directly with a
 /// fake embedder + tempdir store to exercise the full tool flow without a model.
+#[cfg(test)]
 pub(crate) async fn index_path_with_embedder(
     root: &Path,
     files: Vec<IndexFile>,
