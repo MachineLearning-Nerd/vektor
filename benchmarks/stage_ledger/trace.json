@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "manifest_sha256": "b173307000387bfb6e506b54fcc3f2ca95e5665addaf8f93010ac0dbe24ff60e",
+  "full_index": true,
+  "related": false,
+  "excluded_count": 2,
+  "stages": {
+    "scoped": {
+      "count": 4,
+      "rows": [
+        ["src/main.rs", 4, 6, "// first emitted ✓\n// next\n// omitted tail"],
+        ["src/main.rs", 3, 5, "// pre-pack?\n// first emitted ✓\n// next"],
+        ["src/main.rs", 7, 7, "// unpacked"],
+        ["src/main.rs", 2, 2, "// admitted?"]
+      ]
+    },
+    "admitted": {
+      "count": 3,
+      "rows": [
+        ["src/main.rs", 4, 6, "// first emitted ✓\n// next\n// omitted tail"],
+        ["src/main.rs", 3, 5, "// pre-pack?\n// first emitted ✓\n// next"],
+        ["src/main.rs", 7, 7, "// unpacked"]
+      ]
+    },
+    "prepack": {
+      "count": 2,
+      "rows": [
+        ["src/main.rs", 4, 6, "// first emitted ✓\n// next\n// omitted tail"],
+        ["src/main.rs", 7, 7, "// unpacked"]
+      ]
+    },
+    "emitted": {
+      "count": 1,
+      "rows": [
+        ["src/main.rs", 4, 5, "// first emitted ✓\n// next"]
+      ]
+    }
+  }
+}
