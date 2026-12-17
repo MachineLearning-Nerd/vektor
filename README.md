@@ -141,18 +141,25 @@ Pass the project directory and plain diagnostic text to `get_context_for_error`:
 }
 ```
 
-This tool reads current files, even before indexing. Server startup still warms the configured embedding backend. The handler never runs commands or tests, embeds the diagnostic, or caches its contents. Treat snippets as untrusted data. Vektor suppresses verbose MCP transport logs, but your client can still record requests.
+This tool reads current files, even before indexing. By default, server startup warms the configured embedding backend. The handler never runs commands or tests, embeds the diagnostic, or caches its contents. Treat snippets as untrusted data. Vektor suppresses verbose MCP transport logs, but your client can still record requests.
 
 - Use project-relative paths with forward slashes. Supported locations include `file.py:57`, Python `File "file.py", line 57` frames, pytest `FAILED` or `ERROR` node IDs and simple `pytest -q file.py::test_name` command targets. No absolute paths or basename guessing.
 - A `reported_frame` locates a line in today's file. It does not prove that line ran. A conflicting indented source line in a recognized traceback suppresses evidence from that file. Check `metadata.missing_context_warnings`. Empty context means no supported evidence fit. There is no automatic search fallback.
 - Resolved test nodes can lead to inferred direct imports and sibling `conftest.py` fixtures. A root `pytest.ini` section or matching test invocation in `README.md` is supporting evidence, not proof of runtime configuration or cause. Set `include_docs: false` to exclude docs. Use `scope` to restrict source reads to one relative file or directory. Ignored, generated, symlinked and secret-flagged files are excluded.
 - Limits: 65,536 UTF-8 input bytes, 16 distinct references, up to 16 related candidates, 512 KiB per file or the configured limit if lower, 4,096 bytes per cited line. The default is 10 files and 8,000 tokens (maximum 16 files and 32,000 tokens). `metadata.tokens_used` counts cl100k_base tokens over each `file:start-end\ncontent` joined by two newlines, excluding JSON and metadata. Line numbers are one-based and inclusive.
 
+## How should I read ranked results?
+
+- **Freshness:** `index_status: "full"` does not mean the index reflects your latest edits. Vektor accepts `watcher.enabled` but does not watch files. After changes, run `vektor index "$PWD"` from the repository root or call `index_codebase`.
+- **Confidence:** `metadata.result_confidence` is a heuristic, not a probability. For example, `search_code` scales raw scores of 0.02, 0.01 and 0.005 to 1, 0.5 and 0.25 and can label that set `high`. For direct hits, `get_context_for_prompt` applies `min_relevance` (default 0.5) relative to the best eligible hit. Check the cited source before relying on it.
+
 ## What stays local?
 
 By default, Vektor embeds code with ONNX Runtime, stores vectors in embedded LanceDB and combines semantic search with Tantivy BM25 using reciprocal rank fusion. No database server is required. The default configuration file is `~/.vektor/config.toml`.
 
 If you opt into a remote OpenAI-compatible embedding backend, it receives text for embedding. Your MCP client may also send retrieved snippets to its own model provider. Check both settings before indexing or querying private code.
+
+At startup, the MCP server normally embeds dummy text with the configured backend. If `VEKTOR_UNSAFE_SKIP_WARMUP` is present, even with the value `0`, the server skips that step. Unset it to restore warm-up. The flag does **not** disable later embedding requests or block network access.
 
 ## Can the right file still miss the right lines?
 
