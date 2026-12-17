@@ -33,20 +33,22 @@ fn stderr(output: &Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 
-fn selected(output: Output, model: &str) -> String {
+fn rejected_for_model(output: Output, model: &str) -> String {
     let message = stderr(&output);
-    assert!(output.status.success(), "{message}");
+    assert!(!output.status.success(), "{message}");
     assert!(
-        message.contains(&format!(
-            "Model '{model}' cache step finished; contents were not validated."
-        )),
+        message.contains(&format!("Checking pinned assets for model '{model}'")),
+        "{message}"
+    );
+    assert!(
+        message.contains("does not match the pinned SHA256"),
         "{message}"
     );
     message
 }
 
 #[test]
-fn cached_download_does_not_claim_malformed_artifacts_are_valid() {
+fn cached_download_rejects_and_preserves_malformed_artifacts() {
     let home = tempfile::tempdir().unwrap();
     seed_model(home.path(), JINA);
     let target = home
@@ -64,34 +66,33 @@ fn cached_download_does_not_claim_malformed_artifacts_are_valid() {
         .output()
         .unwrap();
     let message = stderr(&output);
-    assert!(output.status.success(), "{message}");
+    assert!(!output.status.success(), "{message}");
     assert!(output.stdout.is_empty());
-    assert_eq!(message.matches("[skip]").count(), 2, "{message}");
+    assert!(message.contains("left it unchanged"), "{message}");
     for name in ["tokenizer.json", "onnx/model.onnx"] {
         assert_eq!(fs::read(target.join(name)).unwrap(), b"offline fixture");
     }
     assert_eq!(fs::read_to_string(&config).unwrap(), contents);
     assert!(!home.path().join(".vektor/config.toml").exists());
     assert!(!message.contains("is ready"), "{message}");
-    selected(output, JINA);
+    rejected_for_model(output, JINA);
 }
 
 #[cfg(not(windows))]
 #[test]
-fn fresh_lite_download_names_how_to_select_bge_but_does_not_change_default() {
+fn failed_lite_download_does_not_change_default() {
     let home = tempfile::tempdir().unwrap();
     let source = home.path().join("code.py");
     fs::write(&source, "def context_fixture(x):\n    return x + 1\n").unwrap();
     seed_model(home.path(), BGE);
-    let message = selected(
+    let message = rejected_for_model(
         command(home.path())
             .args(["models", "download", "--lite"])
             .output()
             .unwrap(),
         BGE,
     );
-    assert!(message.contains("embedding.onnx_model"), "{message}");
-    assert!(message.contains("settings were not changed"), "{message}");
+    assert!(!message.contains("is ready"), "{message}");
     assert!(!home.path().join(".vektor/config.toml").exists());
     let index = command(home.path())
         .arg("index")
@@ -107,7 +108,7 @@ fn fresh_lite_download_names_how_to_select_bge_but_does_not_change_default() {
 }
 
 #[test]
-fn configured_default_and_explicit_lite_use_known_local_specs_without_writes() {
+fn configured_default_and_explicit_lite_select_the_expected_model_without_config_writes() {
     let home = tempfile::tempdir().unwrap();
     for model in [JINA, BGE] {
         seed_model(home.path(), model);
@@ -115,7 +116,7 @@ fn configured_default_and_explicit_lite_use_known_local_specs_without_writes() {
 
     let defaults = home.path().join("defaults.toml");
     fs::write(&defaults, "# all defaults\n").unwrap();
-    selected(
+    rejected_for_model(
         command(home.path())
             .arg("--config")
             .arg(defaults)
@@ -133,7 +134,7 @@ fn configured_default_and_explicit_lite_use_known_local_specs_without_writes() {
         .args(["models", "download"])
         .output()
         .unwrap();
-    selected(output, BGE);
+    rejected_for_model(output, BGE);
     let output = command(home.path())
         .arg("--config")
         .arg(&config)
@@ -141,15 +142,15 @@ fn configured_default_and_explicit_lite_use_known_local_specs_without_writes() {
         .args(["models", "download"])
         .output()
         .unwrap();
-    selected(output, JINA);
+    rejected_for_model(output, JINA);
     let output = command(home.path())
         .arg("--config")
         .arg(&config)
         .args(["models", "download", "--lite"])
         .output()
         .unwrap();
-    let message = selected(output, BGE);
-    assert!(message.contains("embedding.backend"), "{message}");
+    let message = rejected_for_model(output, BGE);
+    assert!(!message.contains("is ready"), "{message}");
     assert_eq!(fs::read_to_string(config).unwrap(), input);
     assert!(!home.path().join(".vektor/config.toml").exists());
 }
