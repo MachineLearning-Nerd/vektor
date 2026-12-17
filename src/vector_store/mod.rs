@@ -894,16 +894,22 @@ impl VectorStore {
             return Ok(HashMap::new());
         }
 
-        let predicate = chunk_ids
-            .iter()
-            .map(|id| format!("id = '{}'", escape_sql_string_literal(id)))
-            .collect::<Vec<_>>()
-            .join(" OR ");
-
         let table = self.chunks_table().await?;
-        let stream = table
-            .query()
-            .only_if(predicate)
+        let query = table.query();
+        let query = if table.dataset().is_some() {
+            use lancedb::expr::{col, lit};
+            let ids = chunk_ids.iter().cloned().map(lit).collect();
+            query.only_if_expr(col("id").in_list(ids, false))
+        } else {
+            // Keep legacy SQL for non-native tables.
+            let predicate = chunk_ids
+                .iter()
+                .map(|id| format!("id = '{}'", escape_sql_string_literal(id)))
+                .collect::<Vec<_>>()
+                .join(" OR ");
+            query.only_if(predicate)
+        };
+        let stream = query
             .select(search_result_projection())
             .execute()
             .await
@@ -2838,6 +2844,137 @@ mod tests {
         assert_eq!(hydrated.symbol_name, Some("hydrate".to_string()));
         assert_eq!(hydrated.symbol_type, Some("function".to_string()));
         assert_eq!(hydrated.score, 0.0);
+    }
+
+    #[tokio::test]
+    async fn native_chunk_hydration_matches_wide_exact_id_set_without_writes() {
+        let project = tempfile::tempdir().expect("project");
+        let data = tempfile::tempdir().expect("data");
+        let mut store = search_store(project.path(), data.path()).await;
+
+        let mut rows = (0..2_560)
+            .map(|index| {
+                let id = format!("receipt-{index:04}");
+                let path = format!("src/receipt_{index:04}.rs");
+                let mut item = search_row(
+                    &id,
+                    &path,
+                    "rust",
+                    vec![1.0, 0.0, 0.0, 0.0],
+                    Some("total"),
+                    Some("function"),
+                );
+                item.start_line = index + 1;
+                item.end_line = index + 2;
+                item.content = format!("fn total() -> u32 {{ {index} }}");
+                item
+            })
+            .collect::<Vec<_>>();
+        let mut quoted = search_row(
+            "vendor's-receipt",
+            "src/vendor's_receipt.rs",
+            "rust",
+            vec![1.0, 0.0, 0.0, 0.0],
+            Some("total"),
+            Some("function"),
+        );
+        quoted.content = "fn total() -> u32 { 7 }".into();
+        let mut lookalike = quoted.clone();
+        lookalike.id = "vendor's-receipt-extra".into();
+        rows.push(quoted);
+        rows.push(lookalike);
+        store
+            .insert_chunks(&rows)
+            .await
+            .expect("insert test fixture");
+
+        let table = store.chunks_table().await.expect("open local table");
+        assert!(table.dataset().is_some());
+        let start_version = table.version().await.expect("started version");
+        assert!(store.chunks_by_ids(&[]).await.unwrap().is_empty());
+        let mut wanted = rows[..rows.len() - 1]
+            .iter()
+            .rev()
+            .map(|row| row.id.clone())
+            .collect::<Vec<_>>();
+        wanted.push("missing-receipt".into());
+        wanted.push(rows[9].id.clone());
+
+        let hits = store
+            .chunks_by_ids(&wanted)
+            .await
+            .expect("wide exact membership");
+        assert_eq!(hits.len(), rows.len() - 1);
+        assert!(!hits.contains_key("missing-receipt"));
+        assert!(!hits.contains_key("vendor's-receipt-extra"));
+        for row in &rows[..rows.len() - 1] {
+            let hit = &hits[&row.id];
+            assert_eq!(hit.rel_path, row.rel_path);
+            assert_eq!(
+                (hit.start_line, hit.end_line),
+                (row.start_line, row.end_line)
+            );
+            assert_eq!(hit.content, row.content);
+            assert_eq!(hit.symbol_name, row.symbol_name);
+            assert_eq!(hit.symbol_type, row.symbol_type);
+        }
+        let latest = store.chunks_table().await.expect("reopen local table");
+        assert_eq!(latest.version().await.unwrap(), start_version);
+        assert_eq!(latest.count_rows(None).await.unwrap(), rows.len());
+    }
+
+    #[tokio::test]
+    async fn native_in_list_matches_legacy_duplicate_id_winner_on_small_fixture() {
+        let project = tempfile::tempdir().expect("project");
+        let data = tempfile::tempdir().expect("data");
+        let mut store = search_store(project.path(), data.path()).await;
+        let source = "src/replicas.rs";
+        let mut first = search_row(
+            "same-receipt",
+            source,
+            "rust",
+            vec![1.0, 0.0, 0.0, 0.0],
+            Some("total"),
+            Some("function"),
+        );
+        first.content = "fn total() -> u32 { 7 }".into();
+        first.start_line = 2;
+        first.end_line = 3;
+        let mut second = first.clone();
+        second.start_line = 6;
+        second.end_line = 7;
+        store.insert_chunks(&[first, second]).await.unwrap();
+
+        let table = store.chunks_table().await.unwrap();
+        assert!(table.dataset().is_some());
+        let legacy_batches: Vec<RecordBatch> = table
+            .query()
+            .only_if("id = 'same-receipt'")
+            .select(search_result_projection())
+            .execute()
+            .await
+            .unwrap()
+            .try_collect()
+            .await
+            .unwrap();
+        let legacy_rows =
+            search_results_from_batches(&legacy_batches, DistanceColumn::Absent).unwrap();
+        assert_eq!(legacy_rows.len(), 2);
+        let legacy_winner = legacy_rows.last().unwrap();
+
+        let request = vec!["same-receipt".into(), "same-receipt".into()];
+        let actual = store.chunks_by_ids(&request).await.unwrap();
+        assert_eq!(actual.len(), 1);
+        let winner = &actual["same-receipt"];
+        assert_eq!(winner.rel_path, legacy_winner.rel_path);
+        assert_eq!(winner.start_line, legacy_winner.start_line);
+        assert_eq!(winner.end_line, legacy_winner.end_line);
+        assert_eq!(winner.content, legacy_winner.content);
+        assert_eq!(winner.content_hash, legacy_winner.content_hash);
+        assert_eq!(winner.symbol_name, legacy_winner.symbol_name);
+        assert_eq!(winner.symbol_type, legacy_winner.symbol_type);
+        assert_eq!(winner.language, legacy_winner.language);
+        assert_eq!(winner.last_modified, legacy_winner.last_modified);
     }
 
     // --- AC: null symbol_name / symbol_type round-trip correctly ---
