@@ -188,6 +188,10 @@ The caps were equal, not the delivered lengths. Across all eight tasks the four 
 
 This is a retrieval pilot, not an official benchmark score or a coding-agent success rate. The default Jina model run was killed while indexing Requests; the cause was not confirmed. All reported results use BGE. [Reproduce the pilot](benchmarks/graph/README.md) · [Per-task packets and scores](benchmarks/graph/results.jsonl) · [64-candidate replay](benchmarks/graph/sensitivity64.jsonl)
 
+### Can overlap recovery use spare tokens better than the next result?
+
+In a [matched-budget synthetic test](benchmarks/overlap/README.md), overlap recovery preserved every stock citation and restored a 100-line gap. At the same token cost, the next distinct result tied on the four authored evidence needs overall; each policy helped different cases. Neither is enabled by default by this experiment.
+
 ## Known issues / open decisions
 
 - **Crate name:** A rename is required before publishing to crates.io. See the [roadmap](VEKTOR_ROADMAP.md) and [release checklist](release-checklist-v0.4.0.md).
