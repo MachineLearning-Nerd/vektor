@@ -21,7 +21,7 @@ use crate::{
         },
     },
     embedder::{Embedder, build_embedder},
-    index_status::{IndexPhase, IndexStatusTracker, phase_from_disk, project_key},
+    index_status::{IndexPhase, IndexStatusTracker, has_full_store, phase_from_disk, project_key},
     search::hybrid::{
         HybridResult, HybridSearchConfig, SearchMode, search_hybrid, search_hybrid_by_vector,
         search_keyword_only, search_semantic_only,
@@ -135,7 +135,7 @@ impl IndexHealthCache {
             return cached.health;
         }
 
-        let health = index_health(root, config);
+        let health = index_health(root, config).await;
         self.inner.lock().await.insert(
             key,
             CachedIndexHealth {
@@ -253,29 +253,25 @@ async fn handle_index_codebase_with_optional_cache(
                 crate::cli::IndexLease::acquire(&index_path, &config).map_err(|e| e.to_string())?;
             status_tracker.mark_building(&key);
 
-            if options.extensions.is_none()
-                && !TextIndex::open_readonly(&root, &config).is_ok_and(|index| index.is_ready())
-            {
-                if let Err(error) =
-                    ShallowIndexer::build(&index_path, &config).map_err(|e| e.to_string())
+            let result = async {
+                let store = lease.open_store(&config).await?;
+                if options.extensions.is_none()
+                    && !TextIndex::open_readonly(&root, &config).is_ok_and(|index| index.is_ready())
                 {
-                    restore_index_status_from_disk(&status_tracker, &root, &config, &key);
-                    return Err(error);
+                    ShallowIndexer::build(&index_path, &config)?;
+                    status_tracker.mark_partial(&key);
                 }
-                status_tracker.mark_partial(&key);
-            }
-
-            let stats =
-                match crate::cli::index_path_with_options(&lease, &index_path, &config, options)
+                crate::cli::index_path_with_options(&lease, store, &index_path, &config, options)
                     .await
-                    .map_err(|e| e.to_string())
-                {
-                    Ok(stats) => stats,
-                    Err(error) => {
-                        restore_index_status_from_disk(&status_tracker, &root, &config, &key);
-                        return Err(error);
-                    }
-                };
+            }
+            .await;
+            let stats = match result {
+                Ok(stats) => stats,
+                Err(error) => {
+                    restore_index_status_from_disk(&status_tracker, &root, &config, &key).await;
+                    return Err(error.to_string());
+                }
+            };
             let text_ready = TextIndex::open_readonly(&root, &config)
                 .map(|index| index.is_ready())
                 .unwrap_or(false);
@@ -300,13 +296,13 @@ async fn handle_index_codebase_with_optional_cache(
     }
 }
 
-fn restore_index_status_from_disk(
+async fn restore_index_status_from_disk(
     status_tracker: &IndexStatusTracker,
     root: &Path,
     config: &Config,
     project_key: &str,
 ) {
-    status_tracker.set_phase(project_key, phase_from_disk(root, config));
+    status_tracker.set_phase(project_key, phase_from_disk(root, config).await);
 }
 
 fn canonical_index_path(path: &str) -> Result<PathBuf, String> {
@@ -367,14 +363,14 @@ where
     F: FnOnce(IndexToolRequest) -> Fut,
     Fut: Future<Output = Result<IndexStats, String>>,
 {
-    let value = run_index_tool(args, indexer).await?;
+    let result = run_index_tool(args, indexer).await;
     if let Some(cache) = health_cache {
         cache.clear().await;
     }
     if let Some(cache) = context_cache {
         cache.clear().await;
     }
-    Ok(value)
+    result
 }
 
 #[derive(Debug)]
@@ -679,7 +675,7 @@ async fn run_search_request_with_status(
     status_tracker: Option<&IndexStatusTracker>,
 ) -> Result<Value, String> {
     if let Some(tracker) = status_tracker {
-        match tracker.status_for_root(root, config) {
+        match tracker.status_for_root(root, config).await {
             IndexPhase::Building => {
                 return Ok(search_results_to_json(
                     &[],
@@ -940,7 +936,7 @@ async fn run_context_tool_with_status(
     let root = canonical_project_root(&request.path)?;
 
     if let Some(tracker) = status_tracker {
-        match tracker.status_for_root(&root, &config) {
+        match tracker.status_for_root(&root, &config).await {
             IndexPhase::Building => {
                 return assemble_context_from_results(
                     &request,
@@ -1894,7 +1890,7 @@ async fn index_health_for(
 ) -> IndexHealth {
     match cache {
         Some(cache) => cache.get(root, config).await,
-        None => index_health(root, config),
+        None => index_health(root, config).await,
     }
 }
 
@@ -1941,8 +1937,18 @@ fn apply_index_phase(health: &mut IndexHealth, phase: IndexPhase) {
     }
 }
 
-fn index_health(root: &Path, config: &Config) -> IndexHealth {
+async fn index_health(root: &Path, config: &Config) -> IndexHealth {
     match calculate_index_health(root, config) {
+        Ok(health) if health.status == "full" && !has_full_store(root, config).await => {
+            IndexHealth {
+                status: "partial".into(),
+                coverage_pct: 0.0,
+                warnings: vec![
+                    "No complete vector index is available. Run a full index of the project root."
+                        .into(),
+                ],
+            }
+        }
         Ok(health) => health,
         Err(error) => IndexHealth {
             status: "unknown".to_string(),
@@ -1968,7 +1974,14 @@ fn calculate_index_health(root: &Path, config: &Config) -> Result<IndexHealth, S
         });
     }
 
-    let hash_store = HashStore::open(root, config).map_err(|e| e.to_string())?;
+    let Some(hash_store) = HashStore::open_readonly(root, config).map_err(|e| e.to_string())?
+    else {
+        return Ok(IndexHealth {
+            status: "partial".into(),
+            coverage_pct: 0.0,
+            warnings: vec!["No indexed file hashes are available.".into()],
+        });
+    };
     let mut indexed = 0usize;
     let mut known = 0usize;
     for file in &files {
@@ -2873,6 +2886,182 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn missing_vectors_do_not_turn_an_unchanged_scan_into_a_full_empty_store() {
+        let fixture = indexed_fixture(&[("keep.rs", "pub fn keepneedle() {}\n")]).await;
+        let root = &fixture.repo;
+        let config = &fixture.config;
+        let dir = crate::state::project_data_dir(root, config).unwrap();
+        let meta = std::fs::read(dir.join("vector_meta.json")).unwrap();
+        std::fs::rename(dir.join("lance"), dir.join("saved")).unwrap();
+
+        let result = run_request_with_fake_index(
+            IndexToolRequest {
+                path: root.to_string_lossy().into_owned(),
+                force: false,
+                extensions: None,
+                embedding_backend: None,
+            },
+            config.clone(),
+        )
+        .await;
+        assert!(
+            result.is_err(),
+            "must not rebuild just the vector table: {result:?}"
+        );
+        assert!(!dir.join("lance").exists());
+        assert_eq!(std::fs::read(dir.join("vector_meta.json")).unwrap(), meta);
+        assert_eq!(phase_from_disk(root, config).await, IndexPhase::Partial);
+
+        std::fs::rename(dir.join("saved"), dir.join("lance")).unwrap();
+        let stats = crate::cli::index_path(root, config, false).await.unwrap();
+        assert_eq!((stats.unchanged, stats.embeddings), (1, 0));
+        assert_eq!(phase_from_disk(root, config).await, IndexPhase::Full);
+    }
+
+    #[tokio::test]
+    async fn missing_vectors_fail_before_model_load_and_downgrade_a_warm_server() {
+        let fixture = indexed_fixture(&[("keep.rs", "pub fn keepneedle() {}\n")]).await;
+        let canonical = fixture.repo.canonicalize().unwrap();
+        let root = &canonical;
+        let mut config = fixture.config;
+        config.embedding.backend = "cannot-build".into();
+        let dir = crate::state::project_data_dir(root, &config).unwrap();
+        let tracker = IndexStatusTracker::default();
+        let health = IndexHealthCache::default();
+        assert_eq!(
+            tracker.status_for_root(root, &config).await,
+            IndexPhase::Full
+        );
+        assert_eq!(health.get(root, &config).await.status, "full");
+        std::fs::rename(dir.join("lance/chunks.lance"), dir.join("saved")).unwrap();
+
+        let cache = ContextQueryCache::default();
+        let mut args = JsonObject::new();
+        args.insert("path".into(), json!(root));
+        let response = handle_index_codebase_with_state(
+            Some(args),
+            config.clone(),
+            health.clone(),
+            cache.clone(),
+            tracker.clone(),
+        )
+        .await;
+        assert_eq!(response["status"], "error");
+        let error = response["error"].as_str().unwrap();
+        assert!(
+            error.contains("chunks") && error.contains("backup"),
+            "{error}"
+        );
+        assert!(!dir.join("lance/chunks.lance").exists());
+        assert_eq!(
+            tracker.status_for_root(root, &config).await,
+            IndexPhase::Partial
+        );
+        let status = health.get(root, &config).await;
+        assert_eq!(status.status, "partial");
+        assert!(status.coverage_pct < 100.0);
+
+        let mut prompt = search_args(root, "keepneedle");
+        prompt.insert("budget_mode".into(), json!("rendered"));
+        let context = handle_get_context_for_prompt_with_state(
+            Some(prompt),
+            config.clone(),
+            EmbedderCache::default(),
+            health,
+            cache,
+            tracker,
+        )
+        .await;
+        assert_eq!(context["metadata"]["index_status"], "partial");
+        assert_eq!(context["context"], json!([]));
+        let error = crate::cli::index_path(root, &config, true)
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("chunks") && error.contains("backup"),
+            "{error}"
+        );
+    }
+
+    #[tokio::test]
+    async fn missing_metadata_and_lance_cannot_reuse_retained_hashes() {
+        let fixture = indexed_fixture(&[("keep.rs", "pub fn keepneedle() {}\n")]).await;
+        let root = &fixture.repo;
+        let config = &fixture.config;
+        let dir = crate::state::project_data_dir(root, config).unwrap();
+        for item in ["lance", "vector_meta.json", "tantivy"] {
+            std::fs::rename(dir.join(item), dir.join(format!("saved-{item}"))).unwrap();
+        }
+        let error = crate::cli::index_path(root, config, false)
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("metadata") && error.contains("backup"),
+            "{error}"
+        );
+        assert!(!dir.join("lance").exists());
+        assert!(!dir.join("vector_meta.json").exists());
+        assert_eq!(
+            HashStore::open_readonly(root, config)
+                .unwrap()
+                .unwrap()
+                .tracked_count()
+                .unwrap(),
+            1
+        );
+    }
+
+    #[tokio::test]
+    async fn empty_previews_do_not_block_initialization_or_an_empty_warm_scan() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("repo");
+        std::fs::create_dir(&root).unwrap();
+        let mut config = Config::default();
+        config.index.data_dir = temp.path().join("data").to_string_lossy().into_owned();
+        ShallowIndexer::build(&root, &config).unwrap();
+        HashStore::open(&root, &config).unwrap();
+        assert_eq!(phase_from_disk(&root, &config).await, IndexPhase::Partial);
+        let stats = run_request_with_fake_index(
+            IndexToolRequest {
+                path: root.to_string_lossy().into_owned(),
+                force: false,
+                extensions: None,
+                embedding_backend: None,
+            },
+            config.clone(),
+        )
+        .await
+        .unwrap();
+        assert_eq!((stats.files, stats.embeddings), (0, 0));
+        assert_eq!(phase_from_disk(&root, &config).await, IndexPhase::Full);
+        let warm = crate::cli::index_path(&root, &config, false).await.unwrap();
+        assert_eq!((warm.failed, warm.embeddings), (0, 0));
+    }
+
+    #[tokio::test]
+    async fn missing_state_is_not_recreated_by_a_health_check_or_retry() {
+        let fixture = indexed_fixture(&[("keep.rs", "pub fn keepneedle() {}\n")]).await;
+        let root = &fixture.repo;
+        let config = &fixture.config;
+        let dir = crate::state::project_data_dir(root, config).unwrap();
+        let state = dir.join("state.db");
+        std::fs::rename(&state, dir.join("saved.db")).unwrap();
+        assert_eq!(phase_from_disk(root, config).await, IndexPhase::Partial);
+        assert_eq!(index_health(root, config).await.status, "partial");
+        let error = crate::cli::index_path(root, config, false)
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains("state.db") && error.contains("backup"),
+            "{error}"
+        );
+        assert!(!state.exists());
+    }
+
+    #[tokio::test]
     async fn restore_index_status_from_disk_keeps_previous_phase_on_error_path() {
         let fixture = indexed_fixture(&[(
             "src/auth.rs",
@@ -2883,7 +3072,7 @@ mod tests {
         let key = project_key(&fixture.repo);
         tracker.mark_building(&key);
 
-        restore_index_status_from_disk(&tracker, &fixture.repo, &fixture.config, &key);
+        restore_index_status_from_disk(&tracker, &fixture.repo, &fixture.config, &key).await;
 
         assert_eq!(tracker.status(&key), IndexPhase::Full);
     }
@@ -3465,7 +3654,7 @@ mod tests {
         // degraded. Strict rendering must not claim the stale view is full.
         std::fs::write(fixture.repo.join("src/billing.py"), "def edited(): pass\n").unwrap();
         assert_eq!(
-            phase_from_disk(&fixture.repo, &fixture.config),
+            phase_from_disk(&fixture.repo, &fixture.config).await,
             IndexPhase::Full
         );
         let degraded = run_context_with_embedder(&req, &fixture.repo, &fixture.config, &embedder)
