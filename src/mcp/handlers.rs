@@ -42,7 +42,7 @@ pub(crate) struct EmbedderCache {
     inner: Arc<tokio::sync::Mutex<HashMap<EmbedderCacheKey, Arc<dyn Embedder>>>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 struct EmbedderCacheKey {
     backend: String,
     data_dir: String,
@@ -501,7 +501,7 @@ pub(crate) async fn handle_search_code_with_state(
     match result {
         Ok(value) => value,
         Err(message) => {
-            tracing::error!(error = %message, "search_code failed");
+            tracing::error!("search_code failed");
             json!({ "status": "error", "error": message })
         }
     }
@@ -611,7 +611,7 @@ pub(crate) async fn handle_get_context_for_prompt_with_state(
     match result {
         Ok(value) => value,
         Err(message) => {
-            tracing::error!(error = %message, "get_context_for_prompt failed");
+            tracing::error!("get_context_for_prompt failed");
             json!({ "status": "error", "error": message })
         }
     }
@@ -733,7 +733,7 @@ async fn run_search_keyword_only_cached(
 ) -> Result<Value, String> {
     tracing::info!(
         path = %root.display(),
-        query = %request.query,
+        query_bytes = request.query.len(),
         top_k = request.top_k,
         mode = ?request.mode,
         "search_code requested via MCP"
@@ -794,7 +794,7 @@ async fn run_search_text_index_only_cached(
 ) -> Result<Value, String> {
     tracing::info!(
         path = %root.display(),
-        query = %request.query,
+        query_bytes = request.query.len(),
         top_k = request.top_k,
         mode = ?request.mode,
         index_status = phase.as_str(),
@@ -846,7 +846,7 @@ async fn run_search_with_embedder_cached(
 ) -> Result<Value, String> {
     tracing::info!(
         path = %root.display(),
-        query = %request.query,
+        query_bytes = request.query.len(),
         top_k = request.top_k,
         mode = ?request.mode,
         "search_code requested via MCP"
