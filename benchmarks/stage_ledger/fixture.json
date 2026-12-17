@@ -1,0 +1,1 @@
+{"version":1,"files":{"src/main.rs":"// isolated demonstration\r\n// admitted?\r\n// pre-pack?\n// first emitted ✓\n// next\n// omitted tail\n// unpacked\n"},"probes":[["src/main.rs",1],["src/main.rs",2],["src/main.rs",3],["src/main.rs",4],["src/main.rs",5],["src/main.rs",6],["src/main.rs",7]]}
