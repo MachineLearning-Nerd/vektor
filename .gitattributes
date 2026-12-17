@@ -1,0 +1,2 @@
+# Preserve exact manifest bytes for SHA-256 verification on all checkouts.
+benchmarks/stage_ledger/fixture.json text eol=lf
