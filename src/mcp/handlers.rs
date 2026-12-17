@@ -13,11 +13,11 @@ use crate::{
     cli::{IndexOptions, IndexStats},
     config::Config,
     context::{
-        assembler::{ContextAssembler, RelatedExpansion, allows_context_path},
+        assembler::{ContextAssembler, RelatedExpansion, allows_context_path, source_window},
         cache::{CacheKey, QueryCache},
         types::{
             AssemblyConfig, BudgetMode, ChunkSource, Confidence, ContextChunk, ContextPackage,
-            GapReason,
+            GapReason, PREVIEW_REASON,
         },
     },
     embedder::{Embedder, build_embedder},
@@ -1107,6 +1107,7 @@ async fn run_context_with_embedder_cached(
     let trace = request.trace_candidates.then(|| {
         run.results
             .iter()
+            .filter(|hit| !hit.is_preview)
             .filter(|hit| {
                 allows_context_path(
                     &hit.rel_path,
@@ -1270,6 +1271,7 @@ fn search_project_text_index_only(
 
 fn keyword_hit_to_result(hit: KeywordHit) -> HybridResult {
     HybridResult {
+        is_preview: hit.is_preview,
         chunk_id: hit.chunk_id,
         rel_path: hit.rel_path,
         start_line: hit.start_line,
@@ -1611,16 +1613,34 @@ fn search_results_to_json(
 }
 
 fn search_result_to_json(result: &HybridResult, max_score: f32) -> Value {
+    let (lines, snippet, reason) = if result.is_preview {
+        (None, result.content.as_str(), PREVIEW_REASON.to_string())
+    } else if result.content.is_empty() {
+        (
+            None,
+            "",
+            "Matched index entry has no source text".to_string(),
+        )
+    } else {
+        (
+            Some(format!("{}-{}", result.start_line, result.end_line)),
+            source_window(&result.content, (result.start_line, result.end_line)),
+            format!(
+                "Top {} match for query",
+                search_mode_name_for_scores(result)
+            ),
+        )
+    };
     json!({
         "chunk_id": result.chunk_id.as_str(),
         "file": result.rel_path.as_str(),
-        "lines": line_range(result),
+        "lines": lines,
         "symbol": result.symbol_name.as_deref(),
         "type": result.symbol_type.as_deref(),
         "language": result.language.as_str(),
         "score": normalized_relevance(result, max_score),
-        "reason": format!("Top {} match for query", search_mode_name_for_scores(result)),
-        "snippet": result.content.as_str(),
+        "reason": reason,
+        "snippet": snippet,
     })
 }
 
@@ -1663,7 +1683,7 @@ fn context_package_to_json(package: &ContextPackage, health_warnings: Vec<String
 fn context_chunk_to_json(chunk: &ContextChunk) -> Value {
     json!({
         "file": chunk.rel_path.as_str(),
-        "lines": format!("{}-{}", chunk.lines.0, chunk.lines.1),
+        "lines": (chunk.source != ChunkSource::Preview).then(|| format!("{}-{}", chunk.lines.0, chunk.lines.1)),
         "symbol": chunk.symbol.as_deref(),
         "type": chunk.symbol_type.as_deref(),
         "language": chunk.language.as_str(),
@@ -1688,6 +1708,7 @@ fn merged_warnings(first: Vec<String>, second: Vec<String>) -> Vec<String> {
 fn chunk_source_name(source: ChunkSource) -> &'static str {
     match source {
         ChunkSource::Search => "search",
+        ChunkSource::Preview => "preview",
         ChunkSource::Related => "related",
         ChunkSource::Dependency => "dependency",
     }
@@ -1717,10 +1738,6 @@ fn cluster_to_json(cluster: &crate::context::types::ResultCluster) -> Value {
         "chunk_count": cluster.chunk_count,
         "avg_relevance": cluster.avg_relevance,
     })
-}
-
-fn line_range(result: &HybridResult) -> String {
-    format!("{}-{}", result.start_line, result.end_line)
 }
 
 fn search_mode_name(mode: SearchMode) -> &'static str {
@@ -2561,6 +2578,100 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn search_cites_only_the_indexed_window_in_every_mode() {
+        let mut lines = vec!["fn citationneedle() {".to_string()];
+        for n in 2..360 {
+            lines.push(if n == 350 {
+                String::new()
+            } else {
+                format!("    // δ\u{2028}line {n}")
+            });
+        }
+        lines.push("}".into());
+        let fixture = indexed_fixture(&[("window.rs", &lines.join("\r\n"))]).await;
+        let embedder = FakeEmbedder::new();
+        for mode in ["keyword", "semantic", "hybrid"] {
+            let mut args = search_args(&fixture.repo, "citationneedle");
+            args.insert("mode".into(), json!(mode));
+            let req = parse_search_tool_request(Some(args)).unwrap();
+            let response = if mode == "keyword" {
+                run_search_keyword_only(&req, &fixture.repo, &fixture.config).await
+            } else {
+                run_search_with_embedder(&req, &fixture.repo, &fixture.config, &embedder).await
+            }
+            .unwrap();
+            let hits = response["results"].as_array().unwrap();
+            for (start, end) in [(1, 200), (151, 350), (301, 360)] {
+                let hit = hits
+                    .iter()
+                    .find(|row| row["lines"] == format!("{start}-{end}"))
+                    .expect("missing indexed window");
+                let snippet = hit["snippet"].as_str().unwrap();
+                assert_eq!(
+                    snippet.split('\n').count(),
+                    end - start + 1,
+                    "{mode}: {start}-{end}"
+                );
+                assert_eq!(snippet, lines[start - 1..end].join("\n"));
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn mixed_partial_index_only_cites_deep_hits_even_when_preview_is_trimmed() {
+        let fixture = indexed_fixture(&[("real.md", "path: real.md\nmixedneedle")]).await;
+        let preview = format!("path: brief.rs\nmixedneedle\n{}", "tail ".repeat(60));
+        let mut projection = Chunk::new(preview, "brief.rs".into(), 1, 3, None, None, None);
+        projection.id = "preview-id".into();
+        let mut text = TextIndex::new(&fixture.repo, &fixture.config).unwrap();
+        text.add_shallow_chunks(&[projection]).unwrap();
+        text.commit().unwrap();
+        drop(text);
+
+        let tracker = IndexStatusTracker::default();
+        tracker.mark_partial(&project_key(&fixture.repo.canonicalize().unwrap()));
+        let args = search_args(&fixture.repo, "mixedneedle");
+        let embeddings = EmbedderCache::default();
+        let health = IndexHealthCache::default();
+        let search = run_search_tool_with_status(
+            Some(args.clone()),
+            fixture.config.clone(),
+            &embeddings,
+            &health,
+            Some(&tracker),
+        )
+        .await
+        .unwrap();
+        for row in search["results"].as_array().unwrap() {
+            if row["file"] == "brief.rs" {
+                assert_eq!(row.get("lines"), Some(&Value::Null));
+                assert!(row["reason"].as_str().unwrap().contains("preview"));
+            } else {
+                assert_eq!(row["lines"], "1-2");
+                assert_eq!(row["snippet"], "path: real.md\nmixedneedle");
+            }
+        }
+        assert_eq!(search["results"].as_array().unwrap().len(), 2);
+        let mut args = args;
+        args.insert("scope".into(), json!("brief.rs"));
+        args.insert("token_budget".into(), json!(12));
+        let context = run_context_tool_with_status(
+            Some(args),
+            fixture.config.clone(),
+            &embeddings,
+            &health,
+            &ContextQueryCache::default(),
+            Some(&tracker),
+        )
+        .await
+        .unwrap();
+        let row = &context["context"][0];
+        assert_eq!(row.get("lines"), Some(&Value::Null));
+        assert_eq!(row["source"], "preview");
+        assert!(row["reason"].as_str().unwrap().contains("trimmed"));
+    }
+
+    #[tokio::test]
     async fn search_code_returns_ranked_results() {
         let fixture = indexed_fixture(&[
             (
@@ -3119,6 +3230,7 @@ mod tests {
                 .contains("partialshallowneedle"),
             "partial results must use stored shallow content: {response}"
         );
+        assert_eq!(results[0].get("lines"), Some(&Value::Null));
         assert_eq!(response["metadata"]["mode"], "keyword");
         assert_eq!(response["metadata"]["index_status"], "partial");
     }

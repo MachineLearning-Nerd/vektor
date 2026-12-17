@@ -361,7 +361,8 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
             let text = content[0]["content"].as_str().unwrap();
             assert!(text.contains("middledeclarationneedle"));
             assert!(text.contains("shallowtailneedle at actual line 166"));
-            assert_ne!(content[0]["lines"], "1-166");
+            assert_eq!(content[0].get("lines"), Some(&Value::Null));
+            assert_eq!(content[0]["source"], "preview");
             if let Some(prior) = &previous {
                 assert_eq!(prior, &response["context"]);
                 assert_eq!(response["metadata"]["cache_hit"], true);

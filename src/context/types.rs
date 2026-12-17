@@ -79,10 +79,13 @@ pub(crate) struct ResultCluster {
     pub(crate) avg_relevance: f32,
 }
 
+pub(crate) const PREVIEW_REASON: &str = "Shallow preview, not a contiguous source range";
+
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ChunkSource {
     Search,
+    Preview,
     Related,
     Dependency,
 }

@@ -76,6 +76,7 @@ impl Default for HybridSearchConfig {
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct HybridResult {
+    pub(crate) is_preview: bool,
     pub(crate) chunk_id: String,
     pub(crate) rel_path: String,
     pub(crate) start_line: u64,
@@ -373,6 +374,7 @@ fn fuse_hits_with_weights(
 fn semantic_result(hit: VectorSearchResult) -> HybridResult {
     let relevance_score = semantic_relevance(hit.score);
     HybridResult {
+        is_preview: false,
         chunk_id: hit.id,
         rel_path: hit.rel_path,
         start_line: u64::from(hit.start_line),
@@ -396,6 +398,7 @@ fn keyword_result(hit: KeywordHit, hydrated: Option<&VectorSearchResult>) -> Hyb
     let last_modified = hydrated.map(|hit| hit.last_modified).unwrap_or(0);
 
     HybridResult {
+        is_preview: hit.is_preview,
         chunk_id: hit.chunk_id,
         rel_path: hit.rel_path,
         start_line: hit.start_line,
@@ -420,6 +423,7 @@ fn merged_result(
 ) -> Option<HybridResult> {
     if let Some(hit) = semantic {
         return Some(HybridResult {
+            is_preview: false,
             chunk_id: hit.id.clone(),
             rel_path: hit.rel_path.clone(),
             start_line: u64::from(hit.start_line),
@@ -437,6 +441,7 @@ fn merged_result(
 
     if let Some(hit) = hydrated {
         return Some(HybridResult {
+            is_preview: false,
             chunk_id: hit.id.clone(),
             rel_path: hit.rel_path.clone(),
             start_line: u64::from(hit.start_line),
@@ -453,6 +458,7 @@ fn merged_result(
     }
 
     keyword.map(|hit| HybridResult {
+        is_preview: hit.is_preview,
         chunk_id: chunk_id.to_string(),
         rel_path: hit.rel_path.clone(),
         start_line: hit.start_line,
@@ -648,6 +654,7 @@ pub mod tests {
 
     fn keyword_hit(id: &str, score: f32) -> KeywordHit {
         KeywordHit {
+            is_preview: false,
             chunk_id: id.to_string(),
             rel_path: format!("src/{id}.rs"),
             content: format!("keyword content for {id}"),
