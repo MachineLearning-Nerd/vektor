@@ -9,14 +9,29 @@ use serde_json::{Value, json};
 
 #[test]
 fn mcp_stdio_initialize_list_and_call() {
+    check_stdio_mode(false);
+}
+
+#[test]
+fn source_only_stdio_without_model_lists_and_runs_only_current_source_tools() {
+    check_stdio_mode(true);
+}
+
+fn check_stdio_mode(source_only: bool) {
     let fake_home = tempfile::tempdir().expect("create fake home");
-    let mut child = Command::new(env!("CARGO_BIN_EXE_vektor"))
-        .arg("serve")
-        .args(["--transport", "stdio"])
+    let mut command = Command::new(env!("CARGO_BIN_EXE_vektor"));
+    command.arg("serve").args(["--transport", "stdio"]);
+    if source_only {
+        command
+            .arg("--source-only")
+            .env_remove("VEKTOR_UNSAFE_SKIP_WARMUP");
+    } else {
+        command.env("VEKTOR_UNSAFE_SKIP_WARMUP", "1");
+    }
+    let mut child = command
         .env("HOME", fake_home.path())
         .env("USERPROFILE", fake_home.path())
         .env("VEKTOR_LOG", "trace")
-        .env("VEKTOR_UNSAFE_SKIP_WARMUP", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -94,49 +109,68 @@ fn mcp_stdio_initialize_list_and_call() {
         .iter()
         .map(|tool| tool["name"].as_str().expect("tool name"))
         .collect::<Vec<_>>();
-    assert_eq!(
-        tool_names,
-        [
-            "index_codebase",
-            "search_code",
-            "get_context_for_prompt",
-            "get_context_for_error",
-            "resolve_python_symbol"
-        ]
-    );
-    assert_tool_schema_property(tools, "index_codebase", "force_full");
-    assert_tool_schema_property(tools, "search_code", "top_k");
-    assert_tool_schema_property(tools, "search_code", "mode");
-    assert_tool_schema_property(tools, "get_context_for_prompt", "max_files");
+    if source_only {
+        assert_eq!(
+            tool_names,
+            ["get_context_for_error", "resolve_python_symbol"]
+        );
+        for (i, name) in ["index_codebase", "search_code", "get_context_for_prompt"]
+            .iter()
+            .enumerate()
+        {
+            send(
+                &mut stdin,
+                json!({"jsonrpc": "2.0", "id": 20+i, "method": "tools/call", "params": {"name": name, "arguments": {}}}),
+            );
+            let denied = read_response(&line_rx, name);
+            assert_eq!(denied["id"], 20 + i);
+            assert_eq!(denied["error"]["code"], -32602, "{denied}");
+        }
+        assert!(!fake_home.path().join(".vektor").exists());
+    } else {
+        assert_eq!(
+            tool_names,
+            [
+                "index_codebase",
+                "search_code",
+                "get_context_for_prompt",
+                "get_context_for_error",
+                "resolve_python_symbol"
+            ]
+        );
+        assert_tool_schema_property(tools, "index_codebase", "force_full");
+        assert_tool_schema_property(tools, "search_code", "top_k");
+        assert_tool_schema_property(tools, "search_code", "mode");
+        assert_tool_schema_property(tools, "get_context_for_prompt", "max_files");
 
-    // `index_codebase` is now a REAL async handler. Pointed at a non-existent
-    // path, it fails gracefully (path validation) and returns a structured JSON
-    // error object — never a protocol error, never a panic, and (crucially for
-    // the stdio transport) nothing leaks onto stdout besides the JSON-RPC frame.
-    send(
-        &mut stdin,
-        json!({
-            "jsonrpc": "2.0",
-            "id": 3,
-            "method": "tools/call",
-            "params": {
-                "name": "index_codebase",
-                "arguments": { "path": "/nonexistent/vektor/serve/test/path" }
-            }
-        }),
-    );
-    let call_response = read_response(&line_rx, "index_codebase call");
-    assert_eq!(call_response["id"], 3);
-    assert_eq!(call_response["result"]["isError"], false);
-    assert_eq!(
-        call_response["result"]["structuredContent"]["status"], "error",
-        "bad path yields a structured error status: {call_response:#}"
-    );
-    assert!(
-        call_response["result"]["structuredContent"]["error"].is_string(),
-        "error response carries a message: {call_response:#}"
-    );
-
+        // `index_codebase` is now a REAL async handler. Pointed at a non-existent
+        // path, it fails gracefully (path validation) and returns a structured JSON
+        // error object — never a protocol error, never a panic, and (crucially for
+        // the stdio transport) nothing leaks onto stdout besides the JSON-RPC frame.
+        send(
+            &mut stdin,
+            json!({
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {
+                    "name": "index_codebase",
+                    "arguments": { "path": "/nonexistent/vektor/serve/test/path" }
+                }
+            }),
+        );
+        let call_response = read_response(&line_rx, "index_codebase call");
+        assert_eq!(call_response["id"], 3);
+        assert_eq!(call_response["result"]["isError"], false);
+        assert_eq!(
+            call_response["result"]["structuredContent"]["status"], "error",
+            "bad path yields a structured error status: {call_response:#}"
+        );
+        assert!(
+            call_response["result"]["structuredContent"]["error"].is_string(),
+            "error response carries a message: {call_response:#}"
+        );
+    }
     send(
         &mut stdin,
         json!({

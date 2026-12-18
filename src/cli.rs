@@ -67,6 +67,10 @@ pub struct IndexArgs {
 
 #[derive(clap::Args, Debug)]
 pub struct ServeArgs {
+    /// Serve only current-source Python tools; no model or index required.
+    #[arg(long)]
+    pub source_only: bool,
+
     /// Transport mode: stdio or sse
     #[arg(long)]
     pub transport: Option<String>,
@@ -112,6 +116,9 @@ pub async fn run(cli: Cli) -> Result<()> {
             tracing::info!(%transport, "vektor serve requested");
 
             match transport.as_str() {
+                "stdio" if args.source_only => {
+                    crate::mcp::start_source_only_stdio_server(config).await
+                }
                 "stdio" => crate::mcp::start_stdio_server(config).await,
                 "sse" => Err(VektorError::NotImplemented(
                     "vektor serve --transport sse (Phase 4)",

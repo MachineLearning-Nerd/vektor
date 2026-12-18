@@ -49,6 +49,8 @@ vektor index --dump-chunks src/main.rs
 
 The last command prints chunk metadata and source without creating an index or loading an embedding model. If `vektor` isn't found, ensure Cargo's bin directory (usually `~/.cargo/bin`) is on the `PATH` of both your shell and your MCP client.
 
+**Try real MCP calls before downloading a model.** If you already know a Python file and symbol, or have a project-relative pytest traceback, register a stdio server with command `vektor` and arguments `["serve", "--source-only", "--transport", "stdio"]`. Restart the client and ask for `resolve_python_symbol` or `get_context_for_error` (examples below). These read the current checkout: no embedding model, index or embedding API call is needed. This is the same binary and has the same native runtime requirements. This mode does **not** offer search, indexing or `get_context_for_prompt`. For those, follow the full setup below.
+
 ### 2. Index this checkout
 
 With the default settings, the first command downloads the [Jina v2 Base Code ONNX model](https://huggingface.co/jinaai/jina-embeddings-v2-base-code/tree/main/onnx) (about 642 MB) and tokenizer from Hugging Face. No API key is needed.
