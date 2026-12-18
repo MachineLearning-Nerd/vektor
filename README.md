@@ -165,6 +165,12 @@ With the default `embedding.backend = "onnx"`, the MCP server won't switch to Op
 
 At startup, the MCP server normally embeds dummy text with the configured backend. If `VEKTOR_UNSAFE_SKIP_WARMUP` is present, even with the value `0`, the server skips that step. Unset it to restore warm-up. The flag does **not** disable later embedding requests or block network access.
 
+## Can search find declarations beside functions?
+
+A [synthetic keyword check](benchmarks/declarations/README.md) found **10/10** targeted declarations, up from **0/10**. On the same 43 Vektor Rust files, the chunker produced 1,208 chunks instead of 1,190 (+1.51%), retaining every original chunk. This tests specific syntax gaps, not overall retrieval quality.
+
+**Upgrading?** Run `vektor index "$PWD"` once from the project root without filters, then restart the MCP server. The first scan reprocesses old `.py`, `.js`, `.jsx`, `.ts`, `.tsx`, `.rs` and `.go` entries, even if their source bytes are unchanged. Matching vectors can be reused. New chunks need embeddings, so check your backend before refreshing. There is no need to delete the index for this change.
+
 ## Can the right file still miss the right lines?
 
 Yes. In a local BGE CLS development run on Flask issue `5014`, the raw pool contained **35 of 39** previously unseen annotated lines. The normal relevance threshold removed all 35 even though the file ranked in the top 20. Reordering the survivors delivered none. An experimental second pass recovered all 35 at both 2,000 and 8,000 rendered tokens. That improvement did **not** transfer: both methods delivered 0 of 114 unseen lines at either budget on two new snapshots. On the first locked ContextBench case, xarray-2905, the experiment displaced all 30 useful baseline lines at 8k. We stopped after 1 of 24 locked cases and kept the other 23 unscored. The default stays unchanged. [See the native arena, regressions, and transfer status](benchmarks/ranking/ARENA.md).

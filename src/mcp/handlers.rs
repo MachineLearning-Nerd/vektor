@@ -2372,6 +2372,74 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn legacy_declarations_reindex_once_and_filtered_scans_leave_other_files_stale() {
+        let fixture = indexed_fixture(&[
+            ("a.rs", "\nfn keep() {}\n"),
+            ("b.py", "\ndef keep(): pass\n"),
+            ("notes.md", "unchanged docs"),
+        ])
+        .await;
+        let (repo, config) = (&fixture.repo, &fixture.config);
+
+        // Simulate v1: both stores contain only the functions, while SQLite
+        // records the actual (unchanged) file bytes without a recipe prefix.
+        let hashes = HashStore::open(repo, config).unwrap();
+        let db = rusqlite::Connection::open(hashes.db_path()).unwrap();
+        for (path, content) in [
+            ("a.rs", "enum GapReason { Missing }\nfn keep() {}\n"),
+            ("b.py", "ITEM_LIMIT = 3\ndef keep(): pass\n"),
+        ] {
+            let file = repo.join(path);
+            std::fs::write(&file, content).unwrap();
+            assert_eq!(
+                db.execute(
+                    "UPDATE file_hashes SET hash = ?1 WHERE rel_path = ?2",
+                    rusqlite::params![hash_file(&file).unwrap(), path]
+                )
+                .unwrap(),
+                1
+            );
+        }
+        let run = |extensions| {
+            run_request_with_fake_index(
+                IndexToolRequest {
+                    path: repo.to_string_lossy().into_owned(),
+                    force: false,
+                    extensions,
+                    embedding_backend: None,
+                },
+                config.clone(),
+            )
+        };
+        let filtered = run(Some(vec!["rs".to_owned()])).await.unwrap();
+        assert_eq!(
+            (filtered.changed, filtered.reused, filtered.embeddings),
+            (1, 1, 1)
+        );
+        let mut args = search_args(repo, "GapReason");
+        args.insert("mode".into(), json!("keyword"));
+        let mut request = parse_search_tool_request(Some(args)).unwrap();
+        let partial = run_search_keyword_only(&request, repo, config)
+            .await
+            .unwrap();
+        assert_eq!(partial["metadata"]["index_status"], "partial");
+        assert_eq!(partial["results"][0]["symbol"], "GapReason");
+        let full = run(None).await.unwrap();
+        assert_eq!(
+            (full.changed, full.unchanged, full.reused, full.embeddings),
+            (1, 2, 1, 1)
+        );
+        request.query = "ITEM_LIMIT".to_owned();
+        let complete = run_search_keyword_only(&request, repo, config)
+            .await
+            .unwrap();
+        assert_eq!(complete["metadata"]["index_status"], "full");
+        assert_eq!(complete["results"][0]["symbol"], "ITEM_LIMIT");
+        let warm = run(None).await.unwrap();
+        assert_eq!((warm.unchanged, warm.embeddings, warm.failed), (3, 0, 0));
+    }
+
+    #[tokio::test]
     async fn keyword_search_works_after_filtered_index() {
         let tempdir = tempfile::tempdir().expect("tempdir");
         let repo = tempdir.path().join("repo");

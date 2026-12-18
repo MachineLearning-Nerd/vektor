@@ -103,7 +103,7 @@ pub fn chunk_file(path: &Path, content: &str, config: &Config) -> Vec<Chunk> {
                     );
                     sliding::extract_chunks_sliding(content, &rel_path, Some(language), config)
                 } else {
-                    ast_chunks
+                    return ast_chunks;
                 }
             }
             Err(error) => {
@@ -249,6 +249,140 @@ mod tests {
         assert_eq!(chunks[0].symbol_name, None);
         assert_eq!(chunks[0].symbol_type, None);
         assert_eq!(chunks[0].id.len(), 64);
+    }
+
+    #[test]
+    fn mixed_files_keep_existing_chunks_and_add_named_module_declarations() {
+        for (path, prefix, declaration, name, existing) in [
+            (
+                "a.rs",
+                "",
+                "pub enum GapReason { NoHit, Budget }",
+                "GapReason",
+                "fn keep() {}",
+            ),
+            (
+                "a.go",
+                "package a\n",
+                "type Service struct{ Key int }",
+                "Service",
+                "func keep() {}",
+            ),
+            (
+                "a.go",
+                "package a\n",
+                "type Printer interface{ Print() }",
+                "Printer",
+                "func keep() {}",
+            ),
+            (
+                "a.py",
+                "",
+                "ITEM_LIMIT: int = 4",
+                "ITEM_LIMIT",
+                "def keep(): pass",
+            ),
+            (
+                "a.ts",
+                "",
+                "export interface Radius { r: number }",
+                "Radius",
+                "function keep() {}",
+            ),
+            (
+                "a.ts",
+                "",
+                "type Tag = number | string;",
+                "Tag",
+                "function keep() {}",
+            ),
+            (
+                "a.js",
+                "",
+                "export const mapItem = x => x;",
+                "mapItem",
+                "function keep() {}",
+            ),
+            (
+                "a.tsx",
+                "",
+                "const Icon = () => <svg />;",
+                "Icon",
+                "function keep() {}",
+            ),
+            (
+                "a.jsx",
+                "",
+                "export const View = function() { return <div />; };",
+                "View",
+                "function keep() {}",
+            ),
+        ] {
+            let path = Path::new(path);
+            let config = Config::default();
+            let file = format!("{prefix}{declaration}\r\n{existing}\n");
+            let chunks = chunk_file(path, &file, &config);
+            let control = chunk_file(path, &format!("{prefix}\r\n{existing}\n"), &config);
+            assert_eq!(chunks.len(), 2, "{file}");
+            assert_eq!(&chunks[1..], control, "keep original chunk in {file}");
+            let expected_line = prefix.lines().count() + 1;
+            let added = &chunks[0];
+            assert_eq!(added.symbol_name.as_deref(), Some(name), "{file}");
+            assert_eq!(added.content, declaration, "{file}");
+            assert_eq!(
+                (added.start_line, added.end_line),
+                (expected_line, expected_line)
+            );
+            assert_ne!(added.id, chunks[1].id);
+            assert_eq!(chunks, chunk_file(path, &file, &config));
+        }
+    }
+
+    #[test]
+    fn supplements_never_replace_sliding_coverage_or_nested_declarations() {
+        let config = Config::default();
+        let script = "const view = () => 1;\nconsole.log(view());";
+        let chunks = chunk_file(Path::new("view.js"), script, &config);
+        assert_eq!(chunks.len(), 1);
+        assert_eq!(chunks[0].content, script);
+        assert!(chunks[0].symbol_name.is_none());
+
+        for (path, source) in [
+            ("a.js", "export const f = () => { function keep() {} };"),
+            ("a.js", "const x = 1, y = () => 3;\nfunction keep() {}"),
+            ("a.js", "const {x} = () => 3;\nfunction keep() {}"),
+            (
+                "a.py",
+                "var = 2\nITEM = SECOND = 3\ndef keep():\n    LIMIT = 4",
+            ),
+            ("a.rs", "fn keep() { enum Local { Missing } }"),
+        ] {
+            let chunks = chunk_file(Path::new(path), source, &config);
+            assert_eq!(chunks.len(), 1, "{source}");
+            assert_eq!(chunks[0].symbol_name.as_deref(), Some("keep"), "{source}");
+        }
+    }
+
+    #[test]
+    fn a_preceding_declaration_does_not_shift_anonymous_chunk_ids() {
+        let path = Path::new("src/lib.rs");
+        let config = Config::default();
+        let original = chunk_file(path, "\nimpl<T> Wrapper<T> {}\n", &config);
+        let new = chunk_file(path, "enum Flag { On }\nimpl<T> Wrapper<T> {}\n", &config);
+        assert_eq!(original.len(), 1);
+        assert!(original[0].symbol_name.is_none());
+        assert_eq!(&new[1..], original);
+    }
+
+    #[test]
+    fn repeated_module_assignments_have_distinct_reproducible_ids() {
+        let path = Path::new("mod.py");
+        let source = "LIMIT = 3\nLIMIT = 3\ndef keep(): pass\n";
+        let chunks = chunk_file(path, source, &Config::default());
+        assert_eq!(chunks.len(), 3);
+        assert_eq!(chunks[0].content_hash, chunks[1].content_hash);
+        assert_ne!(chunks[0].id, chunks[1].id);
+        assert_eq!(chunks, chunk_file(path, source, &Config::default()));
     }
 
     fn numbered_lines(count: usize) -> String {
