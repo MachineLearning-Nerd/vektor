@@ -88,7 +88,7 @@ pub async fn run(cli: Cli) -> Result<()> {
         _ => None,
     };
     if let Some(args) = init_args {
-        let report = crate::init::run(args)?;
+        let report = crate::init::run(args, cli.config.as_deref())?;
         println!("{}", report.as_text());
         return Ok(());
     }

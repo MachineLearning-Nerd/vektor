@@ -72,7 +72,7 @@ onnx_model = "BAAI/bge-small-en-v1.5"
 
 Then run the same `vektor models download` and `vektor index "$PWD"` commands above. The downloader supports the exact built-in IDs `BAAI/bge-small-en-v1.5` and `jinaai/jina-embeddings-v2-base-code`. Install custom ONNX artifacts manually. `vektor models download --lite` always fetches BGE-small but does not select it.
 
-If you use a custom config file, pass the same absolute path to the download and index commands. `vektor init` does not forward `--config`: in your MCP client, set the server args to `["--config", "/absolute/path/to/bge.toml", "serve", "--transport", "stdio"]`. If you use environment overrides, set the same values in your MCP client.
+If you use a custom config file, pass it to download, index and init. For example, `vektor --config ./bge.toml init --agent codex` checks the config before writing and registers its absolute path so the client can launch Vektor from another directory. Keep the file in place. Use an absolute `[index].data_dir` or the home-relative default, and set any environment overrides in your MCP client too.
 
 Already indexed with a different model? Keep that index. Set `[index].data_dir` to a separate directory in your BGE configuration before running the download and index commands. Do not reuse vectors from a different model.
 

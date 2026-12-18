@@ -42,14 +42,15 @@ impl InitReport {
     }
 }
 
-pub(crate) fn run(args: InitArgs) -> Result<InitReport> {
+pub(crate) fn run(args: InitArgs, config: Option<&Path>) -> Result<InitReport> {
     let home = dirs::home_dir()
         .ok_or_else(|| VektorError::Config("could not resolve home directory".to_string()))?;
-    run_with_home(args, home)
+    run_with_home(args, home, config)
 }
 
-pub(crate) fn run_with_home(args: InitArgs, home: PathBuf) -> Result<InitReport> {
-    let changes = plan_changes(&args, &home)?;
+fn run_with_home(args: InitArgs, home: PathBuf, config: Option<&Path>) -> Result<InitReport> {
+    let server_args = mcp_server_args(config)?;
+    let changes = plan_changes(&args, &home, &server_args)?;
     let mut lines = Vec::with_capacity(changes.len());
 
     for change in changes {
@@ -83,14 +84,41 @@ struct PlannedChange {
     content: String,
 }
 
-fn plan_changes(args: &InitArgs, home: &Path) -> Result<Vec<PlannedChange>> {
+fn mcp_server_args(config: Option<&Path>) -> Result<Vec<String>> {
+    let mut argv = Vec::new();
+    if let Some(path) = config {
+        // MCP clients need not launch from the directory where init ran.
+        let path = std::path::absolute(path)?;
+        crate::config::Config::load(Some(path.clone())).map_err(|_| {
+            VektorError::Config(format!(
+                "cannot load explicit config file: {}",
+                path.display()
+            ))
+        })?;
+        let path = path
+            .into_os_string()
+            .into_string()
+            .map_err(|_| VektorError::Config("MCP client config paths must be UTF-8".into()))?;
+        argv.extend(["--config".to_string(), path]);
+    }
+    argv.extend(["serve", "--transport", "stdio"].map(String::from));
+    Ok(argv)
+}
+
+fn plan_changes(
+    args: &InitArgs,
+    home: &Path,
+    server_args: &[String],
+) -> Result<Vec<PlannedChange>> {
     selected_agents(args)
         .into_iter()
         .map(|agent| {
             let path = agent.config_path(home);
             let content = match agent {
-                InitAgent::Claude | InitAgent::Cursor => json_config_content(&path, args.force)?,
-                InitAgent::Codex => codex_config_content(&path, args.force)?,
+                InitAgent::Claude | InitAgent::Cursor => {
+                    json_config_content(&path, args.force, server_args)?
+                }
+                InitAgent::Codex => codex_config_content(&path, args.force, server_args)?,
             };
             Ok(PlannedChange {
                 agent,
@@ -126,7 +154,7 @@ impl InitAgent {
     }
 }
 
-fn json_config_content(path: &Path, force: bool) -> Result<String> {
+fn json_config_content(path: &Path, force: bool, server_args: &[String]) -> Result<String> {
     let mut root = read_json_config(path)?;
     let root_object = root.as_object_mut().ok_or_else(|| {
         VektorError::Config(format!("{} must contain a JSON object", path.display()))
@@ -145,7 +173,10 @@ fn json_config_content(path: &Path, force: bool) -> Result<String> {
     if servers_object.contains_key("vektor") && !force {
         return Err(existing_entry_error(path));
     }
-    servers_object.insert("vektor".to_string(), mcp_server_json());
+    servers_object.insert(
+        "vektor".to_string(),
+        json!({"command": "vektor", "args": server_args}),
+    );
 
     serde_json::to_string_pretty(&root)
         .map(|mut content| {
@@ -165,14 +196,7 @@ fn read_json_config(path: &Path) -> Result<JsonValue> {
     })
 }
 
-fn mcp_server_json() -> JsonValue {
-    json!({
-        "command": "vektor",
-        "args": ["serve", "--transport", "stdio"]
-    })
-}
-
-fn codex_config_content(path: &Path, force: bool) -> Result<String> {
+fn codex_config_content(path: &Path, force: bool, server_args: &[String]) -> Result<String> {
     let mut root_table = read_toml_config(path)?;
     let servers = root_table
         .entry("mcp_servers".to_string())
@@ -187,7 +211,7 @@ fn codex_config_content(path: &Path, force: bool) -> Result<String> {
     if servers_table.contains_key("vektor") && !force {
         return Err(existing_entry_error(path));
     }
-    servers_table.insert("vektor".to_string(), codex_server_toml());
+    servers_table.insert("vektor".to_string(), codex_server_toml(server_args));
 
     toml::to_string_pretty(&root_table)
         .map(|mut content| {
@@ -207,7 +231,7 @@ fn read_toml_config(path: &Path) -> Result<TomlTable> {
     })
 }
 
-fn codex_server_toml() -> TomlValue {
+fn codex_server_toml(server_args: &[String]) -> TomlValue {
     let mut table = TomlTable::new();
     table.insert(
         "command".to_string(),
@@ -215,12 +239,7 @@ fn codex_server_toml() -> TomlValue {
     );
     table.insert(
         "args".to_string(),
-        TomlValue::Array(
-            ["serve", "--transport", "stdio"]
-                .into_iter()
-                .map(|value| TomlValue::String(value.to_string()))
-                .collect(),
-        ),
+        TomlValue::Array(server_args.iter().cloned().map(TomlValue::String).collect()),
     );
     TomlValue::Table(table)
 }
@@ -256,7 +275,7 @@ mod tests {
     fn init_mcp_config_writes_all_supported_agent_entries() {
         let home = tempfile::tempdir().expect("home");
 
-        run_with_home(all_agents_args(), home.path().to_path_buf()).expect("init all agents");
+        run_with_home(all_agents_args(), home.path().to_path_buf(), None).expect("init all agents");
 
         let claude = std::fs::read_to_string(home.path().join(".claude.json")).expect("claude");
         assert!(claude.contains("\"mcpServers\""));
@@ -300,7 +319,7 @@ mod tests {
             ..args_for(InitAgent::Claude)
         };
 
-        let report = run_with_home(args, home.path().to_path_buf()).expect("dry run");
+        let report = run_with_home(args, home.path().to_path_buf(), None).expect("dry run");
 
         assert!(report.as_text().contains("would update Claude Code"));
         assert!(!home.path().join(".claude.json").exists());
@@ -315,7 +334,8 @@ mod tests {
         )
         .expect("seed claude");
 
-        run_with_home(args_for(InitAgent::Claude), home.path().to_path_buf()).expect("init claude");
+        run_with_home(args_for(InitAgent::Claude), home.path().to_path_buf(), None)
+            .expect("init claude");
 
         let claude = std::fs::read_to_string(home.path().join(".claude.json")).expect("claude");
         assert!(claude.contains("\"other\""));
@@ -333,7 +353,7 @@ mod tests {
         )
         .expect("seed cursor");
 
-        let error = run_with_home(args_for(InitAgent::Cursor), home.path().to_path_buf())
+        let error = run_with_home(args_for(InitAgent::Cursor), home.path().to_path_buf(), None)
             .expect_err("existing vektor should be protected");
 
         assert!(error.to_string().contains("--force"));
@@ -355,7 +375,7 @@ mod tests {
             ..args_for(InitAgent::Codex)
         };
 
-        run_with_home(args, home.path().to_path_buf()).expect("force codex");
+        run_with_home(args, home.path().to_path_buf(), None).expect("force codex");
 
         let codex = std::fs::read_to_string(home.path().join(".codex/config.toml")).expect("codex");
         assert!(codex.contains("command = \"vektor\""));
