@@ -1,29 +1,9 @@
 name: CI
 
-# Build + lint + test gate — DISABLED for cost (manual-only).
-#
-# macOS runners bill at 10x included minutes; this repo is in solo, private,
-# doc-heavy development, so the gate now runs LOCALLY via `scripts/ci.sh`
-# (run it before pushing). This workflow is retained manual-only so you can
-# still trigger a full cloud build from the Actions tab before a release —
-# a manual run exercises BOTH macOS + Linux, which is what you want for
-# release validation.
-#
-# To re-enable automatic CI (e.g. at launch / when contributors arrive),
-# uncomment the push/pull_request triggers below — they already carry a
-# paths-ignore for docs so doc-only commits won't burn runner minutes.
-#
-# Full 5-platform matrix is manual-only until launch. cargo-deny (task 0.4)
-# still runs automatically in .github/workflows/audit.yml (Ubuntu-only, cheap).
+# Manual only. Run scripts/ci.sh locally before requesting hosted validation.
 
 on:
-  workflow_dispatch:        # manual trigger only — $0 until you run it
-  # push:
-  #   branches: [main]
-  #   paths-ignore: ['**.md', 'docs/**']
-  # pull_request:
-  #   branches: [main]
-  #   paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
 
 # Cancel an in-flight run when a newer commit lands on the same ref.
 concurrency:
@@ -43,33 +23,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-13
-            target: x86_64-apple-darwin
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
-          - os: windows-latest
+          - os: windows-2025
             target: x86_64-pc-windows-msvc
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      # rust-toolchain.toml pins channel 1.91.0 with rustfmt+clippy.
-      # The dtolnay action respects rust-toolchain.toml automatically when
-      # no `toolchain:` input is supplied.
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
-          targets: ${{ matrix.target }}
+          persist-credentials: false
 
-      # lance-encoding's build.rs invokes protoc to generate Rust types from
-      # .proto files. CI runners (ubuntu-latest, macos-latest) don't have
-      # protoc installed by default. arduino/setup-protoc handles install
-      # cross-platform.
+      - name: Install pinned toolchain
+        run: rustc -vV
+
       - name: Install protoc
         uses: arduino/setup-protoc@v3
         with:
@@ -82,12 +52,12 @@ jobs:
         run: cargo fmt --check
 
       - name: cargo clippy
-        run: cargo clippy --workspace --all-targets --target ${{ matrix.target }} -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --target ${{ matrix.target }} -- -D warnings
 
       - name: cargo test
-        run: cargo test --workspace --target ${{ matrix.target }}
+        run: cargo test --locked --workspace --target ${{ matrix.target }}
 
       - name: cargo doc (no-deps)
-        run: cargo doc --workspace --no-deps --target ${{ matrix.target }}
+        run: cargo doc --locked --workspace --no-deps --target ${{ matrix.target }}
         env:
           RUSTDOCFLAGS: "-D warnings"
