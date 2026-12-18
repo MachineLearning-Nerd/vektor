@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "bulk_provenance": "Eight authored, known-location questions over eight selected source files from four public repos; not sampled end-to-end tasks.",
+  "limits_utf8": [
+    450,
+    1200
+  ],
+  "max_window_lines": 49,
+  "max_choices": 3,
+  "sources": [
+    {
+      "id": "ps",
+      "repo": "psf/requests",
+      "ref": "v2.32.3",
+      "path": "src/requests/sessions.py",
+      "blob": "b387bc36df7bc064b502adcb3c1a4527dd401fda"
+    },
+    {
+      "id": "pm",
+      "repo": "psf/requests",
+      "ref": "v2.32.3",
+      "path": "src/requests/models.py",
+      "blob": "8f56ca7d23a9a12084df80cb649e019572308cfe"
+    },
+    {
+      "id": "fc",
+      "repo": "pallets/flask",
+      "ref": "3.0.3",
+      "path": "src/flask/sansio/scaffold.py",
+      "blob": "69e33a095b6e63a64dd4be61fd381a3ba659dd0a"
+    },
+    {
+      "id": "ff",
+      "repo": "pallets/flask",
+      "ref": "3.0.3",
+      "path": "src/flask/sansio/app.py",
+      "blob": "01fd5dbfaefe3f79a137957639e4df8a6c057501"
+    },
+    {
+      "id": "gr",
+      "repo": "golang/go",
+      "ref": "go1.22.0",
+      "path": "src/net/http/httptest/recorder.go",
+      "blob": "dd51901b0d3b948c5fc0519127a4cdb0009748f2"
+    },
+    {
+      "id": "gs",
+      "repo": "golang/go",
+      "ref": "go1.22.0",
+      "path": "src/net/http/httptest/server.go",
+      "blob": "5095b438ec9487d214e7e84b2ade092700b788bb"
+    },
+    {
+      "id": "vr",
+      "repo": "MachineLearning-Nerd/vektor",
+      "ref": "dbfd9ae3cbf3760e4bd9e12d6bf825bdfd5cd0b4",
+      "path": "src/context/rendered.rs",
+      "blob": "584926b193988e43dccf9fc23f04a58174cb901e"
+    },
+    {
+      "id": "ve",
+      "repo": "MachineLearning-Nerd/vektor",
+      "ref": "dbfd9ae3cbf3760e4bd9e12d6bf825bdfd5cd0b4",
+      "path": "src/context/expander.rs",
+      "blob": "e1b02ff28551db2a1e0937f733b73f6164cd35c4"
+    }
+  ],
+  "cases": [
+    {
+      "id": "requests-mount",
+      "source": "ps",
+      "symbol": "Session.mount",
+      "gold": [
+        [
+          805,
+          805
+        ],
+        [
+          807,
+          808
+        ]
+      ],
+      "intent": "Preserve adapter prefix priority on replacement."
+    },
+    {
+      "id": "flask-route",
+      "source": "fc",
+      "symbol": "Scaffold.route",
+      "gold": [
+        [
+          361,
+          363
+        ],
+        [
+          365,
+          365
+        ]
+      ],
+      "intent": "Preserve explicit endpoint name forwarding in a route decorator."
+    },
+    {
+      "id": "requests-stream",
+      "source": "pm",
+      "symbol": "Response.iter_content",
+      "line": 848,
+      "gold": [
+        [
+          839,
+          844
+        ],
+        [
+          850,
+          855
+        ]
+      ],
+      "intent": "Preserve streamed vs already-consumed bytes, plus decode behavior."
+    },
+    {
+      "id": "flask-options",
+      "source": "ff",
+      "symbol": "App.add_url_rule",
+      "line": 643,
+      "gold": [
+        [
+          635,
+          642
+        ],
+        [
+          644,
+          648
+        ]
+      ],
+      "intent": "Honor an explicitly supplied OPTIONS policy."
+    },
+    {
+      "id": "go-recorder-content",
+      "source": "gr",
+      "line": 201,
+      "prefix_start": 181,
+      "prefix_end": 238,
+      "gold": [
+        [
+          196,
+          199
+        ],
+        [
+          203,
+          205
+        ]
+      ],
+      "intent": "Preserve default status and empty body conventions."
+    },
+    {
+      "id": "go-server-shutdown",
+      "source": "gs",
+      "line": 227,
+      "prefix_start": 202,
+      "prefix_end": 252,
+      "gold": [
+        [
+          228,
+          229
+        ],
+        [
+          245,
+          248
+        ],
+        [
+          251,
+          251
+        ]
+      ],
+      "intent": "Preserve both immediate idle handling and the later wait for requests."
+    },
+    {
+      "id": "rust-context-pack",
+      "source": "vr",
+      "line": 140,
+      "prefix_start": 48,
+      "prefix_end": 167,
+      "gold": [
+        [
+          139,
+          139
+        ],
+        [
+          141,
+          146
+        ],
+        [
+          148,
+          148
+        ]
+      ],
+      "intent": "Keep retained text and cited ending line synchronized after clipping."
+    },
+    {
+      "id": "rust-candidate-order",
+      "source": "ve",
+      "line": 172,
+      "prefix_start": 141,
+      "prefix_end": 182,
+      "gold": [
+        [
+          168,
+          171
+        ],
+        [
+          173,
+          175
+        ],
+        [
+          179,
+          180
+        ]
+      ],
+      "intent": "Retain deterministic order and remove previously included paths."
+    }
+  ],
+  "controls": [
+    {
+      "name": "getter-setter",
+      "source": "fc",
+      "symbol": "Scaffold.static_folder",
+      "expect": "ambiguous"
+    },
+    {
+      "name": "missing-definition",
+      "source": "ps",
+      "symbol": "Session.absent_test_only",
+      "expect": "not_found"
+    },
+    {
+      "name": "wrong-file",
+      "source": "fc",
+      "symbol": "Session.mount",
+      "expect": "not_found"
+    },
+    {
+      "name": "short-budget",
+      "source": "ps",
+      "symbol": "Session.mount",
+      "limit": 16,
+      "expect": "over_budget"
+    },
+    {
+      "name": "late-large-body-without-anchor",
+      "source": "pm",
+      "symbol": "Response.iter_content",
+      "limit": 450,
+      "expect": "over_budget"
+    },
+    {
+      "name": "outside-source",
+      "source": "gs",
+      "line": 99999,
+      "expect": "not_found"
+    },
+    {
+      "name": "line-outside-symbol",
+      "source": "ps",
+      "symbol": "Session.mount",
+      "line": 781,
+      "expect": "not_found"
+    },
+    {
+      "name": "stale-digest",
+      "source": "ve",
+      "line": 172,
+      "expect": "stale"
+    }
+  ]
+}

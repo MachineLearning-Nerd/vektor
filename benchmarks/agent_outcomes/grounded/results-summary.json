@@ -1,0 +1,1036 @@
+{
+  "protocol": "frozen-known-location-v1",
+  "rows": [
+    {
+      "case": "requests-mount",
+      "cap": 450,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          799,
+          808
+        ],
+        "utf8_bytes": 408
+      },
+      "gold_total": 3,
+      "gold_seen": [
+        805,
+        807,
+        808
+      ]
+    },
+    {
+      "case": "requests-mount",
+      "cap": 450,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          793,
+          804
+        ],
+        "utf8_bytes": 388
+      },
+      "gold_total": 3,
+      "gold_seen": []
+    },
+    {
+      "case": "requests-mount",
+      "cap": 450,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          799,
+          808
+        ],
+        "utf8_bytes": 408
+      },
+      "gold_total": 3,
+      "gold_seen": [
+        805,
+        807,
+        808
+      ]
+    },
+    {
+      "case": "flask-route",
+      "cap": 450,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          335,
+          346
+        ],
+        "utf8_bytes": 444
+      },
+      "gold_total": 4,
+      "gold_seen": []
+    },
+    {
+      "case": "flask-route",
+      "cap": 450,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          330,
+          340
+        ],
+        "utf8_bytes": 421
+      },
+      "gold_total": 4,
+      "gold_seen": []
+    },
+    {
+      "case": "flask-route",
+      "cap": 450,
+      "arm": "focused",
+      "result": {
+        "status": "over_budget",
+        "required_utf8_bytes": 1107
+      },
+      "gold_total": 4,
+      "gold_seen": []
+    },
+    {
+      "case": "requests-stream",
+      "cap": 450,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          799,
+          805
+        ],
+        "utf8_bytes": 438
+      },
+      "gold_total": 12,
+      "gold_seen": []
+    },
+    {
+      "case": "requests-stream",
+      "cap": 450,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          842,
+          852
+        ],
+        "utf8_bytes": 414
+      },
+      "gold_total": 12,
+      "gold_seen": [
+        842,
+        843,
+        844,
+        850,
+        851,
+        852
+      ]
+    },
+    {
+      "case": "requests-stream",
+      "cap": 450,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          842,
+          852
+        ],
+        "utf8_bytes": 414
+      },
+      "gold_total": 12,
+      "gold_seen": [
+        842,
+        843,
+        844,
+        850,
+        851,
+        852
+      ]
+    },
+    {
+      "case": "flask-options",
+      "cap": 450,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          604,
+          615
+        ],
+        "utf8_bytes": 430
+      },
+      "gold_total": 13,
+      "gold_seen": []
+    },
+    {
+      "case": "flask-options",
+      "cap": 450,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          637,
+          649
+        ],
+        "utf8_bytes": 437
+      },
+      "gold_total": 13,
+      "gold_seen": [
+        637,
+        638,
+        639,
+        640,
+        641,
+        642,
+        644,
+        645,
+        646,
+        647,
+        648
+      ]
+    },
+    {
+      "case": "flask-options",
+      "cap": 450,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          637,
+          649
+        ],
+        "utf8_bytes": 437
+      },
+      "gold_total": 13,
+      "gold_seen": [
+        637,
+        638,
+        639,
+        640,
+        641,
+        642,
+        644,
+        645,
+        646,
+        647,
+        648
+      ]
+    },
+    {
+      "case": "go-recorder-content",
+      "cap": 450,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          181,
+          198
+        ],
+        "utf8_bytes": 417
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        196,
+        197,
+        198
+      ]
+    },
+    {
+      "case": "go-recorder-content",
+      "cap": 450,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          194,
+          207
+        ],
+        "utf8_bytes": 444
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        196,
+        197,
+        198,
+        199,
+        203,
+        204,
+        205
+      ]
+    },
+    {
+      "case": "go-recorder-content",
+      "cap": 450,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          194,
+          207
+        ],
+        "utf8_bytes": 444
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        196,
+        197,
+        198,
+        199,
+        203,
+        204,
+        205
+      ]
+    },
+    {
+      "case": "go-server-shutdown",
+      "cap": 450,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          202,
+          212
+        ],
+        "utf8_bytes": 420
+      },
+      "gold_total": 7,
+      "gold_seen": []
+    },
+    {
+      "case": "go-server-shutdown",
+      "cap": 450,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          222,
+          231
+        ],
+        "utf8_bytes": 447
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        228,
+        229
+      ]
+    },
+    {
+      "case": "go-server-shutdown",
+      "cap": 450,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          222,
+          231
+        ],
+        "utf8_bytes": 447
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        228,
+        229
+      ]
+    },
+    {
+      "case": "rust-context-pack",
+      "cap": 450,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          48,
+          59
+        ],
+        "utf8_bytes": 422
+      },
+      "gold_total": 8,
+      "gold_seen": []
+    },
+    {
+      "case": "rust-context-pack",
+      "cap": 450,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          135,
+          144
+        ],
+        "utf8_bytes": 436
+      },
+      "gold_total": 8,
+      "gold_seen": [
+        139,
+        141,
+        142,
+        143,
+        144
+      ]
+    },
+    {
+      "case": "rust-context-pack",
+      "cap": 450,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          135,
+          144
+        ],
+        "utf8_bytes": 436
+      },
+      "gold_total": 8,
+      "gold_seen": [
+        139,
+        141,
+        142,
+        143,
+        144
+      ]
+    },
+    {
+      "case": "rust-candidate-order",
+      "cap": 450,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          141,
+          154
+        ],
+        "utf8_bytes": 428
+      },
+      "gold_total": 9,
+      "gold_seen": []
+    },
+    {
+      "case": "rust-candidate-order",
+      "cap": 450,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          165,
+          178
+        ],
+        "utf8_bytes": 397
+      },
+      "gold_total": 9,
+      "gold_seen": [
+        168,
+        169,
+        170,
+        171,
+        173,
+        174,
+        175
+      ]
+    },
+    {
+      "case": "rust-candidate-order",
+      "cap": 450,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          165,
+          178
+        ],
+        "utf8_bytes": 397
+      },
+      "gold_total": 9,
+      "gold_seen": [
+        168,
+        169,
+        170,
+        171,
+        173,
+        174,
+        175
+      ]
+    },
+    {
+      "case": "requests-mount",
+      "cap": 1200,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          799,
+          808
+        ],
+        "utf8_bytes": 408
+      },
+      "gold_total": 3,
+      "gold_seen": [
+        805,
+        807,
+        808
+      ]
+    },
+    {
+      "case": "requests-mount",
+      "cap": 1200,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          782,
+          818
+        ],
+        "utf8_bytes": 1188
+      },
+      "gold_total": 3,
+      "gold_seen": [
+        805,
+        807,
+        808
+      ]
+    },
+    {
+      "case": "requests-mount",
+      "cap": 1200,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          799,
+          808
+        ],
+        "utf8_bytes": 408
+      },
+      "gold_total": 3,
+      "gold_seen": [
+        805,
+        807,
+        808
+      ]
+    },
+    {
+      "case": "flask-route",
+      "cap": 1200,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          335,
+          365
+        ],
+        "utf8_bytes": 1107
+      },
+      "gold_total": 4,
+      "gold_seen": [
+        361,
+        362,
+        363,
+        365
+      ]
+    },
+    {
+      "case": "flask-route",
+      "cap": 1200,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          318,
+          351
+        ],
+        "utf8_bytes": 1166
+      },
+      "gold_total": 4,
+      "gold_seen": []
+    },
+    {
+      "case": "flask-route",
+      "cap": 1200,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          335,
+          365
+        ],
+        "utf8_bytes": 1107
+      },
+      "gold_total": 4,
+      "gold_seen": [
+        361,
+        362,
+        363,
+        365
+      ]
+    },
+    {
+      "case": "requests-stream",
+      "cap": 1200,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          799,
+          822
+        ],
+        "utf8_bytes": 1172
+      },
+      "gold_total": 12,
+      "gold_seen": []
+    },
+    {
+      "case": "requests-stream",
+      "cap": 1200,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          832,
+          863
+        ],
+        "utf8_bytes": 1183
+      },
+      "gold_total": 12,
+      "gold_seen": [
+        839,
+        840,
+        841,
+        842,
+        843,
+        844,
+        850,
+        851,
+        852,
+        853,
+        854,
+        855
+      ]
+    },
+    {
+      "case": "requests-stream",
+      "cap": 1200,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          824,
+          855
+        ],
+        "utf8_bytes": 1197
+      },
+      "gold_total": 12,
+      "gold_seen": [
+        839,
+        840,
+        841,
+        842,
+        843,
+        844,
+        850,
+        851,
+        852,
+        853,
+        854,
+        855
+      ]
+    },
+    {
+      "case": "flask-options",
+      "cap": 1200,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          604,
+          632
+        ],
+        "utf8_bytes": 1153
+      },
+      "gold_total": 13,
+      "gold_seen": []
+    },
+    {
+      "case": "flask-options",
+      "cap": 1200,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          629,
+          657
+        ],
+        "utf8_bytes": 1183
+      },
+      "gold_total": 13,
+      "gold_seen": [
+        635,
+        636,
+        637,
+        638,
+        639,
+        640,
+        641,
+        642,
+        644,
+        645,
+        646,
+        647,
+        648
+      ]
+    },
+    {
+      "case": "flask-options",
+      "cap": 1200,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          629,
+          657
+        ],
+        "utf8_bytes": 1183
+      },
+      "gold_total": 13,
+      "gold_seen": [
+        635,
+        636,
+        637,
+        638,
+        639,
+        640,
+        641,
+        642,
+        644,
+        645,
+        646,
+        647,
+        648
+      ]
+    },
+    {
+      "case": "go-recorder-content",
+      "cap": 1200,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          181,
+          224
+        ],
+        "utf8_bytes": 1200
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        196,
+        197,
+        198,
+        199,
+        203,
+        204,
+        205
+      ]
+    },
+    {
+      "case": "go-recorder-content",
+      "cap": 1200,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          181,
+          224
+        ],
+        "utf8_bytes": 1200
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        196,
+        197,
+        198,
+        199,
+        203,
+        204,
+        205
+      ]
+    },
+    {
+      "case": "go-recorder-content",
+      "cap": 1200,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          181,
+          224
+        ],
+        "utf8_bytes": 1200
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        196,
+        197,
+        198,
+        199,
+        203,
+        204,
+        205
+      ]
+    },
+    {
+      "case": "go-server-shutdown",
+      "cap": 1200,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          202,
+          226
+        ],
+        "utf8_bytes": 1159
+      },
+      "gold_total": 7,
+      "gold_seen": []
+    },
+    {
+      "case": "go-server-shutdown",
+      "cap": 1200,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          214,
+          239
+        ],
+        "utf8_bytes": 1174
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        228,
+        229
+      ]
+    },
+    {
+      "case": "go-server-shutdown",
+      "cap": 1200,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          214,
+          239
+        ],
+        "utf8_bytes": 1174
+      },
+      "gold_total": 7,
+      "gold_seen": [
+        228,
+        229
+      ]
+    },
+    {
+      "case": "rust-context-pack",
+      "cap": 1200,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          48,
+          82
+        ],
+        "utf8_bytes": 1131
+      },
+      "gold_total": 8,
+      "gold_seen": []
+    },
+    {
+      "case": "rust-context-pack",
+      "cap": 1200,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          124,
+          156
+        ],
+        "utf8_bytes": 1188
+      },
+      "gold_total": 8,
+      "gold_seen": [
+        139,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        148
+      ]
+    },
+    {
+      "case": "rust-context-pack",
+      "cap": 1200,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          124,
+          156
+        ],
+        "utf8_bytes": 1188
+      },
+      "gold_total": 8,
+      "gold_seen": [
+        139,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        148
+      ]
+    },
+    {
+      "case": "rust-candidate-order",
+      "cap": 1200,
+      "arm": "prefix",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          141,
+          178
+        ],
+        "utf8_bytes": 1136
+      },
+      "gold_total": 9,
+      "gold_seen": [
+        168,
+        169,
+        170,
+        171,
+        173,
+        174,
+        175
+      ]
+    },
+    {
+      "case": "rust-candidate-order",
+      "cap": 1200,
+      "arm": "shell_center",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          154,
+          190
+        ],
+        "utf8_bytes": 1163
+      },
+      "gold_total": 9,
+      "gold_seen": [
+        168,
+        169,
+        170,
+        171,
+        173,
+        174,
+        175,
+        179,
+        180
+      ]
+    },
+    {
+      "case": "rust-candidate-order",
+      "cap": 1200,
+      "arm": "focused",
+      "result": {
+        "status": "resolved",
+        "lines": [
+          154,
+          190
+        ],
+        "utf8_bytes": 1163
+      },
+      "gold_total": 9,
+      "gold_seen": [
+        168,
+        169,
+        170,
+        171,
+        173,
+        174,
+        175,
+        179,
+        180
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "name": "getter-setter",
+      "result": {
+        "status": "ambiguous",
+        "choices": [
+          [
+            223,
+            231
+          ],
+          [
+            233,
+            238
+          ]
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "name": "missing-definition",
+      "result": {
+        "status": "not_found"
+      }
+    },
+    {
+      "name": "wrong-file",
+      "result": {
+        "status": "not_found"
+      }
+    },
+    {
+      "name": "short-budget",
+      "result": {
+        "status": "over_budget",
+        "required_utf8_bytes": 408
+      }
+    },
+    {
+      "name": "late-large-body-without-anchor",
+      "result": {
+        "status": "over_budget",
+        "required_utf8_bytes": 2380
+      }
+    },
+    {
+      "name": "outside-source",
+      "result": {
+        "status": "not_found"
+      }
+    },
+    {
+      "name": "line-outside-symbol",
+      "result": {
+        "status": "not_found"
+      }
+    },
+    {
+      "name": "stale-digest",
+      "result": {
+        "status": "stale"
+      }
+    }
+  ]
+}

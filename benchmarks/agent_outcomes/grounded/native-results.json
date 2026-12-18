@@ -1,0 +1,87 @@
+{
+  "binary_sha256": "f25fbf2183f37fff7c2218d4a614970403d4190a29bbc7e5d7fcf163cc1de71d",
+  "rows": [
+    {
+      "case": "requests-mount",
+      "cl100k_cap": 2000,
+      "cl100k_count": 92,
+      "lines": [
+        799,
+        808
+      ],
+      "gold_seen": 3
+    },
+    {
+      "case": "requests-mount",
+      "cl100k_cap": 8000,
+      "cl100k_count": 92,
+      "lines": [
+        799,
+        808
+      ],
+      "gold_seen": 3
+    },
+    {
+      "case": "flask-route",
+      "cl100k_cap": 2000,
+      "cl100k_count": 248,
+      "lines": [
+        335,
+        365
+      ],
+      "gold_seen": 4
+    },
+    {
+      "case": "flask-route",
+      "cl100k_cap": 8000,
+      "cl100k_count": 248,
+      "lines": [
+        335,
+        365
+      ],
+      "gold_seen": 4
+    },
+    {
+      "case": "requests-stream",
+      "cl100k_cap": 2000,
+      "cl100k_count": 449,
+      "lines": [
+        799,
+        855
+      ],
+      "gold_seen": 12
+    },
+    {
+      "case": "requests-stream",
+      "cl100k_cap": 8000,
+      "cl100k_count": 449,
+      "lines": [
+        799,
+        855
+      ],
+      "gold_seen": 12
+    },
+    {
+      "case": "flask-options",
+      "cl100k_cap": 2000,
+      "cl100k_count": 494,
+      "lines": [
+        604,
+        661
+      ],
+      "gold_seen": 13
+    },
+    {
+      "case": "flask-options",
+      "cl100k_cap": 8000,
+      "cl100k_count": 494,
+      "lines": [
+        604,
+        661
+      ],
+      "gold_seen": 13
+    }
+  ],
+  "boundary_controls_passed": 8,
+  "same_size_restored_mtime_edit": "pass"
+}

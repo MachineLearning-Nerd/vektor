@@ -1,0 +1,18 @@
+humantime-2.3.0 index {'changed': 17, 'chunks': 116, 'embeddings': 116, 'failed': 0, 'files': 17, 'reused': 0, 'skipped_secrets': 0, 'status': 'indexed', 'unchanged': 0} 10.8
+humantime-2.3.0 0 2000 first 2640 second 2574 saved 543 refs 1
+humantime-2.3.0 0 8000 first 10750 second 10572 saved 6763 refs 22
+humantime-2.3.0 1 2000 first 3233 second 2811 saved 164 refs 4
+humantime-2.3.0 1 8000 first 11594 second 10612 saved 4901 refs 21
+walkdir-2.5.0 index {'changed': 20, 'chunks': 169, 'embeddings': 169, 'failed': 0, 'files': 20, 'reused': 0, 'skipped_secrets': 0, 'status': 'indexed', 'unchanged': 0} 12.9
+walkdir-2.5.0 0 2000 first 2904 second 2999 saved 797 refs 4
+walkdir-2.5.0 0 8000 first 11356 second 11325 saved 5603 refs 27
+walkdir-2.5.0 1 2000 first 2751 second 2839 saved 1247 refs 4
+walkdir-2.5.0 1 8000 first 11351 second 11412 saved 5745 refs 21
+csv-core-0.1.13 index {'changed': 13, 'chunks': 152, 'embeddings': 152, 'failed': 0, 'files': 13, 'reused': 0, 'skipped_secrets': 0, 'status': 'indexed', 'unchanged': 0} 10.3
+csv-core-0.1.13 0 2000 first 2917 second 3131 saved 281 refs 2
+csv-core-0.1.13 0 8000 first 11327 second 11467 saved 4682 refs 23
+csv-core-0.1.13 1 2000 first 2929 second 3138 saved 1220 refs 6
+csv-core-0.1.13 1 8000 first 11823 second 12129 saved 7208 refs 44
+attrs-25.3.0 index {'changed': 122, 'chunks': 1271, 'embeddings': 1271, 'failed': 0, 'files': 122, 'reused': 0, 'skipped_secrets': 0, 'status': 'indexed', 'unchanged': 0} 83.4
+attrs-25.3.0 0 2000 first 2447 second 2694 saved 0 refs 0
+attrs-25.3.0 0 8000 first 9720 second 10323 saved 1853 refs 2
