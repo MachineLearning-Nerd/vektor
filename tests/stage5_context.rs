@@ -67,6 +67,7 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
         cmd
     };
     let mut child = command()
+        .env("VEKTOR_LOG", "vektor=info")
         .args(["serve", "--transport", "stdio"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -90,14 +91,7 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
         }
     });
     let stderr = child.stderr.take().expect("child stderr");
-    let stderr_handle = std::thread::spawn(move || {
-        let reader = BufReader::new(stderr);
-        for line in reader.lines() {
-            if line.is_err() {
-                break;
-            }
-        }
-    });
+    let stderr_handle = std::thread::spawn(move || std::io::read_to_string(stderr).unwrap());
     let mut stdin = child.stdin.take().expect("child stdin");
 
     send(
@@ -318,6 +312,12 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
     );
     let result = read_response(&line_rx, "deliberately failed deep index");
     assert_eq!(result["result"]["structuredContent"]["failed"], 1);
+    assert_eq!(result["result"]["structuredContent"]["status"], "partial");
+
+    let failed = command().arg("index").arg(&partial_repo).output().unwrap();
+    assert!(!failed.status.success());
+    assert!(String::from_utf8_lossy(&failed.stdout).contains("failed: 1"));
+    assert!(String::from_utf8_lossy(&failed.stderr).contains("index incomplete"));
 
     let mut previous = None;
     for (id, strict) in [(21, false), (22, true), (23, false)] {
@@ -369,6 +369,24 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
             }
             previous = Some(response["context"].clone());
         }
+    }
+
+    let marker = "vektorprivatetestquery";
+    for (id, root, mode) in [
+        (30, &repo, "keyword"),
+        (31, &repo, "hybrid"),
+        (32, &partial_repo, "keyword"),
+    ] {
+        send(
+            &mut stdin,
+            json!({"jsonrpc":"2.0","id":id,"method":"tools/call",
+            "params":{"name":"search_code","arguments":{
+                "path":root.to_string_lossy(),"query":marker,"mode":mode
+            }}}),
+        );
+        let reply = read_response(&line_rx, "private query");
+        assert_eq!(reply["id"], id);
+        assert!(reply["result"]["structuredContent"]["results"].is_array());
     }
 
     for (id, mode) in [(24, json!("typo")), (25, json!(5))] {
@@ -425,7 +443,15 @@ async fn stage5_context_package_over_mcp_has_full_wire_shape() {
     drop(stdin);
     wait_or_kill(&mut child);
     reader_handle.join().expect("stdout reader join");
-    stderr_handle.join().expect("stderr reader join");
+    let logs = stderr_handle.join().expect("stderr reader join");
+    assert!(
+        logs.contains("search_code requested via MCP"),
+        "INFO must be enabled"
+    );
+    assert!(
+        !logs.contains(marker),
+        "search query appeared in server logs"
+    );
 }
 
 struct EmbeddingResponder;

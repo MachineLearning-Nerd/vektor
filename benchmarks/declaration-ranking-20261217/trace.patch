@@ -1,0 +1,61 @@
+diff --git a/src/search/hybrid.rs b/src/search/hybrid.rs
+--- a/src/search/hybrid.rs
++++ b/src/search/hybrid.rs
+@@ -274,12 +274,13 @@
+     let keyword_hits = keyword_hits?;
+
++    eprintln!("V44 {}", serde_json::json!({"stage":"channels","top_k":config.top_k,"candidate_limit":candidate_limit,
++        "sem":semantic_hits.iter().map(|h| (&h.id,&h.rel_path,h.start_line,h.end_line,&h.symbol_name,h.score)).collect::<Vec<_>>(),
++        "kw":keyword_hits.iter().map(|h| (&h.chunk_id,&h.rel_path,h.start_line,h.end_line,&h.symbol_name,h.score)).collect::<Vec<_>>()
++    }));
+     let weights = AdaptiveWeights::compute(query);
+     let hydrated = hydrate_missing_keyword_content(&semantic_hits, &keyword_hits, semantic).await?;
+-    Ok(
+-        fuse_hits_with_weights(&semantic_hits, &keyword_hits, &hydrated, weights)
+-            .into_iter()
+-            .take(config.top_k)
+-            .collect(),
+-    )
++    let all = fuse_hits_with_weights(&semantic_hits, &keyword_hits, &hydrated, weights);
++    eprintln!("V44 {}",serde_json::json!({"stage":"fused","rows":all.iter().map(|h| (&h.chunk_id,&h.rel_path,h.start_line,h.end_line,&h.symbol_name,h.relevance_score)).collect::<Vec<_>>()}));
++    Ok(all.into_iter().take(config.top_k).collect())
+ }
+
+diff --git a/src/context/assembler.rs b/src/context/assembler.rs
+--- a/src/context/assembler.rs
++++ b/src/context/assembler.rs
+@@ -96,4 +96,5 @@
+             |path: &str| allows_context_path(path, config.include_docs, config.scope.as_deref());
+         // Excluded hits must not set the relevance scale for the requested scope.
++        eprintln!("V44 {}",serde_json::json!({"stage":"assembled_pool","rows":results.iter().map(|h| (&h.chunk_id,&h.rel_path,h.start_line,h.end_line,&h.symbol_name,h.relevance_score)).collect::<Vec<_>>()}));
+         let mut results = results;
+         let rendered_unavailable =
+@@ -108,4 +109,5 @@
+                 && !(config.budget_mode == BudgetMode::Rendered && result.is_preview)
+         });
++        eprintln!("V44 {}",serde_json::json!({"stage":"scoped","rows":results.iter().map(|h| (&h.chunk_id,&h.rel_path,h.start_line,h.end_line,&h.symbol_name,h.relevance_score)).collect::<Vec<_>>()}));
+         let max_raw_score = max_hybrid_score(&results);
+         let mut threshold_filtered = false;
+@@ -121,8 +123,10 @@
+         }
+
++        eprintln!("V44 {}",serde_json::json!({"stage":"threshold","rows":direct.iter().map(|h| (&h.chunk_id,&h.rel_path,h.start_line,h.end_line,&h.symbol_name,h.relevance_score)).collect::<Vec<_>>()}));
+         let before_dedup = direct.len();
+         if config.deduplicate {
+             direct = Deduplicator::deduplicate(direct);
+         }
++        eprintln!("V44 {}",serde_json::json!({"stage":"dedup","rows":direct.iter().map(|h| (&h.chunk_id,&h.rel_path,h.start_line,h.end_line,&h.symbol_name,h.relevance_score)).collect::<Vec<_>>()}));
+         let chunks_deduplicated = before_dedup.saturating_sub(direct.len());
+
+@@ -157,4 +161,5 @@
+         });
+
++        eprintln!("V44 {}",serde_json::json!({"stage":"prepack","budget":config.token_budget,"rows":chunks.iter().map(|h| serde_json::json!({"chunk_id":&h.chunk_id,"file":&h.rel_path,"start_line":h.lines.0,"end_line":h.lines.1,"symbol":&h.symbol,"score":h.relevance_score,"content":&h.content})).collect::<Vec<_>>()}));
+         let (allocated, rendered_budget, limits) = match config.budget_mode {
+             BudgetMode::Source => {
+@@ -177,4 +182,5 @@
+             }
+         };
++        eprintln!("V44 {}",serde_json::json!({"stage":"emitted","budget":config.token_budget,"rows":allocated.iter().map(|h| serde_json::json!({"chunk_id":&h.chunk_id,"file":&h.rel_path,"start_line":h.lines.0,"end_line":h.lines.1,"symbol":&h.symbol,"score":h.relevance_score,"content":&h.content})).collect::<Vec<_>>()}));
+         let expanded_results = allocated.iter().filter(|chunk| chunk.is_expanded).count();
+         let total_tokens = TokenCounter::count_exact(&package_text(&allocated))?;

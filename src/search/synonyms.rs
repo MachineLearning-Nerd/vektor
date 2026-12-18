@@ -296,7 +296,7 @@ fn tokenize_query(query: &str) -> Vec<String> {
     let mut current = String::new();
 
     for ch in query.chars() {
-        if ch.is_ascii_alphanumeric() || ch == '_' {
+        if ch.is_alphanumeric() || ch == '_' {
             current.push(ch.to_ascii_lowercase());
         } else {
             push_token(&mut tokens, &mut current);

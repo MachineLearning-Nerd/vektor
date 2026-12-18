@@ -102,6 +102,17 @@ impl HashStore {
         Ok(Self { conn, db_path })
     }
 
+    pub(crate) fn open_readonly(project_root: &Path, config: &Config) -> Result<Option<Self>> {
+        let db_path = project_state_db_path(project_root, config)?;
+        if !db_path.try_exists()? {
+            return Ok(None);
+        }
+        let conn =
+            Connection::open_with_flags(&db_path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .map_err(sqlite_error)?;
+        Ok(Some(Self { conn, db_path }))
+    }
+
     pub fn db_path(&self) -> &Path {
         &self.db_path
     }

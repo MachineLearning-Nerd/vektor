@@ -246,7 +246,7 @@ impl OpenAiCompatEmbedder {
                 attempt + 1,
                 MAX_RETRIES + 1
             );
-            tracing::warn!(%msg, "retryable embedding error");
+            tracing::warn!(%status, attempt = attempt + 1, "retryable embedding error");
             last_err = Some(VektorError::Embedding(msg));
         }
 
