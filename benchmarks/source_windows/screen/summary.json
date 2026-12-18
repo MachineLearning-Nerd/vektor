@@ -1,0 +1,361 @@
+{
+  "common_bm25": {
+    "any_cases": 5,
+    "by_project": {
+      "pallets-eco/blinker": {
+        "complete": 2,
+        "gain": 0,
+        "lines": 4,
+        "loss": 0,
+        "stock": 4,
+        "stock_complete": 2
+      },
+      "python-poetry/tomlkit": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 0,
+        "stock": 0,
+        "stock_complete": 0
+      },
+      "python-semver/python-semver": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 2,
+        "stock": 2,
+        "stock_complete": 0
+      },
+      "un33k/python-slugify": {
+        "complete": 3,
+        "gain": 0,
+        "lines": 7,
+        "loss": 0,
+        "stock": 7,
+        "stock_complete": 3
+      }
+    },
+    "complete": 5,
+    "lines": 11,
+    "lost_full": [],
+    "lost_lines": 2,
+    "net_positive_projects": [],
+    "new_full": [],
+    "new_lines": 0,
+    "passes": false,
+    "tokens": 22390,
+    "wl": [
+      0,
+      11,
+      1
+    ]
+  },
+  "common_stock": {
+    "any_cases": 5,
+    "by_project": {
+      "pallets-eco/blinker": {
+        "complete": 2,
+        "gain": 0,
+        "lines": 4,
+        "loss": 0,
+        "stock": 4,
+        "stock_complete": 2
+      },
+      "python-poetry/tomlkit": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 0,
+        "stock": 0,
+        "stock_complete": 0
+      },
+      "python-semver/python-semver": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 2,
+        "stock": 2,
+        "stock_complete": 0
+      },
+      "un33k/python-slugify": {
+        "complete": 3,
+        "gain": 0,
+        "lines": 7,
+        "loss": 0,
+        "stock": 7,
+        "stock_complete": 3
+      }
+    },
+    "complete": 5,
+    "lines": 11,
+    "lost_full": [],
+    "lost_lines": 2,
+    "net_positive_projects": [],
+    "new_full": [],
+    "new_lines": 0,
+    "passes": false,
+    "tokens": 23245,
+    "wl": [
+      0,
+      11,
+      1
+    ]
+  },
+  "direct": {
+    "any_cases": 5,
+    "by_project": {
+      "pallets-eco/blinker": {
+        "complete": 2,
+        "gain": 0,
+        "lines": 4,
+        "loss": 0,
+        "stock": 4,
+        "stock_complete": 2
+      },
+      "python-poetry/tomlkit": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 0,
+        "stock": 0,
+        "stock_complete": 0
+      },
+      "python-semver/python-semver": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 2,
+        "stock": 2,
+        "stock_complete": 0
+      },
+      "un33k/python-slugify": {
+        "complete": 3,
+        "gain": 0,
+        "lines": 7,
+        "loss": 0,
+        "stock": 7,
+        "stock_complete": 3
+      }
+    },
+    "complete": 5,
+    "lines": 11,
+    "lost_full": [],
+    "lost_lines": 2,
+    "net_positive_projects": [],
+    "new_full": [],
+    "new_lines": 0,
+    "passes": false,
+    "tokens": 22392,
+    "wl": [
+      0,
+      11,
+      1
+    ]
+  },
+  "mixed": {
+    "any_cases": 5,
+    "by_project": {
+      "pallets-eco/blinker": {
+        "complete": 1,
+        "gain": 0,
+        "lines": 3,
+        "loss": 1,
+        "stock": 4,
+        "stock_complete": 2
+      },
+      "python-poetry/tomlkit": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 0,
+        "stock": 0,
+        "stock_complete": 0
+      },
+      "python-semver/python-semver": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 2,
+        "loss": 0,
+        "stock": 2,
+        "stock_complete": 0
+      },
+      "un33k/python-slugify": {
+        "complete": 3,
+        "gain": 0,
+        "lines": 7,
+        "loss": 0,
+        "stock": 7,
+        "stock_complete": 3
+      }
+    },
+    "complete": 4,
+    "lines": 12,
+    "lost_full": [
+      "t07"
+    ],
+    "lost_lines": 1,
+    "net_positive_projects": [],
+    "new_full": [],
+    "new_lines": 0,
+    "passes": false,
+    "tokens": 23718,
+    "wl": [
+      0,
+      11,
+      1
+    ]
+  },
+  "native_scope": {
+    "any_cases": 6,
+    "by_project": {
+      "pallets-eco/blinker": {
+        "complete": 2,
+        "gain": 0,
+        "lines": 4,
+        "loss": 0,
+        "stock": 4,
+        "stock_complete": 2
+      },
+      "python-poetry/tomlkit": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 0,
+        "stock": 0,
+        "stock_complete": 0
+      },
+      "python-semver/python-semver": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 2,
+        "loss": 0,
+        "stock": 2,
+        "stock_complete": 0
+      },
+      "un33k/python-slugify": {
+        "complete": 3,
+        "gain": 0,
+        "lines": 7,
+        "loss": 0,
+        "stock": 7,
+        "stock_complete": 3
+      }
+    },
+    "complete": 5,
+    "lines": 13,
+    "lost_full": [],
+    "lost_lines": 0,
+    "net_positive_projects": [],
+    "new_full": [],
+    "new_lines": 0,
+    "passes": false,
+    "tokens": 19703,
+    "wl": [
+      0,
+      12,
+      0
+    ]
+  },
+  "scoped_postfilter": {
+    "any_cases": 5,
+    "by_project": {
+      "pallets-eco/blinker": {
+        "complete": 2,
+        "gain": 0,
+        "lines": 4,
+        "loss": 0,
+        "stock": 4,
+        "stock_complete": 2
+      },
+      "python-poetry/tomlkit": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 0,
+        "stock": 0,
+        "stock_complete": 0
+      },
+      "python-semver/python-semver": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 2,
+        "stock": 2,
+        "stock_complete": 0
+      },
+      "un33k/python-slugify": {
+        "complete": 3,
+        "gain": 0,
+        "lines": 7,
+        "loss": 0,
+        "stock": 7,
+        "stock_complete": 3
+      }
+    },
+    "complete": 5,
+    "lines": 11,
+    "lost_full": [],
+    "lost_lines": 2,
+    "net_positive_projects": [],
+    "new_full": [],
+    "new_lines": 0,
+    "passes": false,
+    "tokens": 3362,
+    "wl": [
+      0,
+      11,
+      1
+    ]
+  },
+  "stock": {
+    "any_cases": 6,
+    "by_project": {
+      "pallets-eco/blinker": {
+        "complete": 2,
+        "gain": 0,
+        "lines": 4,
+        "loss": 0,
+        "stock": 4,
+        "stock_complete": 2
+      },
+      "python-poetry/tomlkit": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 0,
+        "loss": 0,
+        "stock": 0,
+        "stock_complete": 0
+      },
+      "python-semver/python-semver": {
+        "complete": 0,
+        "gain": 0,
+        "lines": 2,
+        "loss": 0,
+        "stock": 2,
+        "stock_complete": 0
+      },
+      "un33k/python-slugify": {
+        "complete": 3,
+        "gain": 0,
+        "lines": 7,
+        "loss": 0,
+        "stock": 7,
+        "stock_complete": 3
+      }
+    },
+    "complete": 5,
+    "lines": 13,
+    "lost_full": [],
+    "lost_lines": 0,
+    "net_positive_projects": [],
+    "new_full": [],
+    "new_lines": 0,
+    "passes": false,
+    "tokens": 22358,
+    "wl": [
+      0,
+      12,
+      0
+    ]
+  }
+}
