@@ -1,0 +1,38 @@
+{
+  "humantime-2.3.0": [
+    [
+      "How is a human readable duration with multiple units parsed?",
+      "What happens when a duration contains a fractional unit or an unrecognized suffix?"
+    ],
+    [
+      "How are fractional seconds handled when formatting an RFC3339 timestamp?",
+      "Which fraction of a second is printed when a timestamp uses millisecond precision?"
+    ]
+  ],
+  "walkdir-2.5.0": [
+    [
+      "Why are hidden directories still traversed when filtering directory entries?",
+      "Where must the entry filter be applied to prevent descending into directories?"
+    ],
+    [
+      "How does file system traversal limit the number of simultaneously open directory handles?",
+      "When the open handle limit is reached, what state is retained to resume visiting children?"
+    ]
+  ],
+  "csv-core-0.1.13": [
+    [
+      "How does the streaming CSV reader handle quoted fields that span input buffers?",
+      "What happens when a doubled quote appears at the very end of the current buffer?"
+    ],
+    [
+      "How does the CSV writer decide whether an individual field needs quoting?",
+      "Where does the quote policy distinguish empty fields and embedded delimiter bytes?"
+    ]
+  ],
+  "attrs-25.3.0": [
+    [
+      "On attrs 25.3.0, a pre-initialization callback receives the declared default for an optional positional attribute even if the caller supplied a different value; for a factory attribute it sees a sentinel instead of the explicitly supplied object. Preserve keyword-only and required arguments. Figure out what should change.",
+      "Where is the generated pre-init call constructed and which variables represent caller-provided values?"
+    ]
+  ]
+}

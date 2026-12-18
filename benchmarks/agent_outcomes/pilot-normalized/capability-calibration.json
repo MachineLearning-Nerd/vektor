@@ -1,0 +1,79 @@
+{
+  "subject": "Python runtime import only (no stub or typing claim)",
+  "target_count": 3,
+  "preservation_count": 3,
+  "original": {
+    "target": 0,
+    "preservation": 3
+  },
+  "reference": {
+    "target": 3,
+    "preservation": 3
+  },
+  "agent_rows": [
+    {
+      "model_family": "Qwen2.5-Coder-Instruct-GGUF Q4_K_M 1.5B",
+      "weights_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+      "format": "line",
+      "calibration": "attrs-1664 runtime-only known file",
+      "identical_prompt_to_other_model": true,
+      "prompt_tokens": 679,
+      "completion_tokens": 38,
+      "total_tokens": 717,
+      "exact_template_inputs_verified": true,
+      "submitted_changed_source": true,
+      "target_tests_passed": 0,
+      "preservation_tests_passed": 2,
+      "solved": false,
+      "raw_receipt_sha256": "e24c2a16bbfd222b9fe4a8ef8bb84d718f22c17c9133d0ae422711be353a1677"
+    },
+    {
+      "model_family": "Qwen2.5-Coder-Instruct-GGUF Q4_K_M 1.5B",
+      "weights_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+      "format": "whole",
+      "calibration": "attrs-1664 runtime-only known file",
+      "identical_prompt_to_other_model": true,
+      "prompt_tokens": 430,
+      "completion_tokens": 9,
+      "total_tokens": 439,
+      "exact_template_inputs_verified": true,
+      "submitted_changed_source": true,
+      "target_tests_passed": 0,
+      "preservation_tests_passed": 0,
+      "solved": false,
+      "raw_receipt_sha256": "14a5f2a5dbcd6dd4f8c8599d8b276d09ee693a22bb67c55a5ac7a33060c3c0ae"
+    },
+    {
+      "model_family": "Qwen2.5-Coder-Instruct-GGUF Q4_K_M 3B",
+      "weights_sha256": "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7",
+      "format": "line",
+      "calibration": "attrs-1664 runtime-only known file",
+      "identical_prompt_to_other_model": true,
+      "prompt_tokens": 679,
+      "completion_tokens": 56,
+      "total_tokens": 735,
+      "exact_template_inputs_verified": true,
+      "submitted_changed_source": true,
+      "target_tests_passed": 0,
+      "preservation_tests_passed": 0,
+      "solved": false,
+      "raw_receipt_sha256": "dfc7c9550f5a1c532d3ca92b583e04d77e6a21077b3d0c519edf6a752aab0896"
+    },
+    {
+      "model_family": "Qwen2.5-Coder-Instruct-GGUF Q4_K_M 3B",
+      "weights_sha256": "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7",
+      "format": "whole",
+      "calibration": "attrs-1664 runtime-only known file",
+      "identical_prompt_to_other_model": true,
+      "prompt_tokens": 430,
+      "completion_tokens": 297,
+      "total_tokens": 727,
+      "exact_template_inputs_verified": true,
+      "submitted_changed_source": false,
+      "target_tests_passed": null,
+      "preservation_tests_passed": null,
+      "solved": false,
+      "raw_receipt_sha256": "30de5ada59fbdc2e8e0d9336945fc20a219f28d279fb5b9d9baf4132cd431e3f"
+    }
+  ]
+}
