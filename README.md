@@ -194,6 +194,8 @@ This is a retrieval pilot, not an official benchmark score or a coding-agent suc
 
 On six declaration questions over three small Rust, Go and Python repository slices, [PR #44](https://github.com/MachineLearning-Nerd/vektor/pull/44) recovered **27 vs 14 of 53** answer-bearing lines at a rendered 2k budget and **45 vs 20** at 8k. Ordinary questions stayed at 40/49 and 46/49 respectively. The change used **7.5% more chunks**. We held the default change: Vektor’s own Rust slice was flat at 2k, missing the predeclared three-repo gate, and both arms still trimmed whitespace from some excerpts. This is a small local BGE test, not an overall retrieval or agent success score. [Method, frozen questions, and full results](benchmarks/paired-declarations-20261217/README.md).
 
+A [follow-up ranking experiment](benchmarks/declaration-ranking-20261217/README.md) returned five more annotated lines at 2k on one Vektor development question, but changed no packet on either independent Rust slice. On Difftastic at 8k, #44 returned **6/23** annotated target lines versus **8/23** on main. Neither change is enabled. A [native stage trace](benchmarks/declaration-ranking-20261217/README.md#why-the-lines-did-not-reach-the-packet) shows why more budget recovered one miss but could not recover the other.
+
 ### Can overlap recovery use spare tokens better than the next result?
 
 In a [matched-budget synthetic test](benchmarks/overlap/README.md), overlap recovery preserved every stock citation and restored a 100-line gap. At the same token cost, the next distinct result tied on the four authored evidence needs overall; each policy helped different cases. Neither is enabled by default by this experiment.
