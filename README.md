@@ -209,7 +209,7 @@ In a [matched-budget synthetic test](benchmarks/overlap/README.md), overlap reco
 
 For retrieval issues, share a minimal example with the query, expected files, actual files and token budget. Use public or synthetic code and remove credentials. See the [product requirements](VEKTOR_PRD.md) and [roadmap](VEKTOR_ROADMAP.md) for design context.
 
-From the checkout, run the local checks before proposing a change:
+Run the local checks before proposing a change. The [stage ledger tests](benchmarks/stage_ledger/README.md) run first, using Python 3.10+ (`python3`, standard library only). They check authored traces, not retrieval quality.
 
 ```bash
 bash scripts/ci.sh
