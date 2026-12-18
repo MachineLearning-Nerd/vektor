@@ -76,6 +76,8 @@ If you use a custom config file, pass it to download, index and init. For exampl
 
 Already indexed with a different model? Keep that index. Set `[index].data_dir` to a separate directory in your BGE configuration before running the download and index commands. Do not reuse vectors from a different model.
 
+**Adding Python class context to an existing compatible index?** Run `vektor index "$PWD" --force` once from the repository root. A normal refresh skips unchanged files. The forced refresh adds class headers, docstrings, and early attributes without changing existing method chunks or deleting the source tree. For an old BGE index, follow the separate migration below instead.
+
 **Upgrading a local BGE small v1.5 index?** Vektor now uses [CLS pooling](https://huggingface.co/BAAI/bge-small-en-v1.5/blob/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a/1_Pooling/config.json) for queries and documents. Existing mean-pooled BGE vectors cannot be mixed with the new vectors. Stop Vektor, move the entire project index directory named in the error to an unused backup location outside the checkout, and run `vektor index "$PWD"` from the project root with the same BGE configuration. Restart the MCP server after indexing. Do not move the source tree, shared model directory, or just the `lance/` subfolder. `--force` alone can reuse old vectors. Keyword search remains available on the old complete index with a warning. Default Jina v2 indexes need no migration.
 
 ### 3. Connect one client

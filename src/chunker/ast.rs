@@ -70,6 +70,16 @@ fn collect_chunks(
             let before = chunks.len();
             collect_child_chunks(node, content, rel_path, language, config, chunks);
             if chunks.len() > before {
+                if language == Language::Python {
+                    let first_line = chunks[before..]
+                        .iter()
+                        .map(|chunk| chunk.start_line)
+                        .min()
+                        .expect("decomposed class has a child chunk");
+                    chunks.extend(python_class_preamble(
+                        node, content, rel_path, first_line, config,
+                    ));
+                }
                 return true;
             }
         }
@@ -79,6 +89,53 @@ fn collect_chunks(
     }
 
     collect_child_chunks(node, content, rel_path, language, config, chunks)
+}
+
+pub(super) const PYTHON_CLASS_PREAMBLE: &str = "class_preamble";
+
+fn python_class_preamble(
+    class: Node<'_>,
+    content: &str,
+    rel_path: &str,
+    first_child_line: usize,
+    config: &Config,
+) -> Option<Chunk> {
+    let body = class.child_by_field_name("body")?;
+    let first_child_row = first_child_line.saturating_sub(1);
+    let class_row = class.start_position().row;
+    let mut cursor = body.walk();
+    // Stop before the body member that owns the first emitted descendant.
+    // This may be a decorated definition or a nested block, not the method
+    // node itself. A byte slice at the method would include partial syntax.
+    let child = body
+        .named_children(&mut cursor)
+        .take_while(|child| child.start_position().row <= first_child_row)
+        .last()?;
+    if child.start_position().row <= class_row {
+        return None;
+    }
+
+    let first_line = class_row + 1;
+    let start = source_line_start(content, class.start_byte());
+    let end = source_line_start(content, child.start_byte());
+    let lines = content[start..end]
+        .lines()
+        .take(config.index.chunk_max_lines.max(1))
+        .collect::<Vec<_>>();
+    let text = lines.join("\n");
+    Some(Chunk::new(
+        text,
+        rel_path.to_string(),
+        first_line,
+        first_line + lines.len() - 1,
+        symbol_name(class, content),
+        Some(PYTHON_CLASS_PREAMBLE.to_string()),
+        Some(Language::Python),
+    ))
+}
+
+fn source_line_start(content: &str, byte: usize) -> usize {
+    content[..byte].rfind('\n').map_or(0, |pos| pos + 1)
 }
 
 fn collect_child_chunks(
@@ -280,6 +337,7 @@ mod tests {
                 "class Service:\n    def run(self):\n        return 1\n\ndef helper():\n    return 2\n",
                 "src/service.py",
                 vec![
+                    ("Service", PYTHON_CLASS_PREAMBLE),
                     ("run", "function_definition"),
                     ("helper", "function_definition"),
                 ],
@@ -345,6 +403,141 @@ mod tests {
                 assert!(!chunk.content.is_empty());
             }
         }
+    }
+
+    #[test]
+    fn python_class_preamble_ends_before_decorated_method_and_keeps_source() {
+        let source = concat!(
+            "class Command:\n",
+            "    \"\"\"Command documentation.\n",
+            "    More details.\n",
+            "    \"\"\"\n",
+            "    DEFAULT = 5\n",
+            "    @staticmethod\n",
+            "    def run():\n",
+            "        return 1\n",
+        );
+        let chunks = crate::chunker::chunk_file(
+            std::path::Path::new("command.py"),
+            source,
+            &Config::default(),
+        );
+        assert_eq!(chunks.len(), 2);
+        let prefix = &chunks[0];
+        assert_eq!((prefix.start_line, prefix.end_line), (1, 5));
+        assert_eq!(prefix.symbol_name.as_deref(), Some("Command"));
+        assert_eq!(
+            prefix.content,
+            source.lines().take(5).collect::<Vec<_>>().join("\n")
+        );
+        let run = &chunks[1];
+        assert_eq!((run.start_line, run.end_line), (7, 8));
+        assert_eq!(run.content, "def run():\n        return 1");
+        assert_eq!(
+            run.id,
+            crate::state::hash_content(&format!("command.py:run:{}", run.content_hash))
+        );
+    }
+
+    #[test]
+    fn python_class_preamble_is_bounded_for_nested_and_methodless_classes() {
+        let source = concat!(
+            "class Outer:\n",
+            "    DESCRIPTION = 3\n",
+            "    @register\n",
+            "    class Inner:\n",
+            "        A = 1\n",
+            "        B = 2\n",
+            "        def run(self):\n",
+            "            return 4\n",
+            "    def run(self):\n",
+            "        return 5\n",
+            "class Empty: pass\n",
+        );
+        let mut config = Config::default();
+        config.index.chunk_max_lines = 2;
+        let tree = parse_ast(source, Language::Python).unwrap();
+        let chunks = extract_chunks_ast(&tree, source, "nested.py", Language::Python, &config);
+        assert_eq!(
+            chunks
+                .iter()
+                .map(|c| (c.symbol_name.as_deref(), c.start_line, c.end_line))
+                .collect::<Vec<_>>(),
+            [
+                (Some("Outer"), 1, 2),
+                (Some("Inner"), 4, 5),
+                (Some("run"), 7, 8),
+                (Some("run"), 9, 10),
+                (Some("Empty"), 11, 11)
+            ],
+        );
+        assert_eq!(chunks[1].content, "    class Inner:\n        A = 1");
+    }
+
+    #[test]
+    fn repeated_python_preambles_have_distinct_chunk_ids() {
+        let source = concat!(
+            "class Command:\n",
+            "    def run(self):\n",
+            "        return 1\n",
+            "\n",
+            "class Command:\n",
+            "    def run(self):\n",
+            "        return 2\n",
+        );
+        let chunks = crate::chunker::chunk_file(
+            std::path::Path::new("commands.py"),
+            source,
+            &Config::default(),
+        );
+        let preambles = chunks
+            .iter()
+            .filter(|chunk| chunk.symbol_type.as_deref() == Some(PYTHON_CLASS_PREAMBLE))
+            .collect::<Vec<_>>();
+        assert_eq!(preambles.len(), 2);
+        assert_eq!(preambles[0].content, preambles[1].content);
+        assert_ne!(preambles[0].id, preambles[1].id);
+    }
+
+    #[test]
+    fn python_class_preamble_preserves_multiline_header_and_stops_before_nested_block() {
+        let source = concat!(
+            "@register\r\n",
+            "class Conditional(\r\n",
+            "    Base,\r\n",
+            "):\r\n",
+            "    # shared mechanism\r\n",
+            "    if ENABLED:\r\n",
+            "        def run(self):\r\n",
+            "            pass\r\n",
+            "    AFTER = 9\r\n",
+        );
+        let chunks = crate::chunker::chunk_file(
+            std::path::Path::new("conditional.py"),
+            source,
+            &Config::default(),
+        );
+        assert_eq!(chunks.len(), 2);
+        let preamble = &chunks[0];
+        assert_eq!((preamble.start_line, preamble.end_line), (2, 5));
+        assert_eq!(
+            preamble.content,
+            "class Conditional(\n    Base,\n):\n    # shared mechanism"
+        );
+        assert_eq!(chunks[1].symbol_name.as_deref(), Some("run"));
+        assert_eq!((chunks[1].start_line, chunks[1].end_line), (7, 8));
+    }
+
+    #[test]
+    fn python_parse_errors_keep_fallback_chunks_without_preamble() {
+        let source = "class Broken:\n    def run(self):\n        return 1\n    invalid =\n";
+        let chunks = crate::chunker::chunk_file(
+            std::path::Path::new("broken.py"),
+            source,
+            &Config::default(),
+        );
+        assert!(!chunks.is_empty());
+        assert!(chunks.iter().all(|c| c.symbol_type.is_none()));
     }
 
     #[test]
