@@ -40,7 +40,8 @@ use serde::{Deserialize, Serialize};
 use crate::{
     config::Config,
     error::{Result, VektorError},
-    state::project_data_dir,
+    state::{HashStore, project_data_dir},
+    text_index::TextIndex,
 };
 
 /// Name of the chunks table inside the LanceDB connection.
@@ -92,7 +93,36 @@ pub struct StoreMeta {
     pub chunks_deleted_since: u64,
 }
 
+fn rebuild_error(dir: &Path, reason: impl std::fmt::Display) -> VektorError {
+    VektorError::Storage(format!(
+        "{reason}; re-index required. Stop Vektor, move the entire project index directory {} to a new backup location outside the checkout, then run `vektor index` on the project root.",
+        dir.display()
+    ))
+}
+
 impl StoreMeta {
+    pub(crate) fn check_model(&self, dir: &Path, dim: usize, model_name: &str) -> Result<()> {
+        if self.embedding_dim != dim {
+            return Err(rebuild_error(
+                dir,
+                format!(
+                    "embedding dimension changed ({} -> {dim})",
+                    self.embedding_dim
+                ),
+            ));
+        }
+        if self.model_name != model_name {
+            return Err(rebuild_error(
+                dir,
+                format!(
+                    "embedding model changed ({} -> {model_name})",
+                    self.model_name
+                ),
+            ));
+        }
+        Ok(())
+    }
+
     pub(crate) fn legacy_pooling_warning(
         &self,
         root: &Path,
@@ -222,41 +252,13 @@ impl VectorStore {
         let project_dir = project_data_dir(project_root, config)?;
         let lance_dir = project_dir.join(LANCE_SUBDIR);
         let meta_path = project_dir.join(META_FILE);
+        if let Some(store) = Self::open_for_index(project_root, config).await? {
+            store.meta.check_model(&project_dir, dim, model_name)?;
+            return Ok(store);
+        }
+
         fs::create_dir_all(&lance_dir)?;
-
-        // Reconcile metadata before touching LanceDB so a dim/model mismatch
-        // fails fast with a clear message (no partial table mutation).
-        let meta = match StoreMeta::load(&meta_path)? {
-            Some(existing) => {
-                if existing.embedding_dim != dim {
-                    return Err(VektorError::Storage(format!(
-                        "embedding dimension changed ({} -> {}); re-index required: \
-                         delete {} and run `vektor index` again",
-                        existing.embedding_dim,
-                        dim,
-                        lance_dir.display(),
-                    )));
-                }
-                if existing.model_name != model_name {
-                    return Err(VektorError::Storage(format!(
-                        "embedding model changed ({} -> {}); re-index required: \
-                         delete {} and run `vektor index` again",
-                        existing.model_name,
-                        model_name,
-                        lance_dir.display(),
-                    )));
-                }
-                existing
-            }
-            None if lance_dir.read_dir()?.next().is_some() => {
-                return Err(VektorError::Storage(format!(
-                    "missing embedding metadata for an existing vector store; move the project index directory {} to a new backup location and re-index",
-                    project_dir.display()
-                )));
-            }
-            None => StoreMeta::fresh(model_name, dim),
-        };
-
+        let meta = StoreMeta::fresh(model_name, dim);
         let lance_uri = lance_dir.to_str().ok_or_else(|| {
             VektorError::Storage(format!("non-UTF-8 lance path: {}", lance_dir.display()))
         })?;
@@ -265,21 +267,10 @@ impl VectorStore {
             .await
             .map_err(|e| VektorError::Storage(e.to_string()))?;
 
-        let table_names = conn
-            .table_names()
+        conn.create_empty_table(CHUNKS_TABLE, chunks_schema(dim))
             .execute()
             .await
             .map_err(|e| VektorError::Storage(e.to_string()))?;
-
-        if !table_names.iter().any(|name| name == CHUNKS_TABLE) {
-            let schema = chunks_schema(dim);
-            conn.create_empty_table(CHUNKS_TABLE, schema)
-                .execute()
-                .await
-                .map_err(|e| VektorError::Storage(e.to_string()))?;
-        }
-
-        // Persist (or refresh) metadata last, once the table exists.
         meta.save(&meta_path)?;
 
         Ok(Self {
@@ -290,6 +281,30 @@ impl VectorStore {
         })
     }
 
+    /// Only an uninitialized index may create a table. A shallow preview can
+    /// already have a text index and an empty hash database at first use.
+    pub(crate) async fn open_for_index(root: &Path, config: &Config) -> Result<Option<Self>> {
+        let dir = project_data_dir(root, config)?;
+        if Self::load_meta(root, config)?.is_some() {
+            return Self::open_existing(root, config).await.map(Some);
+        }
+        let lance = dir.join(LANCE_SUBDIR);
+        if (lance.try_exists()? && lance.read_dir()?.next().transpose()?.is_some())
+            || TextIndex::open_readonly(root, config).is_ok_and(|index| index.is_ready())
+            || (HashStore::open_readonly(root, config)?
+                .map(|s| s.tracked_count())
+                .transpose()?
+                .unwrap_or(0)
+                > 0)
+        {
+            return Err(rebuild_error(
+                &dir,
+                "missing embedding metadata for an existing index",
+            ));
+        }
+        Ok(None)
+    }
+
     /// Open an existing project-scoped vector store without requiring a live
     /// embedder. Keyword-only search uses this path because it needs stored chunk
     /// content for hydration, but it does not embed the query.
@@ -297,13 +312,23 @@ impl VectorStore {
         let project_dir = project_data_dir(project_root, config)?;
         let lance_dir = project_dir.join(LANCE_SUBDIR);
         let meta_path = project_dir.join(META_FILE);
-        let meta = StoreMeta::load(&meta_path)?.ok_or_else(|| {
+        let meta = Self::load_meta(project_root, config)?.ok_or_else(|| {
             VektorError::Storage(format!(
                 "vector-store metadata not found at {}; run `vektor index` first",
                 meta_path.display()
             ))
         })?;
 
+        // connect() can create the directory. An absent store must stay absent.
+        if !lance_dir.is_dir() {
+            return Err(rebuild_error(
+                &project_dir,
+                "missing Lance directory for the chunks table",
+            ));
+        }
+        if meta.last_full_index_at.is_some() && !project_dir.join("state.db").is_file() {
+            return Err(rebuild_error(&project_dir, "missing index state.db"));
+        }
         let lance_uri = lance_dir.to_str().ok_or_else(|| {
             VektorError::Storage(format!("non-UTF-8 lance path: {}", lance_dir.display()))
         })?;
@@ -311,18 +336,10 @@ impl VectorStore {
             .execute()
             .await
             .map_err(|e| VektorError::Storage(e.to_string()))?;
-
-        let table_names = conn
-            .table_names()
+        conn.open_table(CHUNKS_TABLE)
             .execute()
             .await
-            .map_err(|e| VektorError::Storage(e.to_string()))?;
-        if !table_names.iter().any(|name| name == CHUNKS_TABLE) {
-            return Err(VektorError::Storage(format!(
-                "chunks table not found in {}; run `vektor index` first",
-                lance_dir.display()
-            )));
-        }
+            .map_err(|e| rebuild_error(&project_dir, format!("cannot open chunks table: {e}")))?;
 
         Ok(Self {
             conn,
@@ -339,32 +356,19 @@ impl VectorStore {
         model_name: &str,
     ) -> Result<Self> {
         let store = Self::open_existing(project_root, config).await?;
-        if store.meta.embedding_dim != dim {
-            return Err(VektorError::Storage(format!(
-                "embedding dimension changed ({} -> {}); re-index required: \
-                 delete {} and run `vektor index` again",
-                store.meta.embedding_dim,
-                dim,
-                store.lance_dir.display(),
-            )));
-        }
-        if store.meta.model_name != model_name {
-            return Err(VektorError::Storage(format!(
-                "embedding model changed ({} -> {}); re-index required: \
-                 delete {} and run `vektor index` again",
-                store.meta.model_name,
-                model_name,
-                store.lance_dir.display(),
-            )));
-        }
-
+        store
+            .meta
+            .check_model(&project_data_dir(project_root, config)?, dim, model_name)?;
         Ok(store)
     }
 
     /// Load persisted vector-store metadata without opening LanceDB.
     pub(crate) fn load_meta(project_root: &Path, config: &Config) -> Result<Option<StoreMeta>> {
         let project_dir = project_data_dir(project_root, config)?;
-        StoreMeta::load(&project_dir.join(META_FILE))
+        StoreMeta::load(&project_dir.join(META_FILE)).map_err(|e| match e {
+            VektorError::Storage(reason) => rebuild_error(&project_dir, reason),
+            other => other,
+        })
     }
 
     /// Persisted metadata for this store.
@@ -406,6 +410,21 @@ impl VectorStore {
             .map_err(|e| VektorError::Storage(e.to_string()))
     }
 
+    fn validate_vector_dimensions(&self, rows: &[ChunkRow]) -> Result<()> {
+        let dim = self.meta.embedding_dim;
+        for row in rows {
+            if row.vector.len() != dim {
+                return Err(VektorError::Storage(format!(
+                    "chunk {} vector has {} dims, store expects {}",
+                    row.id,
+                    row.vector.len(),
+                    dim,
+                )));
+            }
+        }
+        Ok(())
+    }
+
     /// Append rows to the `chunks` table.
     ///
     /// This is the shared insert primitive: it builds a single Arrow
@@ -420,18 +439,8 @@ impl VectorStore {
             return Ok(());
         }
 
+        self.validate_vector_dimensions(rows)?;
         let dim = self.meta.embedding_dim;
-        for row in rows {
-            if row.vector.len() != dim {
-                return Err(VektorError::Storage(format!(
-                    "chunk {} vector has {} dims, store expects {}",
-                    row.id,
-                    row.vector.len(),
-                    dim,
-                )));
-            }
-        }
-
         let schema = chunks_schema(dim);
 
         let id = StringArray::from_iter_values(rows.iter().map(|r| r.id.as_str()));
@@ -581,34 +590,8 @@ impl VectorStore {
         self.delete_by_files(&[rel_path]).await
     }
 
-    /// Re-index a single file: refresh ALL of its rows to match `chunks`.
-    ///
-    /// This is the per-file integration crux of Phase 3 (PRD §4.5 delete-then-insert
-    /// re-indexing). It is the ONE place the CLI and MCP handler funnel through, so
-    /// the read/delete/embed/insert ordering lives here exactly once.
-    ///
-    /// ## Order (must not be reordered)
-    /// 1. **Read cache FIRST** ([`Self::existing_embeddings_by_content_hash`]) — the
-    ///    side-effect-free read of this file's current vectors keyed by
-    ///    `content_hash`. It MUST run before the delete, or there would be nothing
-    ///    left to reuse.
-    /// 2. **Delete** ([`Self::delete_by_file`]) the file's existing rows so a
-    ///    re-index never leaves orphaned/duplicate chunks (delete-then-insert).
-    /// 3. **Plan** ([`plan_reindex`]) — diff `chunks` against the cache, reusing
-    ///    cached vectors for unchanged content and embedding only the misses in a
-    ///    single `embed_documents` call.
-    /// 4. **Insert** the prepared rows via [`Self::insert_chunks`] in batches of at
-    ///    most [`INSERT_BATCH`] rows (LanceDB appends one `RecordBatch` per call;
-    ///    chunking keeps each batch bounded for large files).
-    ///
-    /// ## Empty `chunks`
-    /// The old rows are still deleted (an emptied/secret-only file must not keep
-    /// stale vectors), nothing is inserted, and the returned [`ReindexStats`] is all
-    /// zero. This is NOT an error.
-    /// Single-file convenience wrapper over [`Self::reindex_files`] — same
-    /// read-cache → delete → embed → insert contract, batch size 1. Production
-    /// full-index runs batch many files per call; this remains the primitive
-    /// for tests and the future single-file watcher path.
+    /// Single-file wrapper over [`Self::reindex_files`]. Empty input still
+    /// removes stale rows when the operation succeeds.
     #[allow(dead_code)]
     pub(crate) async fn reindex_file(
         &mut self,
@@ -659,25 +642,10 @@ impl VectorStore {
 
     /// Re-index a BATCH of files in a bounded number of Lance transactions.
     ///
-    /// This is the multi-file counterpart of [`Self::reindex_file`] and the
-    /// hot path for full-index runs. Per-file reindexing commits two Lance
-    /// versions per file (delete + insert), which is O(n²)-shaped as the
-    /// version chain and fragment count grow with every file; a 10K-file run
-    /// would commit ~20K versions. This method keeps the same
-    /// read-cache → delete → embed → insert contract but performs each step
-    /// ONCE for the whole batch:
-    ///
-    /// 1. **Read cache** ([`Self::existing_embeddings_for_files`]) — one query
-    ///    for all files' vectors, flattened by `content_hash` (content reuse
-    ///    is file-agnostic, so cross-file duplicates embed zero times).
-    /// 2. **Delete** ([`Self::delete_by_files`]) — one `rel_path IN (...)`
-    ///    transaction for the whole batch. Files with empty `chunks` still
-    ///    participate (their stale rows must go).
-    /// 3. **Embed** — cache-miss texts across ALL files, deduplicated by
-    ///    `content_hash`, in a single `embed_documents` call (the embedder
-    ///    batches internally).
-    /// 4. **Insert** — rows for all files via [`Self::insert_chunks`] in
-    ///    batches of at most [`INSERT_BATCH`] rows.
+    /// Reuse cached vectors across files and embed each new content hash once.
+    /// Validate the entire replacement before deleting anything, including files
+    /// that now have zero chunks. The subsequent Lance delete and bounded
+    /// inserts are separate writes, not an atomic swap.
     ///
     /// Returned [`ReindexStats`] preserve the per-chunk invariant
     /// `reused + embedded == chunks`, where `reused` counts chunks whose
@@ -694,15 +662,9 @@ impl VectorStore {
 
         let rel_paths: Vec<&str> = files.iter().map(|f| f.rel_path).collect();
 
-        // 1. Read existing vectors BEFORE deleting (read-before-delete invariant).
         let mut cache = self.existing_embeddings_for_files(&rel_paths).await?;
 
-        // 2. One delete transaction for the whole batch.
-        self.delete_by_files(&rel_paths).await?;
-
-        // 3. Collect cache misses across all files, deduplicated by content
-        //    hash, and embed them in one call. Counts are taken against the
-        //    ORIGINAL cache so `reused` means "vector came from the store".
+        // Count reuse against the original cache, before deduplicating misses.
         let mut reused = 0usize;
         let mut embedded = 0usize;
         let mut queued: HashSet<&str> = HashSet::new();
@@ -736,14 +698,24 @@ impl VectorStore {
             }
         }
 
-        // 4. Build rows per file against the now-complete cache (zero embedder
-        //    calls inside plan_reindex) and insert in bounded batches.
         let mut rows: Vec<ChunkRow> = Vec::new();
         for file in files {
             let (file_rows, _plan) =
                 plan_reindex(file.chunks, &cache, embedder, file.last_modified).await?;
             rows.extend(file_rows);
         }
+        self.validate_vector_dimensions(&rows)?;
+        if let Some(row) = rows
+            .iter()
+            .find(|row| row.vector.iter().any(|v| !v.is_finite()))
+        {
+            return Err(VektorError::Storage(format!(
+                "chunk {} has a non-finite embedding",
+                row.id,
+            )));
+        }
+
+        self.delete_by_files(&rel_paths).await?;
         for batch in rows.chunks(INSERT_BATCH) {
             self.insert_chunks(batch).await?;
         }
@@ -3323,6 +3295,102 @@ mod tests {
         );
         assert_eq!(count_for_path(&store, "src/a.rs").await, 1);
         assert_eq!(count_for_path(&store, "src/b.rs").await, 1);
+    }
+
+    enum InvalidEmbedding {
+        Failed,
+        Missing,
+        WrongWidth,
+        NonFinite,
+    }
+
+    #[async_trait::async_trait]
+    impl crate::embedder::Embedder for InvalidEmbedding {
+        async fn embed(&self, texts: &[String]) -> crate::error::Result<Vec<Vec<f32>>> {
+            match self {
+                Self::Failed => Err(VektorError::Embedding("synthetic failure".into())),
+                Self::Missing => Ok(vec![]),
+                Self::NonFinite => Ok(vec![vec![f32::NAN; DIM]; texts.len()]),
+                Self::WrongWidth => {
+                    let mut vectors = vec![vec![0.0; DIM]; texts.len()];
+                    vectors.last_mut().expect("cache miss").pop();
+                    Ok(vectors)
+                }
+            }
+        }
+
+        fn dim(&self) -> usize {
+            DIM
+        }
+        fn name(&self) -> &str {
+            MODEL
+        }
+        fn prefix_for_document(&self) -> &str {
+            ""
+        }
+        fn prefix_for_query(&self) -> &str {
+            ""
+        }
+    }
+
+    #[tokio::test]
+    async fn failed_replacement_keeps_previous_batch_until_retry() {
+        let project = tempfile::tempdir().unwrap();
+        let data = tempfile::tempdir().unwrap();
+        let config = config_with_data_dir(data.path());
+        let mut store = VectorStore::new(project.path(), &config, DIM, MODEL)
+            .await
+            .unwrap();
+        let paths = ["src/a.rs", "src/b.rs"];
+        store
+            .insert_chunks(&[row("a", paths[0]), row("b", paths[1])])
+            .await
+            .unwrap();
+        let before = store.existing_embeddings_for_files(&paths).await.unwrap();
+        assert_eq!(before.len(), 2);
+
+        // Put the bad dimension beyond the first insert batch.
+        let chunks: Vec<_> = (0..=INSERT_BATCH)
+            .map(|i| {
+                let key = format!("replacement-{i}");
+                make_chunk(&key, &key, &key, paths[0], i + 1, i + 1, None)
+            })
+            .collect();
+        let files = [
+            FileToReindex {
+                rel_path: paths[0],
+                chunks: &chunks,
+                last_modified: 2,
+            },
+            FileToReindex {
+                rel_path: paths[1],
+                chunks: &[],
+                last_modified: 2,
+            },
+        ];
+        for fault in [
+            InvalidEmbedding::Failed,
+            InvalidEmbedding::Missing,
+            InvalidEmbedding::WrongWidth,
+            InvalidEmbedding::NonFinite,
+        ] {
+            store
+                .reindex_files(&files, &fault)
+                .await
+                .expect_err("invalid embedding");
+            assert_eq!(
+                store.existing_embeddings_for_files(&paths).await.unwrap(),
+                before
+            );
+            assert_eq!(store.meta().chunks_deleted_since, 0);
+        }
+
+        store
+            .reindex_files(&files, &CountingEmbedder::new(DIM))
+            .await
+            .unwrap();
+        assert_eq!(count_for_path(&store, paths[0]).await, chunks.len());
+        assert_eq!(count_for_path(&store, paths[1]).await, 0);
     }
 
     #[tokio::test]

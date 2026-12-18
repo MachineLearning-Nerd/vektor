@@ -3,7 +3,10 @@
 use std::{collections::HashSet, fmt::Write};
 
 use crate::{
-    context::{budget::TokenCounter, types::ContextChunk},
+    context::{
+        budget::TokenCounter,
+        types::{ContextChunk, PackingLimits},
+    },
     error::Result,
 };
 
@@ -46,28 +49,32 @@ pub(super) fn pack(
     chunks: Vec<ContextChunk>,
     limit: usize,
     max_files: usize,
-) -> Result<(Vec<ContextChunk>, usize, bool)> {
+) -> Result<(Vec<ContextChunk>, usize, PackingLimits)> {
     let mut packet = String::new();
     let mut packed = Vec::new();
     let mut files = HashSet::new();
     let mut tokens = 0;
     let mut prefix_tokens = 0;
-    let mut budget_excluded = false;
+    let mut limits = PackingLimits::default();
     if limit == 0 || max_files == 0 {
-        return Ok((packed, 0, false));
+        return Ok((packed, 0, limits));
     }
     for mut chunk in chunks {
-        if tokens >= limit || (!files.contains(chunk.rel_path.as_str()) && files.len() >= max_files)
-        {
-            if tokens >= limit {
-                break;
-            }
+        if tokens >= limit {
+            break;
+        }
+        let file_limited = !files.contains(chunk.rel_path.as_str()) && files.len() >= max_files;
+        if file_limited && limits.files {
             continue;
         }
         let Some(lines) = source_lines(&chunk) else {
             continue;
         };
         if lines.iter().all(|line| line.trim().is_empty()) {
+            continue;
+        }
+        if file_limited {
+            limits.files = true;
             continue;
         }
         let n = lines.len();
@@ -88,7 +95,7 @@ pub(super) fn pack(
                 TokenCounter::count_exact(&format!("{}:{}-", chunk.rel_path, chunk.lines.0))?;
             let end_digits = chunk.lines.0.ilog10() as usize / 3 + 1;
             if base + fixed + end_digits + 2 > limit {
-                budget_excluded = true;
+                limits.tokens = true;
                 continue;
             }
         }
@@ -122,7 +129,7 @@ pub(super) fn pack(
             lo
         };
         if keep == 0 || lines[..keep].iter().all(|line| line.trim().is_empty()) {
-            budget_excluded = true;
+            limits.tokens = true;
             packet.truncate(old_len);
             continue;
         }
@@ -133,6 +140,7 @@ pub(super) fn pack(
         debug_assert!(tokens <= limit, "only a measured fit may be returned");
         chunk.content = lines[..keep].join("\n");
         if keep < n {
+            limits.tokens = true;
             #[cfg(test)]
             let original_end = chunk.lines.1;
             chunk.lines.1 = chunk.lines.0 + keep as u64 - 1;
@@ -152,7 +160,7 @@ pub(super) fn pack(
             "rendered token count mismatch".into(),
         ));
     }
-    Ok((packed, tokens, budget_excluded))
+    Ok((packed, tokens, limits))
 }
 
 #[cfg(test)]
@@ -311,7 +319,7 @@ mod tests {
             pack(vec![first.clone(), huge_path, small.clone()], cost, 2).unwrap();
         assert_eq!(packed, [first, small]);
         assert_eq!(tokens, cost);
-        assert!(excluded);
+        assert!(excluded.tokens);
     }
 
     #[test]

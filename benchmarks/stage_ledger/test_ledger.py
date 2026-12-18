@@ -3,6 +3,7 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -141,7 +142,8 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(ok.returncode, 0)
         self.assertEqual(json.loads(ok.stdout), report(TRACE))
         run = subprocess.run(cmd, cwd=HERE, input=encode(trace), capture_output=True)
-        self.assertEqual((run.returncode, run.stdout, run.stderr), (2, b"", b"invalid ledger input\n"))
+        message = b"invalid ledger input" + os.linesep.encode()
+        self.assertEqual((run.returncode, run.stdout, run.stderr), (2, b"", message))
 
 
 if __name__ == "__main__":

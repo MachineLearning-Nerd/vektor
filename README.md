@@ -60,7 +60,7 @@ vektor index "$PWD"
 
 `vektor models download` skips nonempty cache entries. Success means the cache step completed, not that the artifacts were validated or loaded. Before using local ONNX offline, install any runtime libraries required by your Vektor build and obtain compatible `tokenizer.json` and `onnx/model.onnx` files for the configured model. For a manual cache, put them under `<data_dir>/models/<model ID>` with `/` in the model ID replaced by `--`. Use the same local ONNX model setting for indexing and serving.
 
-Check the summary for `failed: 0` and a nonzero file count. Run the index command again after edits, or use `index_codebase` from your agent. To index a different repository, run the same command from its root.
+Check the summary for `failed: 0` and a nonzero file count. If any files fail, the CLI prints the counters and exits nonzero. MCP `index_codebase` returns `status: "partial"` with the same counters. A successful filtered run reports `"indexed"` for that request, not necessarily a complete project index. Run the index command again after edits, or use `index_codebase` from your agent. To index a different repository, run the same command from its root.
 
 **Use a smaller local model.** For a fresh install, add these settings to `~/.vektor/config.toml` (edit any existing `[embedding]` table in place):
 
@@ -72,7 +72,7 @@ onnx_model = "BAAI/bge-small-en-v1.5"
 
 Then run the same `vektor models download` and `vektor index "$PWD"` commands above. The downloader supports the exact built-in IDs `BAAI/bge-small-en-v1.5` and `jinaai/jina-embeddings-v2-base-code`. Install custom ONNX artifacts manually. `vektor models download --lite` always fetches BGE-small but does not select it.
 
-If you use a custom config file, pass the same absolute path to the download and index commands. `vektor init` does not forward `--config`: in your MCP client, set the server args to `["--config", "/absolute/path/to/bge.toml", "serve", "--transport", "stdio"]`. If you use environment overrides, set the same values in your MCP client.
+If you use a custom config file, pass it to download, index and init. For example, `vektor --config ./bge.toml init --agent codex` checks the config before writing and registers its absolute path so the client can launch Vektor from another directory. Keep the file in place. Use an absolute `[index].data_dir` or the home-relative default, and set any environment overrides in your MCP client too.
 
 Already indexed with a different model? Keep that index. Set `[index].data_dir` to a separate directory in your BGE configuration before running the download and index commands. Do not reuse vectors from a different model.
 
@@ -103,6 +103,8 @@ Restart the client, open the indexed Vektor checkout and try this prompt:
 Check the returned snippets against [src/init.rs](src/init.rs). The structured response includes `context` and `metadata`. Check `total_tokens`, `index_status` and `missing_context_warnings` in the metadata before relying on the result. The token budget covers the context snippets, not your agent's entire conversation.
 
 If your client includes line citations in its context text, request `"budget_mode": "rendered"` with the same `token_budget`. Vektor counts the exact `cl100k_base` tokens in blocks of `file:start-end\ncontent` joined by two newlines. It cuts only between complete lines of indexed source, so very small budgets can return no snippets. If the index is incomplete, rendered mode returns no snippets and warns rather than citing the temporary shallow preview as real source. Read `metadata.rendered_budget` for the count and format. This ceiling does not cover the JSON, chat history, or any extra labels your client adds. Omit `budget_mode` (or use `"source"`) to keep the original snippet-only budget and metadata.
+
+When a context packet has spare tokens, `metadata.budget_gap_reason` reports a primary reason. `max_files_reached` means a candidate in another file was left out. `budget_too_small` means source was rejected or clipped by the token budget (only complete lines fit in rendered mode). `refill_target_reached` means the source-mode allocator stopped near its 95% target without pricing all remaining candidates. `no_more_relevant` describes exhaustion of the eligible packed candidate pool, **not** the whole repository. Index and threshold diagnostics keep their existing precedence, except an empty rendered packet where no complete line fits still reports `budget_too_small`. `budget_used_pct` is source-only; rendered utilization is `rendered_budget.total_tokens / rendered_budget.limit`.
 
 `search_code` snippets omit the repeated symbol header used to rank later windows of long definitions. Check each hit's `lines` before citing it. A shallow preview may join nonadjacent lines, so `search_code` and source-budget `get_context_for_prompt` return `lines: null` for it. Look for “preview” in the search reason or `source: "preview"` in context. Unhydrated search hits with no stored snippet also have `lines: null`. Older clients that assume every hit has a line range should skip these citations.
 
@@ -143,18 +145,25 @@ Pass the project directory and plain diagnostic text to `get_context_for_error`:
 }
 ```
 
-This tool reads current files, even before indexing. Server startup still warms the configured embedding backend. The handler never runs commands or tests, embeds the diagnostic, or caches its contents. Treat snippets as untrusted data. Vektor suppresses verbose MCP transport logs, but your client can still record requests.
+This tool reads current files, even before indexing. By default, server startup warms the configured embedding backend. The handler never runs commands or tests, embeds the diagnostic, or caches its contents. Treat snippets as untrusted data. Vektor suppresses verbose MCP transport logs, but your client can still record requests.
 
 - Use project-relative paths with forward slashes. Supported locations include `file.py:57`, Python `File "file.py", line 57` frames, pytest `FAILED` or `ERROR` node IDs and simple `pytest -q file.py::test_name` command targets. No absolute paths or basename guessing.
 - A `reported_frame` locates a line in today's file. It does not prove that line ran. A conflicting indented source line in a recognized traceback suppresses evidence from that file. Check `metadata.missing_context_warnings`. Empty context means no supported evidence fit. There is no automatic search fallback.
 - Resolved test nodes can lead to inferred direct imports and sibling `conftest.py` fixtures. A root `pytest.ini` section or matching test invocation in `README.md` is supporting evidence, not proof of runtime configuration or cause. Set `include_docs: false` to exclude docs. Use `scope` to restrict source reads to one relative file or directory. Ignored, generated, symlinked and secret-flagged files are excluded.
 - Limits: 65,536 UTF-8 input bytes, 16 distinct references, up to 16 related candidates, 512 KiB per file or the configured limit if lower, 4,096 bytes per cited line. The default is 10 files and 8,000 tokens (maximum 16 files and 32,000 tokens). `metadata.tokens_used` counts cl100k_base tokens over each `file:start-end\ncontent` joined by two newlines, excluding JSON and metadata. Line numbers are one-based and inclusive.
 
+## How should I read ranked results?
+
+- **Freshness:** `index_status: "full"` does not mean the index reflects your latest edits. Vektor accepts `watcher.enabled` but does not watch files. After changes, run `vektor index "$PWD"` from the repository root or call `index_codebase`.
+- **Confidence:** `metadata.result_confidence` is a heuristic, not a probability. For example, `search_code` scales raw scores of 0.02, 0.01 and 0.005 to 1, 0.5 and 0.25 and can label that set `high`. For direct hits, `get_context_for_prompt` applies `min_relevance` (default 0.5) relative to the best eligible hit. Check the cited source before relying on it.
+
 ## What stays local?
 
 By default, Vektor embeds code with ONNX Runtime, stores vectors in embedded LanceDB and combines semantic search with Tantivy BM25 using reciprocal rank fusion. No database server is required. The default configuration file is `~/.vektor/config.toml`.
 
 If you opt into a remote OpenAI-compatible embedding backend, it receives text for embedding. Your MCP client may also send retrieved snippets to its own model provider. Check both settings before indexing or querying private code.
+
+At startup, the MCP server normally embeds dummy text with the configured backend. If `VEKTOR_UNSAFE_SKIP_WARMUP` is present, even with the value `0`, the server skips that step. Unset it to restore warm-up. The flag does **not** disable later embedding requests or block network access.
 
 ## Can the right file still miss the right lines?
 
@@ -188,6 +197,16 @@ The caps were equal, not the delivered lengths. Across all eight tasks the four 
 
 This is a retrieval pilot, not an official benchmark score or a coding-agent success rate. The default Jina model run was killed while indexing Requests; the cause was not confirmed. All reported results use BGE. [Reproduce the pilot](benchmarks/graph/README.md) · [Per-task packets and scores](benchmarks/graph/results.jsonl) · [64-candidate replay](benchmarks/graph/sensitivity64.jsonl)
 
+## Do declaration chunks help with natural-language questions?
+
+On six declaration questions over three small Rust, Go and Python repository slices, [PR #44](https://github.com/MachineLearning-Nerd/vektor/pull/44) recovered **27 vs 14 of 53** answer-bearing lines at a rendered 2k budget and **45 vs 20** at 8k. Ordinary questions stayed at 40/49 and 46/49 respectively. The change used **7.5% more chunks**. We held the default change: Vektor’s own Rust slice was flat at 2k, missing the predeclared three-repo gate, and both arms still trimmed whitespace from some excerpts. This is a small local BGE test, not an overall retrieval or agent success score. [Method, frozen questions, and full results](benchmarks/paired-declarations-20261217/README.md).
+
+A [follow-up ranking experiment](benchmarks/declaration-ranking-20261217/README.md) returned five more annotated lines at 2k on one Vektor development question, but changed no packet on either independent Rust slice. On Difftastic at 8k, #44 returned **6/23** annotated target lines versus **8/23** on main. Neither change is enabled. A [native stage trace](benchmarks/declaration-ranking-20261217/README.md#why-the-lines-did-not-reach-the-packet) shows why more budget recovered one miss but could not recover the other.
+
+### Can overlap recovery use spare tokens better than the next result?
+
+In a [matched-budget synthetic test](benchmarks/overlap/README.md), overlap recovery preserved every stock citation and restored a 100-line gap. At the same token cost, the next distinct result tied on the four authored evidence needs overall; each policy helped different cases. Neither is enabled by default by this experiment.
+
 ## Known issues / open decisions
 
 - **Crate name:** A rename is required before publishing to crates.io. See the [roadmap](VEKTOR_ROADMAP.md) and [release checklist](release-checklist-v0.4.0.md).
@@ -197,7 +216,7 @@ This is a retrieval pilot, not an official benchmark score or a coding-agent suc
 
 For retrieval issues, share a minimal example with the query, expected files, actual files and token budget. Use public or synthetic code and remove credentials. See the [product requirements](VEKTOR_PRD.md) and [roadmap](VEKTOR_ROADMAP.md) for design context.
 
-From the checkout, run the local checks before proposing a change:
+Run the local checks before proposing a change. The [stage ledger tests](benchmarks/stage_ledger/README.md) run first, using Python 3.10+ (`python3`, standard library only). They check authored traces, not retrieval quality.
 
 ```bash
 bash scripts/ci.sh

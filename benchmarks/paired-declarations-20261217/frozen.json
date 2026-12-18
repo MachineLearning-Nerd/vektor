@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "base": "25ea2f5a367eda15e0d10a36c5e2ea70b6ba3e77",
+  "candidate_add": "aea8b1a360b3bf2faf73954e1e43703931926f85",
+  "budget": [
+    2000,
+    8000
+  ],
+  "env": "native local BGE small en v1.5 CLS, default context flags except rendered. First pass unprimed; warmed production cache and bypass-cache latency reported separately, use median of repeated timing per case.",
+  "gate": "Target macro recall gains in all 3 repo slices both budgets, ordinary macro recall and precision loss <=0.02 both budgets, zero citation/scope/overrun failures, no extra nonempty no-answer, index rows/disk <=+10%, warm p95/cold index <=+20%, mark underpowered performance inconclusive and report rather than waive.",
+  "corpora": {
+    "V": {
+      "repo": "MachineLearning-Nerd/vektor",
+      "sha": "25ea2f5a367eda15e0d10a36c5e2ea70b6ba3e77",
+      "dir": "src/context/",
+      "files": {
+        "types.rs": "5eab79815de4ac3911c41f26b40e8a30b3ee45e5",
+        "assembler.rs": "743f262f092b87537c4c55b48c44b26198722f2c",
+        "rendered.rs": "7ed7a7bd65539884d5bc6ca7d95eae98095c4135",
+        "dedup.rs": "f61a0cd320b629ca759ae63b2e339ddd16551dac"
+      }
+    },
+    "G": {
+      "repo": "golang/go",
+      "sha": "a10e42f219abb9c5bc4e7e84b2ade092700b788bb",
+      "dir": "src/net/http/httptest/",
+      "files": {
+        "server.go": "5095b438ec9487d214e7e84b2ade092700b788bb",
+        "recorder.go": "dd51901b0d3b948c5fc0519127a4cdb0009748f2",
+        "httptest.go": "f0ca64362d7fbd8e25719b64132c423c7313bda2"
+      }
+    },
+    "R": {
+      "repo": "psf/requests",
+      "sha": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "dir": "src/requests/",
+      "files": {
+        "adapters.py": "9a58b1602532f9bee41afb0dfadaa7eb548e98c1",
+        "models.py": "8f56ca7d23a9a12084df80cb649e019572308cfe",
+        "sessions.py": "b387bc36df7bc064b502adcb3c1a4527dd401fda"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "vp1",
+      "query": "What explanations can this context engine give for not filling a prompt, and what takes priority when its index is incomplete?",
+      "gold": "types.rs:67-71;assembler.rs:453-458"
+    },
+    {
+      "id": "vp2",
+      "query": "What kinds of origins can be attached to a returned code excerpt, including an approximate match and an inferred neighbor?",
+      "gold": "types.rs:86-90,103-105"
+    },
+    {
+      "id": "vo1",
+      "query": "How much of two ranges in the same file must intersect before one search result is discarded as redundant?",
+      "gold": "dedup.rs:68-79"
+    },
+    {
+      "id": "vo2",
+      "query": "How does the renderer avoid attributing a long declaration's repeated header to an excerpt deeper in the file?",
+      "gold": "rendered.rs:27-38"
+    },
+    {
+      "id": "vn1",
+      "query": "Which port does the built-in SMTP mail relay listen on?",
+      "gold": ""
+    },
+    {
+      "id": "gp1",
+      "query": "To test multiplexed secure requests, when must I choose the newer HTTP protocol and what is advertised during the handshake?",
+      "gold": "server.go:30-33,160-165"
+    },
+    {
+      "id": "gp2",
+      "query": "If my handler never writes anything, can the recorded status differ from that of the final response I inspect?",
+      "gold": "recorder.go:22-28,192-192,196-198"
+    },
+    {
+      "id": "go1",
+      "query": "What happens if the test listener cannot bind an ephemeral IPv4 loopback port?",
+      "gold": "server.go:68-74"
+    },
+    {
+      "id": "go2",
+      "query": "If a handler flushes before sending headers, what status is recorded and what confirms the flush?",
+      "gold": "recorder.go:159-163"
+    },
+    {
+      "id": "gn1",
+      "query": "Where is the default FTP upload quota configured?",
+      "gold": ""
+    },
+    {
+      "id": "rp1",
+      "query": "When I create a transport adapter with no tuning, how many pools and reusable connections does it allow by default, and does it wait for an available connection?",
+      "gold": "adapters.py:71-72,204-205,207-207"
+    },
+    {
+      "id": "rp2",
+      "query": "Which numerical HTTP status codes make a received reply automatically redirectable, and is a destination header required too?",
+      "gold": "models.py:71-77,774-774"
+    },
+    {
+      "id": "ro1",
+      "query": "How does a session pick the most specific transport for a URL when two registered prefixes both match?",
+      "gold": "sessions.py:787-789,804-808"
+    },
+    {
+      "id": "ro2",
+      "query": "How are a low-level response's status and headers copied into the high-level response, including missing status and header capitalization?",
+      "gold": "adapters.py:371-375"
+    },
+    {
+      "id": "rn1",
+      "query": "How many email attachments may a built-in SMTP mailer send at once?",
+      "gold": ""
+    }
+  ]
+}
