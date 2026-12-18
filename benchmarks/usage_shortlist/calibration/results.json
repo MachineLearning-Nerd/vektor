@@ -1,0 +1,896 @@
+{
+  "sha256": {
+    "freeze": "ba6d0d1ea99d969f1eea3ada96aedbea80108e2959290c8442e22b7c0c0cd508",
+    "choice_X": "4bcc8a7c9b72f89e4c957f8def6ec5a5918fb1816488c0a9dbaabac949fcce2f",
+    "choice_Y": "25f52a787f5987b8454ccecc4774a756537a97d779e5870d9f6ddcccc6fc3909",
+    "decisions": "57d2625a0087894d7e74309368db1a5a4ef729708fbb5ac1e1fff8caad584a71",
+    "local_transcript_with_upstream_source": "7534a9bf5812fffb928663486918f975832607960d8b0a0b1e97519fb6eee885",
+    "stock_receipts": "4896cc8ec557fcf248cda245766b076cd1c7bdca226552b62592bc5a1edc78e1"
+  },
+  "measurements": [
+    {
+      "id": "Y1",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 88,
+      "bt": 0,
+      "total": 88,
+      "menu_sha256": "d10eecfa7245075a4f5a9c3e09faa72e34c5b7fa232c64b61a3ccc816f2f495c",
+      "followup": null
+    },
+    {
+      "id": "Y1",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": [
+        "yaml/composer.py",
+        64
+      ],
+      "gold": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "gold_returned": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "full": true,
+      "mt": 104,
+      "bt": 280,
+      "total": 384,
+      "menu_sha256": "4a2208f05a44caaffdacfa2c7f30b677e541438d3c0a32d66216b705cb09e031",
+      "followup": {
+        "status": "ok",
+        "path": "yaml/composer.py",
+        "start": 48,
+        "end": 80
+      },
+      "followup_sha256": "eca87f79b93d586eed150d87151cb85d135b9ddcbf28a892289329fd7a8e846f"
+    },
+    {
+      "id": "Y1",
+      "arm": "owner",
+      "policy": "first",
+      "choice": [
+        1,
+        1
+      ],
+      "gold": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 88,
+      "bt": 238,
+      "total": 326,
+      "menu_sha256": "d10eecfa7245075a4f5a9c3e09faa72e34c5b7fa232c64b61a3ccc816f2f495c",
+      "followup": {
+        "status": "ok",
+        "path": "yaml/emitter.py",
+        "start": 232,
+        "end": 254
+      },
+      "followup_sha256": "c347f021b028819b05e4bce372203a6cdd8f120fd4198a8a46d321fb519dcb30"
+    },
+    {
+      "id": "Y1",
+      "arm": "rg",
+      "policy": "first",
+      "choice": [
+        "yaml/composer.py",
+        64
+      ],
+      "gold": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "gold_returned": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "full": true,
+      "mt": 104,
+      "bt": 280,
+      "total": 384,
+      "menu_sha256": "4a2208f05a44caaffdacfa2c7f30b677e541438d3c0a32d66216b705cb09e031",
+      "followup": {
+        "status": "ok",
+        "path": "yaml/composer.py",
+        "start": 48,
+        "end": 80
+      },
+      "followup_sha256": "eca87f79b93d586eed150d87151cb85d135b9ddcbf28a892289329fd7a8e846f"
+    },
+    {
+      "id": "H1",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [
+        827,
+        828,
+        829
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 94,
+      "bt": 0,
+      "total": 94,
+      "menu_sha256": "5cdcfd030bd83870448288635e5a98b50306963743e539483f49c590224c2959",
+      "followup": null
+    },
+    {
+      "id": "H1",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": [
+        "httpx/_models.py",
+        829
+      ],
+      "gold": [
+        827,
+        828,
+        829
+      ],
+      "gold_returned": [
+        827,
+        828,
+        829
+      ],
+      "full": true,
+      "mt": 133,
+      "bt": 320,
+      "total": 453,
+      "menu_sha256": "8eb0a76235a96a975fb6ca0c7691c13ddc8ca4f77f7c9a78c178bf183d19613b",
+      "followup": {
+        "status": "ok",
+        "path": "httpx/_models.py",
+        "start": 813,
+        "end": 845
+      },
+      "followup_sha256": "f10abe5ce28fe2346ccd83e208a8a46dbd0e2bb2e04f46947dd429b7e70769ef"
+    },
+    {
+      "id": "H1",
+      "arm": "owner",
+      "policy": "first",
+      "choice": [
+        1,
+        1
+      ],
+      "gold": [
+        827,
+        828,
+        829
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 94,
+      "bt": 215,
+      "total": 309,
+      "menu_sha256": "5cdcfd030bd83870448288635e5a98b50306963743e539483f49c590224c2959",
+      "followup": {
+        "status": "ok",
+        "path": "httpx/__init__.py",
+        "start": 41,
+        "end": 73
+      },
+      "followup_sha256": "eb4b6e325fabd7b89e7bd913af9769d82d239aae181bcc6f068bac38266f4658"
+    },
+    {
+      "id": "H1",
+      "arm": "rg",
+      "policy": "first",
+      "choice": [
+        "httpx/__init__.py",
+        57
+      ],
+      "gold": [
+        827,
+        828,
+        829
+      ],
+      "gold_returned": [
+        829
+      ],
+      "full": false,
+      "mt": 133,
+      "bt": 215,
+      "total": 348,
+      "menu_sha256": "8eb0a76235a96a975fb6ca0c7691c13ddc8ca4f77f7c9a78c178bf183d19613b",
+      "followup": {
+        "status": "ok",
+        "path": "httpx/__init__.py",
+        "start": 41,
+        "end": 73
+      },
+      "followup_sha256": "eb4b6e325fabd7b89e7bd913af9769d82d239aae181bcc6f068bac38266f4658"
+    },
+    {
+      "id": "M1",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 97,
+      "bt": 0,
+      "total": 97,
+      "menu_sha256": "768d3ac6fe48c820005907e790a04fc4b97643b171f367912e94ab68cb13e1aa",
+      "followup": null
+    },
+    {
+      "id": "M1",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": [
+        "more_itertools/recipes.py",
+        382
+      ],
+      "gold": [
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386
+      ],
+      "gold_returned": [
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386
+      ],
+      "full": true,
+      "mt": 160,
+      "bt": 341,
+      "total": 501,
+      "menu_sha256": "781a6ff538e4775ec8adfc054105ce1b9a7d5d51076b5dce5101a9db81594ede",
+      "followup": {
+        "status": "ok",
+        "path": "more_itertools/recipes.py",
+        "start": 366,
+        "end": 398
+      },
+      "followup_sha256": "3845926a430d478409256302c360e8d2d31424435fe2c2eb4fb1df65a55842be"
+    },
+    {
+      "id": "M1",
+      "arm": "owner",
+      "policy": "first",
+      "choice": [
+        1,
+        1
+      ],
+      "gold": [
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 97,
+      "bt": 214,
+      "total": 311,
+      "menu_sha256": "768d3ac6fe48c820005907e790a04fc4b97643b171f367912e94ab68cb13e1aa",
+      "followup": {
+        "status": "ok",
+        "path": "more_itertools/more.py",
+        "start": 9,
+        "end": 41
+      },
+      "followup_sha256": "28bfc95ebad3b8390593c39e8b90f9ec6875e905fa557bdbb733e3678cdddac7"
+    },
+    {
+      "id": "M1",
+      "arm": "rg",
+      "policy": "first",
+      "choice": [
+        "more_itertools/more.py",
+        25
+      ],
+      "gold": [
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386
+      ],
+      "gold_returned": [
+        382
+      ],
+      "full": false,
+      "mt": 160,
+      "bt": 214,
+      "total": 374,
+      "menu_sha256": "781a6ff538e4775ec8adfc054105ce1b9a7d5d51076b5dce5101a9db81594ede",
+      "followup": {
+        "status": "ok",
+        "path": "more_itertools/more.py",
+        "start": 9,
+        "end": 41
+      },
+      "followup_sha256": "28bfc95ebad3b8390593c39e8b90f9ec6875e905fa557bdbb733e3678cdddac7"
+    },
+    {
+      "id": "Y2",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [
+        79,
+        80,
+        81
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 88,
+      "bt": 0,
+      "total": 88,
+      "menu_sha256": "d10eecfa7245075a4f5a9c3e09faa72e34c5b7fa232c64b61a3ccc816f2f495c",
+      "followup": null
+    },
+    {
+      "id": "Y2",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": [
+        "yaml/serializer.py",
+        81
+      ],
+      "gold": [
+        79,
+        80,
+        81
+      ],
+      "gold_returned": [
+        79,
+        80,
+        81
+      ],
+      "full": true,
+      "mt": 104,
+      "bt": 349,
+      "total": 453,
+      "menu_sha256": "4a2208f05a44caaffdacfa2c7f30b677e541438d3c0a32d66216b705cb09e031",
+      "followup": {
+        "status": "ok",
+        "path": "yaml/serializer.py",
+        "start": 65,
+        "end": 97
+      },
+      "followup_sha256": "fcd0beb5e8d37eabcd6a25e6b84b3c2701a5885524e071eea27d9b5403ecedd2"
+    },
+    {
+      "id": "Y2",
+      "arm": "owner",
+      "policy": "first",
+      "choice": [
+        1,
+        1
+      ],
+      "gold": [
+        79,
+        80,
+        81
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 88,
+      "bt": 238,
+      "total": 326,
+      "menu_sha256": "d10eecfa7245075a4f5a9c3e09faa72e34c5b7fa232c64b61a3ccc816f2f495c",
+      "followup": {
+        "status": "ok",
+        "path": "yaml/emitter.py",
+        "start": 232,
+        "end": 254
+      },
+      "followup_sha256": "c347f021b028819b05e4bce372203a6cdd8f120fd4198a8a46d321fb519dcb30"
+    },
+    {
+      "id": "Y2",
+      "arm": "rg",
+      "policy": "first",
+      "choice": [
+        "yaml/composer.py",
+        64
+      ],
+      "gold": [
+        79,
+        80,
+        81
+      ],
+      "gold_returned": [
+        81
+      ],
+      "full": false,
+      "mt": 104,
+      "bt": 280,
+      "total": 384,
+      "menu_sha256": "4a2208f05a44caaffdacfa2c7f30b677e541438d3c0a32d66216b705cb09e031",
+      "followup": {
+        "status": "ok",
+        "path": "yaml/composer.py",
+        "start": 48,
+        "end": 80
+      },
+      "followup_sha256": "eca87f79b93d586eed150d87151cb85d135b9ddcbf28a892289329fd7a8e846f"
+    },
+    {
+      "id": "H2",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [
+        970,
+        971,
+        972,
+        973,
+        974
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 96,
+      "bt": 0,
+      "total": 96,
+      "menu_sha256": "c0c404073ab7a8fa16e7c7e6be2acef55fb24af4e00e0595778fd78f1f4a6e19",
+      "followup": null
+    },
+    {
+      "id": "H2",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": [
+        "httpx/_client.py",
+        972
+      ],
+      "gold": [
+        970,
+        971,
+        972,
+        973,
+        974
+      ],
+      "gold_returned": [
+        970,
+        971,
+        972,
+        973,
+        974
+      ],
+      "full": true,
+      "mt": 106,
+      "bt": 233,
+      "total": 339,
+      "menu_sha256": "b2c4fd9b39f76941989420f5b1f76bd75933a2d1f1952b5dbba3e5c6bc39a5b9",
+      "followup": {
+        "status": "ok",
+        "path": "httpx/_client.py",
+        "start": 956,
+        "end": 988
+      },
+      "followup_sha256": "f2d4de6afa4436547e9cb3fbcbcc928fed9d57c5e444168a96d84e65b9a78825"
+    },
+    {
+      "id": "H2",
+      "arm": "owner",
+      "policy": "first",
+      "choice": [
+        1,
+        1
+      ],
+      "gold": [
+        970,
+        971,
+        972,
+        973,
+        974
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 96,
+      "bt": 223,
+      "total": 319,
+      "menu_sha256": "c0c404073ab7a8fa16e7c7e6be2acef55fb24af4e00e0595778fd78f1f4a6e19",
+      "followup": {
+        "status": "ok",
+        "path": "httpx/__init__.py",
+        "start": 75,
+        "end": 105
+      },
+      "followup_sha256": "145e14a4346774941ee13798a100540c1f9c7e2e4a769058e447e29e5e7774c3"
+    },
+    {
+      "id": "H2",
+      "arm": "rg",
+      "policy": "first",
+      "choice": [
+        "httpx/__init__.py",
+        91
+      ],
+      "gold": [
+        970,
+        971,
+        972,
+        973,
+        974
+      ],
+      "gold_returned": [
+        972
+      ],
+      "full": false,
+      "mt": 106,
+      "bt": 223,
+      "total": 329,
+      "menu_sha256": "b2c4fd9b39f76941989420f5b1f76bd75933a2d1f1952b5dbba3e5c6bc39a5b9",
+      "followup": {
+        "status": "ok",
+        "path": "httpx/__init__.py",
+        "start": 75,
+        "end": 105
+      },
+      "followup_sha256": "145e14a4346774941ee13798a100540c1f9c7e2e4a769058e447e29e5e7774c3"
+    },
+    {
+      "id": "M2",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [
+        780,
+        781,
+        782,
+        783,
+        784
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 97,
+      "bt": 0,
+      "total": 97,
+      "menu_sha256": "c3cd5117d02ef92d632b3d7b47cf10a42efc67bb984ac621a46d727b710169d9",
+      "followup": null
+    },
+    {
+      "id": "M2",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": [
+        "more_itertools/recipes.py",
+        780
+      ],
+      "gold": [
+        780,
+        781,
+        782,
+        783,
+        784
+      ],
+      "gold_returned": [
+        780,
+        781,
+        782,
+        783,
+        784
+      ],
+      "full": true,
+      "mt": 395,
+      "bt": 330,
+      "total": 725,
+      "menu_sha256": "b13793eb93d629c9fcdc1027913276d9ef47d0b7d9ed57766331aa7eef580584",
+      "followup": {
+        "status": "ok",
+        "path": "more_itertools/recipes.py",
+        "start": 764,
+        "end": 796
+      },
+      "followup_sha256": "7fb20ff3786e671587f5f59893ac6bced74beaf508da329dff880c644901aa62"
+    },
+    {
+      "id": "M2",
+      "arm": "owner",
+      "policy": "first",
+      "choice": [
+        1,
+        1
+      ],
+      "gold": [
+        780,
+        781,
+        782,
+        783,
+        784
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 97,
+      "bt": 218,
+      "total": 315,
+      "menu_sha256": "c3cd5117d02ef92d632b3d7b47cf10a42efc67bb984ac621a46d727b710169d9",
+      "followup": {
+        "status": "ok",
+        "path": "more_itertools/more.py",
+        "start": 8,
+        "end": 40
+      },
+      "followup_sha256": "51fd282b3ce55180a9c6e316dbfea726a2321314c8ab191186b03e424e5318bb"
+    },
+    {
+      "id": "M2",
+      "arm": "rg",
+      "policy": "first",
+      "choice": [
+        "more_itertools/more.py",
+        24
+      ],
+      "gold": [
+        780,
+        781,
+        782,
+        783,
+        784
+      ],
+      "gold_returned": [
+        780
+      ],
+      "full": false,
+      "mt": 395,
+      "bt": 218,
+      "total": 613,
+      "menu_sha256": "b13793eb93d629c9fcdc1027913276d9ef47d0b7d9ed57766331aa7eef580584",
+      "followup": {
+        "status": "ok",
+        "path": "more_itertools/more.py",
+        "start": 8,
+        "end": 40
+      },
+      "followup_sha256": "51fd282b3ce55180a9c6e316dbfea726a2321314c8ab191186b03e424e5318bb"
+    },
+    {
+      "id": "A",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [],
+      "gold_returned": [],
+      "full": false,
+      "mt": 88,
+      "bt": 0,
+      "total": 88,
+      "menu_sha256": "d10eecfa7245075a4f5a9c3e09faa72e34c5b7fa232c64b61a3ccc816f2f495c",
+      "followup": null
+    },
+    {
+      "id": "A",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": null,
+      "gold": [],
+      "gold_returned": [],
+      "full": false,
+      "mt": 104,
+      "bt": 0,
+      "total": 104,
+      "menu_sha256": "4a2208f05a44caaffdacfa2c7f30b677e541438d3c0a32d66216b705cb09e031",
+      "followup": null
+    },
+    {
+      "id": "A",
+      "arm": "owner",
+      "policy": "first",
+      "choice": [
+        1,
+        1
+      ],
+      "gold": [],
+      "gold_returned": [],
+      "full": false,
+      "mt": 88,
+      "bt": 238,
+      "total": 326,
+      "menu_sha256": "d10eecfa7245075a4f5a9c3e09faa72e34c5b7fa232c64b61a3ccc816f2f495c",
+      "followup": {
+        "status": "ok",
+        "path": "yaml/emitter.py",
+        "start": 232,
+        "end": 254
+      },
+      "followup_sha256": "c347f021b028819b05e4bce372203a6cdd8f120fd4198a8a46d321fb519dcb30"
+    },
+    {
+      "id": "A",
+      "arm": "rg",
+      "policy": "first",
+      "choice": [
+        "yaml/composer.py",
+        64
+      ],
+      "gold": [],
+      "gold_returned": [],
+      "full": false,
+      "mt": 104,
+      "bt": 280,
+      "total": 384,
+      "menu_sha256": "4a2208f05a44caaffdacfa2c7f30b677e541438d3c0a32d66216b705cb09e031",
+      "followup": {
+        "status": "ok",
+        "path": "yaml/composer.py",
+        "start": 48,
+        "end": 80
+      },
+      "followup_sha256": "eca87f79b93d586eed150d87151cb85d135b9ddcbf28a892289329fd7a8e846f"
+    },
+    {
+      "id": "N",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [],
+      "gold_returned": [],
+      "full": false,
+      "mt": 14,
+      "bt": 0,
+      "total": 14,
+      "menu_sha256": "1370f0bf558ad31fae922196342d55a32f1808dceafa523706877a65e11ca3fa",
+      "followup": null
+    },
+    {
+      "id": "N",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": null,
+      "gold": [],
+      "gold_returned": [],
+      "full": false,
+      "mt": 5,
+      "bt": 0,
+      "total": 5,
+      "menu_sha256": "623c86fa60711eff99473caa4f01497f7f8b2f0797fb5bde40f5658007c2b53d",
+      "followup": null
+    },
+    {
+      "id": "N",
+      "arm": "owner",
+      "policy": "first",
+      "choice": null,
+      "gold": [],
+      "gold_returned": [],
+      "full": false,
+      "mt": 14,
+      "bt": 0,
+      "total": 14,
+      "menu_sha256": "1370f0bf558ad31fae922196342d55a32f1808dceafa523706877a65e11ca3fa",
+      "followup": null
+    },
+    {
+      "id": "N",
+      "arm": "rg",
+      "policy": "first",
+      "choice": null,
+      "gold": [],
+      "gold_returned": [],
+      "full": false,
+      "mt": 5,
+      "bt": 0,
+      "total": 5,
+      "menu_sha256": "623c86fa60711eff99473caa4f01497f7f8b2f0797fb5bde40f5658007c2b53d",
+      "followup": null
+    },
+    {
+      "id": "P",
+      "arm": "owner",
+      "policy": "blind",
+      "choice": null,
+      "gold": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 6,
+      "bt": 0,
+      "total": 6,
+      "menu_sha256": "3e30bad40a9e0089a25dfedc452f6ec4ea6ee1adca37389bfec81ed404cde9f8",
+      "followup": null
+    },
+    {
+      "id": "P",
+      "arm": "rg",
+      "policy": "blind",
+      "choice": null,
+      "gold": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 10,
+      "bt": 0,
+      "total": 10,
+      "menu_sha256": "aec6dacf49ceb9d0b4dfb4d1130ec049ea8df383c6ee4c7d7194d3a22f800453",
+      "followup": null
+    },
+    {
+      "id": "P",
+      "arm": "owner",
+      "policy": "first",
+      "choice": null,
+      "gold": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 6,
+      "bt": 0,
+      "total": 6,
+      "menu_sha256": "3e30bad40a9e0089a25dfedc452f6ec4ea6ee1adca37389bfec81ed404cde9f8",
+      "followup": null
+    },
+    {
+      "id": "P",
+      "arm": "rg",
+      "policy": "first",
+      "choice": null,
+      "gold": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "gold_returned": [],
+      "full": false,
+      "mt": 10,
+      "bt": 0,
+      "total": 10,
+      "menu_sha256": "aec6dacf49ceb9d0b4dfb4d1130ec049ea8df383c6ee4c7d7194d3a22f800453",
+      "followup": null
+    }
+  ]
+}

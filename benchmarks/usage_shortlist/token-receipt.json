@@ -1,0 +1,17 @@
+{
+  "fixture": "synthetic long function, not a retrieval or repair benchmark",
+  "encoding": "cl100k_base",
+  "tiktoken": "0.12.0",
+  "source_span": [
+    14,
+    38
+  ],
+  "segment_tokens": [
+    5,
+    37,
+    13,
+    1873
+  ],
+  "total": 1928,
+  "budget": 2000
+}
