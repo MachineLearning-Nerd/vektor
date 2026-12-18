@@ -1,0 +1,95 @@
+{
+  "budgets": {
+    "2000": {
+      "arms": {
+        "codanna": {
+          "all_run_tokens": 17825,
+          "over_cap": 0,
+          "runs": 1,
+          "solved": 0
+        },
+        "no_engine": {
+          "all_run_tokens": 13769,
+          "over_cap": 0,
+          "runs": 1,
+          "solved": 0
+        },
+        "vektor": {
+          "all_run_tokens": 17479,
+          "over_cap": 0,
+          "runs": 1,
+          "solved": 0
+        }
+      },
+      "paired": {
+        "codanna_vs_no_engine": {
+          "all_run_token_delta": 4056,
+          "both_solved": 0,
+          "losses": 0,
+          "neither": 1,
+          "wins": 0
+        },
+        "vektor_vs_codanna": {
+          "all_run_token_delta": -346,
+          "both_solved": 0,
+          "losses": 0,
+          "neither": 1,
+          "wins": 0
+        },
+        "vektor_vs_no_engine": {
+          "all_run_token_delta": 3710,
+          "both_solved": 0,
+          "losses": 0,
+          "neither": 1,
+          "wins": 0
+        }
+      }
+    },
+    "8000": {
+      "arms": {
+        "codanna": {
+          "all_run_tokens": 17825,
+          "over_cap": 0,
+          "runs": 1,
+          "solved": 0
+        },
+        "no_engine": {
+          "all_run_tokens": 13769,
+          "over_cap": 0,
+          "runs": 1,
+          "solved": 0
+        },
+        "vektor": {
+          "all_run_tokens": 16855,
+          "over_cap": 0,
+          "runs": 1,
+          "solved": 0
+        }
+      },
+      "paired": {
+        "codanna_vs_no_engine": {
+          "all_run_token_delta": 4056,
+          "both_solved": 0,
+          "losses": 0,
+          "neither": 1,
+          "wins": 0
+        },
+        "vektor_vs_codanna": {
+          "all_run_token_delta": -970,
+          "both_solved": 0,
+          "losses": 0,
+          "neither": 1,
+          "wins": 0
+        },
+        "vektor_vs_no_engine": {
+          "all_run_token_delta": 3086,
+          "both_solved": 0,
+          "losses": 0,
+          "neither": 1,
+          "wins": 0
+        }
+      }
+    }
+  },
+  "plan_sha256": "5b996b751b0b60d1379b97a556344ec7622a626f17f2fbc50371a2f216a3ceff"
+}

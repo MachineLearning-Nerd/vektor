@@ -1,0 +1,54 @@
+{
+  "schema": "vektor-outcome-plan/v1",
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF@f86cb2c1fa58255f8052cc32aeede1b7482d4361 q4_k_m gguf sha256 cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "provider": "llama.cpp b6000 (4762ad73) CPU; no network inference",
+  "tokenizer": "embedded Qwen tokenizer",
+  "sampling": "greedy temperature=0 seed=41; no prefix prompt cache",
+  "harness_sha256": "b8a9ee543df4a8c82c5deb63d62c92f58df5495b37cc3a8367fbc0c6a688f2a9",
+  "common_tools_sha256": "b8a9ee543df4a8c82c5deb63d62c92f58df5495b37cc3a8367fbc0c6a688f2a9",
+  "isolation_sha256": "7a89567b00812aaf335e1121c206d409c3a2661d495c3a478bf74c4d75d1b3fc",
+  "max_total_tokens": 20000,
+  "max_model_calls": 8,
+  "max_tool_calls": 9,
+  "timeout_s": 420,
+  "budgets": [
+    2000,
+    8000
+  ],
+  "seeds": [
+    41
+  ],
+  "tasks": {
+    "attrs-1427": {
+      "prompt_sha256": "2a614f5b9761e3cd61445d34511da4b05853ee781abb8dcd86f7d4f52c430d1a",
+      "tree_sha256": "693347cc8f4c482ace8ebf678114475f16bc3bc3718a8b106334616b4851475f",
+      "grader_sha256": "d4abd8efce79cd3775289fd6b623b63c5b44363be7f336c32ce3a64950a7ef70",
+      "f2p": [
+        "explicit_default",
+        "explicit_factory",
+        "mixed_params"
+      ],
+      "p2p": [
+        "keyword_only",
+        "required",
+        "omitted_default",
+        "factory_fresh",
+        "noarg_hook",
+        "no_hook"
+      ]
+    }
+  },
+  "arms": {
+    "vektor": {
+      "commit": "dbfd9ae3cbf3760e4bd9e12d6bf825bdfd5cd0b4",
+      "adapter_sha256": "27276b48fdbc08f3dfb8d6fa8f91bcd5ce1533a1d79a66ac814163c81cf0dc63"
+    },
+    "codanna": {
+      "commit": "d18ccc5fa71931acd7d998f04f2c48b8e0acb23e",
+      "adapter_sha256": "1ace93a9fb59a5e611e3ecd29e0f02d019fd36488a176ba5ff7f563850107c05"
+    },
+    "no_engine": {
+      "adapter_sha256": "b8a9ee543df4a8c82c5deb63d62c92f58df5495b37cc3a8367fbc0c6a688f2a9"
+    }
+  }
+}

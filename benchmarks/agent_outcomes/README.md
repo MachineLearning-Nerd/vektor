@@ -2,6 +2,10 @@
 
 **Decision:** no runtime or default change. Trial whole-chunk follow-up reuse with a metered agent before considering promotion. Keep current exact-symbol and source tools rather than adding another body-reader endpoint from these data.
 
+## Metered repair pilot
+
+[Read the complete serial results](PILOT.md). Vektor, Codanna and a plain agent each solved **0/1** on the same public attrs defect at both budgets; there is no repair or efficiency winner. The [edit-turn reservation backtest](reservation/README.md) shows how to preserve a submission opportunity under a strict total cap.
+
 ## Evidence so far
 
 | Experiment | Observed | Not established |
