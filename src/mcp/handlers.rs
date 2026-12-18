@@ -239,7 +239,7 @@ async fn handle_index_codebase_with_optional_cache(
         |request| async move {
             let mut config = config;
             if let Some(backend) = request.embedding_backend {
-                config.embedding.backend = backend;
+                select_mcp_backend(&mut config, backend)?;
             }
 
             let options = IndexOptions {
@@ -402,6 +402,19 @@ fn parse_extension_array(args: &JsonObject, name: &str) -> Result<Option<Vec<Str
     }
 
     Ok(Some(extensions))
+}
+
+// Only the server configuration can opt in to a remote provider. Neither a
+// tool argument nor an index created by another process grants permission.
+fn select_mcp_backend(config: &mut Config, backend: String) -> Result<(), String> {
+    if backend == "openai" && config.embedding.backend != "openai" {
+        return Err(
+            "OpenAI-compatible embeddings are disabled by the server's embedding.backend setting."
+                .into(),
+        );
+    }
+    config.embedding.backend = backend;
+    Ok(())
 }
 
 fn parse_embedding_backend(args: &JsonObject) -> Result<Option<String>, String> {
@@ -1340,15 +1353,15 @@ fn apply_indexed_backend(root: &Path, config: &mut Config) -> Result<(), String>
     {
         return Err(warning);
     }
-    if meta.model_name == config.embedding.openai_model {
-        config.embedding.backend = "openai".to_string();
-    } else if meta.model_name
-        == crate::embedder::OnnxEmbedder::index_model(&config.embedding.onnx_model)
-    {
-        config.embedding.backend = "onnx".to_string();
+    let local =
+        meta.model_name == crate::embedder::OnnxEmbedder::index_model(&config.embedding.onnx_model);
+    let remote = meta.model_name == config.embedding.openai_model;
+    match (local, remote) {
+        (true, false) => select_mcp_backend(config, "onnx".into()),
+        (false, true) => select_mcp_backend(config, "openai".into()),
+        // A model name shared by both providers cannot disambiguate them.
+        _ => Ok(()),
     }
-
-    Ok(())
 }
 
 fn ensure_vector_index_exists(root: &Path, config: &Config) -> Result<(), String> {
@@ -2190,7 +2203,7 @@ mod tests {
             embedding_backend,
         } = request;
         if let Some(backend) = embedding_backend {
-            config.embedding.backend = backend;
+            select_mcp_backend(&mut config, backend)?;
         }
 
         let options = IndexOptions { force, extensions };
@@ -2402,7 +2415,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn index_codebase_honors_embedding_backend_override() {
+    async fn index_codebase_parses_embedding_backend_override() {
         let tempdir = tempfile::tempdir().expect("tempdir");
         let mut args = JsonObject::new();
         args.insert(
@@ -2412,11 +2425,7 @@ mod tests {
         args.insert("embedding_backend".into(), Value::String("OpenAI".into()));
 
         let response = run_index_tool(Some(args), |request| async move {
-            let mut config = Config::default();
-            if let Some(backend) = request.embedding_backend {
-                config.embedding.backend = backend;
-            }
-            assert_eq!(config.embedding.backend, "openai");
+            assert_eq!(request.embedding_backend.as_deref(), Some("openai"));
             Ok(IndexStats {
                 files: 1,
                 ..IndexStats::default()
@@ -3572,20 +3581,69 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn search_restores_backend_from_index_metadata() {
-        let tempdir = tempfile::tempdir().expect("tempdir");
+    async fn server_backend_gates_remote_indexing_and_search() {
+        use wiremock::{Mock, MockServer, ResponseTemplate, matchers::path};
+
+        let server = MockServer::start().await;
+        Mock::given(path("/embeddings"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "data": [{"index": 0, "embedding": vec![0.1; 1536]}]
+            })))
+            .mount(&server)
+            .await;
+
+        let tempdir = tempfile::tempdir().unwrap();
         let repo = tempdir.path().join("repo");
-        std::fs::create_dir_all(&repo).expect("mkdir repo");
+        std::fs::create_dir_all(&repo).unwrap();
+        std::fs::write(repo.join("lib.rs"), "fn localkeywordneedle() {}\n").unwrap();
         let mut config = Config::default();
-        config.index.data_dir = tempdir.path().join("data").to_string_lossy().into_owned();
-        config.embedding.backend = "onnx".to_string();
-        VectorStore::new(&repo, &config, TEST_DIM, &config.embedding.openai_model)
-            .await
-            .expect("seed openai-indexed metadata");
+        let data = tempdir.path().join("data");
+        config.index.data_dir = data.to_string_lossy().into_owned();
+        config.embedding.openai_base_url = server.uri();
+        config.embedding.openai_api_key = "synthetic".into();
+        config.embedding.fallback_to_onnx = false;
+        let mut args = JsonObject::new();
+        args.insert("path".into(), json!(repo));
+        args.insert("embedding_backend".into(), json!(" OpenAI "));
 
-        apply_indexed_backend(&repo, &mut config).expect("restore backend");
+        let denied = handle_index_codebase_with_config(Some(args.clone()), config.clone()).await;
+        assert_eq!(denied["status"], "error");
+        assert!(denied["error"].as_str().unwrap().contains("disabled"));
+        assert!(!data.exists());
+        assert!(server.received_requests().await.unwrap().is_empty());
 
-        assert_eq!(config.embedding.backend, "openai");
+        let mut enabled = config.clone();
+        enabled.embedding.backend = "openai".into();
+        let indexed = handle_index_codebase_with_config(Some(args), enabled.clone()).await;
+        assert_eq!(indexed["status"], "indexed", "{indexed}");
+        assert_eq!(server.received_requests().await.unwrap().len(), 1);
+
+        let query = search_args(&repo, "localkeywordneedle");
+        for mode in ["semantic", "hybrid"] {
+            let mut args = query.clone();
+            args.insert("mode".into(), json!(mode));
+            let denied = handle_search_code_with_config(Some(args), config.clone()).await;
+            assert_eq!(denied["status"], "error");
+            assert!(denied["error"].as_str().unwrap().contains("disabled"));
+        }
+        let denied =
+            handle_get_context_for_prompt_with_config(Some(query.clone()), config.clone()).await;
+        assert_eq!(denied["status"], "error");
+        assert!(denied["error"].as_str().unwrap().contains("disabled"));
+
+        let mut keyword = query.clone();
+        keyword.insert("mode".into(), json!("keyword"));
+        let response = handle_search_code_with_config(Some(keyword), config.clone()).await;
+        assert_eq!(response["results"][0]["file"], "lib.rs");
+        assert_eq!(server.received_requests().await.unwrap().len(), 1);
+
+        let response = handle_search_code_with_config(Some(query), enabled).await;
+        assert_eq!(response["results"][0]["file"], "lib.rs");
+        assert_eq!(server.received_requests().await.unwrap().len(), 2);
+
+        config.embedding.onnx_model = config.embedding.openai_model.clone();
+        apply_indexed_backend(&repo, &mut config).unwrap();
+        assert_eq!(config.embedding.backend, "onnx");
     }
 
     #[tokio::test]
