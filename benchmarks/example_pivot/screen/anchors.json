@@ -1,0 +1,128 @@
+[
+  {
+    "id": "ex01",
+    "fix": "f215c0274dc4c310e5ca5feb4c6bddade25ece21",
+    "gold": {
+      "src/dotenv/cli.py": [
+        144,
+        145,
+        146,
+        147
+      ]
+    }
+  },
+  {
+    "id": "ex02",
+    "fix": "f5485a61eefa5e686d6d5bdc7aa9ad6b104b1e92",
+    "gold": {
+      "src/dotenv/parser.py": [
+        159,
+        160
+      ]
+    }
+  },
+  {
+    "id": "ex03",
+    "fix": "bca6644d9aedbe287b792b756b3ae3d650cd0d3a",
+    "gold": {
+      "src/dotenv/parser.py": [
+        71
+      ]
+    }
+  },
+  {
+    "id": "ex04",
+    "fix": "67b79290b3134c3e8f31a92f0847938c0289f127",
+    "gold": {
+      "src/platformdirs/__main__.py": [
+        74
+      ]
+    }
+  },
+  {
+    "id": "ex05",
+    "fix": "6e7f7e8c017ddd3f03e5a586b5de4eb9c7bc68fa",
+    "gold": {
+      "src/platformdirs/unix.py": [
+        265,
+        267,
+        444
+      ]
+    }
+  },
+  {
+    "id": "ex06",
+    "fix": "d7b3855add18c304cf37b952e79b701bb677c600",
+    "gold": {
+      "src/platformdirs/windows.py": [
+        289
+      ]
+    }
+  },
+  {
+    "id": "ex07",
+    "fix": "30cc0872ffd149e1a646d4561715e0eaa2675cf5",
+    "gold": {
+      "inflect/__init__.py": [
+        2955
+      ]
+    }
+  },
+  {
+    "id": "ex08",
+    "fix": "0f7b9735eef7222e4619bcba20953d4a60b0f9df",
+    "gold": {
+      "inflect/__init__.py": [
+        2599,
+        2600,
+        2601,
+        2602,
+        2603,
+        2604,
+        2605,
+        2606,
+        2607
+      ]
+    }
+  },
+  {
+    "id": "ex09",
+    "fix": "7bf9b1ee59e15f0bb9bef4f5d5f12a2dedc86bdd",
+    "gold": {
+      "inflect/__init__.py": [
+        3001,
+        3002,
+        3003
+      ]
+    }
+  },
+  {
+    "id": "ex10",
+    "fix": "d23ff760f8448b51579016d96f39590018445724",
+    "gold": {
+      "src/dateutil/relativedelta.py": [
+        211
+      ]
+    }
+  },
+  {
+    "id": "ex11",
+    "fix": "393c770c418401bde68bf3d457f1545f5aa11e34",
+    "gold": {
+      "src/dateutil/tz/_tzfile.py": [
+        306
+      ]
+    }
+  },
+  {
+    "id": "ex12",
+    "fix": "99f6653c0152ee1f7f91b30d764a67d407407938",
+    "gold": {
+      "src/dateutil/tz/_tzfile.py": [
+        1243,
+        1264,
+        1265
+      ]
+    }
+  }
+]

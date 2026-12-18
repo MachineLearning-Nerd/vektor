@@ -1,0 +1,227 @@
+{
+  "candidate_sha256": "3ad81106b993807b1531ba57c0668c450850f728f5fff0d298b1e2acd5013662",
+  "rows": [
+    {
+      "id": "ex01",
+      "top_examples": [
+        {
+          "path": "README.md",
+          "line": 9,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "README.md",
+          "line": 217,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex02",
+      "top_examples": [
+        {
+          "path": "CHANGELOG.md",
+          "line": 313,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "README.md",
+          "line": 169,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex03",
+      "top_examples": [
+        {
+          "path": "README.md",
+          "line": 41,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "README.md",
+          "line": 217,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex04",
+      "top_examples": [
+        {
+          "path": "docs/changelog.rst",
+          "line": 41,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "docs/howto.rst",
+          "line": 305,
+          "candidate_calls": 1,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex05",
+      "top_examples": [
+        {
+          "path": "docs/parameters.rst",
+          "line": 273,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "tests/platformdirs/test_windows.py",
+          "line": 156,
+          "candidate_calls": 2,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex06",
+      "top_examples": [
+        {
+          "path": "docs/parameters.rst",
+          "line": 233,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "docs/changelog.rst",
+          "line": 265,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex07",
+      "top_examples": [
+        {
+          "path": "README.rst",
+          "line": 513,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "README.rst",
+          "line": 593,
+          "candidate_calls": 4,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex08",
+      "top_examples": [
+        {
+          "path": "README.rst",
+          "line": 417,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "README.rst",
+          "line": 393,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex09",
+      "top_examples": [
+        {
+          "path": "tests/test_compounds.py",
+          "line": 66,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        },
+        {
+          "path": "tests/test_classical_ancient.py",
+          "line": 4,
+          "candidate_calls": 1,
+          "resolved_spans": [
+            [
+              "inflect/__init__.py",
+              2071,
+              4003
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ex10",
+      "top_examples": [
+        {
+          "path": "tests/test_relativedelta.py",
+          "line": 124,
+          "candidate_calls": 2,
+          "resolved_spans": [
+            [
+              "src/dateutil/relativedelta.py",
+              16,
+              585
+            ]
+          ]
+        },
+        {
+          "path": "tests/test_parser.py",
+          "line": 552,
+          "candidate_calls": 2,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex11",
+      "top_examples": [
+        {
+          "path": "tests/property/test_tz_prop.py",
+          "line": 73,
+          "candidate_calls": 9,
+          "resolved_spans": []
+        },
+        {
+          "path": "tests/test_tz.py",
+          "line": 605,
+          "candidate_calls": 0,
+          "resolved_spans": []
+        }
+      ]
+    },
+    {
+      "id": "ex12",
+      "top_examples": [
+        {
+          "path": "tests/test_relativedelta.py",
+          "line": 126,
+          "candidate_calls": 2,
+          "resolved_spans": [
+            [
+              "src/dateutil/relativedelta.py",
+              18,
+              593
+            ]
+          ]
+        },
+        {
+          "path": "tests/property/test_tz_prop.py",
+          "line": 73,
+          "candidate_calls": 9,
+          "resolved_spans": []
+        }
+      ]
+    }
+  ]
+}
