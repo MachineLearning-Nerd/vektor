@@ -20,11 +20,26 @@ use crate::{
     warmup::WarmUp,
 };
 
-pub async fn start_stdio_server(config: Config) -> crate::error::Result<()> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ToolMode {
+    Full,
+    SourceOnly,
+}
+
+impl ToolMode {
+    fn allows(self, name: &str) -> bool {
+        self == Self::Full || matches!(name, "get_context_for_error" | "resolve_python_symbol")
+    }
+}
+
+pub(super) async fn start_stdio_server(config: Config, mode: ToolMode) -> crate::error::Result<()> {
     let embedder_cache = EmbedderCache::default();
-    warm_server_embedder(&config, &embedder_cache).await?;
+    if mode == ToolMode::Full {
+        warm_server_embedder(&config, &embedder_cache).await?;
+    }
 
     let service = VektorServer {
+        mode,
         config,
         embedder_cache,
         health_cache: IndexHealthCache::default(),
@@ -65,6 +80,7 @@ fn warmup_skipped_by_env() -> bool {
 
 #[derive(Clone)]
 struct VektorServer {
+    mode: ToolMode,
     config: Config,
     embedder_cache: EmbedderCache,
     health_cache: IndexHealthCache,
@@ -77,9 +93,10 @@ impl ServerHandler for VektorServer {
         ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
             .with_protocol_version(ProtocolVersion::default())
             .with_server_info(Implementation::new("vektor", env!("CARGO_PKG_VERSION")))
-            .with_instructions(
-                "Vektor exposes tools for indexing and searching local codebases over MCP.",
-            )
+            .with_instructions(match self.mode {
+                ToolMode::Full => "Vektor exposes tools for indexing and searching local codebases over MCP.",
+                ToolMode::SourceOnly => "Vektor reads current Python definitions and pytest failure locations. Indexing and search are not enabled in source-only mode.",
+            })
     }
 
     fn list_tools(
@@ -87,12 +104,15 @@ impl ServerHandler for VektorServer {
         _request: Option<PaginatedRequestParams>,
         _context: RequestContext<RoleServer>,
     ) -> impl Future<Output = Result<ListToolsResult, ErrorData>> + Send + '_ {
-        future::ready(Ok(ListToolsResult::with_all_items(
-            crate::mcp::schemas::tools(),
-        )))
+        let mut tools = crate::mcp::schemas::tools();
+        tools.retain(|tool| self.mode.allows(tool.name.as_ref()));
+        future::ready(Ok(ListToolsResult::with_all_items(tools)))
     }
 
     fn get_tool(&self, name: &str) -> Option<rmcp::model::Tool> {
+        if !self.mode.allows(name) {
+            return None;
+        }
         crate::mcp::schemas::get_tool(name)
     }
 
@@ -104,6 +124,12 @@ impl ServerHandler for VektorServer {
         // Handlers never write to stdout (the stdio transport owns it); tool
         // errors surface as JSON in the structured result rather than as
         // protocol errors.
+        if !self.mode.allows(request.name.as_ref()) {
+            return Err(ErrorData::invalid_params(
+                format!("unknown tool: {}", request.name),
+                None,
+            ));
+        }
         let result: Result<serde_json::Value, ErrorData> = match request.name.as_ref() {
             "index_codebase" => Ok(handlers::handle_index_codebase_with_state(
                 request.arguments,
