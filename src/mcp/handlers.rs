@@ -424,10 +424,10 @@ fn parse_embedding_backend(args: &JsonObject) -> Result<Option<String>, String> 
     Ok(Some(backend))
 }
 
-/// Map run-level [`IndexStats`] to the tool's success JSON response.
+/// Report per-file failures without discarding the run's counters.
 fn stats_to_json(stats: &IndexStats) -> Value {
     json!({
-        "status": "indexed",
+        "status": if stats.failed == 0 { "indexed" } else { "partial" },
         "files": stats.files,
         "changed": stats.changed,
         "unchanged": stats.unchanged,

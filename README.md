@@ -60,7 +60,7 @@ vektor index "$PWD"
 
 `vektor models download` skips nonempty cache entries. Success means the cache step completed, not that the artifacts were validated or loaded. Before using local ONNX offline, install any runtime libraries required by your Vektor build and obtain compatible `tokenizer.json` and `onnx/model.onnx` files for the configured model. For a manual cache, put them under `<data_dir>/models/<model ID>` with `/` in the model ID replaced by `--`. Use the same local ONNX model setting for indexing and serving.
 
-Check the summary for `failed: 0` and a nonzero file count. Run the index command again after edits, or use `index_codebase` from your agent. To index a different repository, run the same command from its root.
+Check the summary for `failed: 0` and a nonzero file count. If any files fail, the CLI prints the counters and exits nonzero. MCP `index_codebase` returns `status: "partial"` with the same counters. A successful filtered run reports `"indexed"` for that request, not necessarily a complete project index. Run the index command again after edits, or use `index_codebase` from your agent. To index a different repository, run the same command from its root.
 
 **Use a smaller local model.** For a fresh install, add these settings to `~/.vektor/config.toml` (edit any existing `[embedding]` table in place):
 
