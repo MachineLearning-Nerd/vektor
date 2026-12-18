@@ -1,0 +1,1004 @@
+[
+  {
+    "id": "Y1",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1995,
+    "mt": 1995,
+    "bt": 0,
+    "total": 1995,
+    "verbatim_gold_first": [
+      67,
+      68,
+      69,
+      70
+    ],
+    "verbatim_gold": [
+      67,
+      68,
+      69,
+      70
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 13,
+    "packet_sha256": "ea0fd8c0b5789c1a01b07e14c80acafa4e61b978c93ab82cea474fec9a17d89b",
+    "native_ranges": [
+      [
+        "yaml/events.py",
+        "61-62"
+      ],
+      [
+        "yaml/__init__.py",
+        "377-381"
+      ],
+      [
+        "yaml/constructor.py",
+        "565-570"
+      ],
+      [
+        "yaml/constructor.py",
+        "353-373"
+      ],
+      [
+        "yaml/__init__.py",
+        "51-60"
+      ],
+      [
+        "yaml/composer.py",
+        "63-86"
+      ],
+      [
+        "yaml/__init__.py",
+        "40-49"
+      ],
+      [
+        "yaml/__init__.py",
+        "351-360"
+      ],
+      [
+        "yaml/constructor.py",
+        "220-222"
+      ],
+      [
+        "yaml/__init__.py",
+        "74-83"
+      ],
+      [
+        "yaml/constructor.py",
+        "540-563"
+      ],
+      [
+        "yaml/constructor.py",
+        "402-403"
+      ],
+      [
+        "yaml/emitter.py",
+        "260-264"
+      ],
+      [
+        "yaml/representer.py",
+        "288-290"
+      ],
+      [
+        "yaml/__init__.py",
+        "137-145"
+      ],
+      [
+        "yaml/__init__.py",
+        "117-125"
+      ],
+      [
+        "yaml/representer.py",
+        "33-63"
+      ],
+      [
+        "yaml/constructor.py",
+        "410-414"
+      ],
+      [
+        "yaml/constructor.py",
+        "67-91"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "Y1",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 399,
+    "mt": 399,
+    "bt": 256,
+    "total": 655,
+    "verbatim_gold_first": [],
+    "verbatim_gold": [],
+    "full": false,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 3,
+    "packet_sha256": "89d1221817555ba9645d4b2b774f39d1601dab5cff6a3833b8371582a612eac4",
+    "native_ranges": [
+      [
+        "yaml/events.py",
+        "61-62"
+      ],
+      [
+        "yaml/__init__.py",
+        "377-381"
+      ],
+      [
+        "yaml/constructor.py",
+        "565-570"
+      ],
+      [
+        "yaml/constructor.py",
+        "353-373"
+      ],
+      [
+        "yaml/__init__.py",
+        "51-52"
+      ]
+    ],
+    "followup": {
+      "status": "ok",
+      "path": "yaml/events.py",
+      "start": 45,
+      "end": 77
+    }
+  },
+  {
+    "id": "H1",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1998,
+    "mt": 1998,
+    "bt": 0,
+    "total": 1998,
+    "verbatim_gold_first": [
+      827,
+      828,
+      829
+    ],
+    "verbatim_gold": [
+      827,
+      828,
+      829
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 7,
+    "packet_sha256": "8a989445b8af61e44d6ca0de6d89a2d4fbaaf13d978a34ef2e7fa0ac30465aa7",
+    "native_ranges": [
+      [
+        "httpx/_models.py",
+        "794-829"
+      ],
+      [
+        "httpx/_models.py",
+        "758-762"
+      ],
+      [
+        "httpx/_status_codes.py",
+        "74-78"
+      ],
+      [
+        "httpx/_client.py",
+        "494-515"
+      ],
+      [
+        "httpx/_models.py",
+        "516-569"
+      ],
+      [
+        "httpx/_transports/wsgi.py",
+        "91-149"
+      ],
+      [
+        "httpx/_transports/asgi.py",
+        "99-155"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "H1",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 394,
+    "mt": 394,
+    "bt": 345,
+    "total": 739,
+    "verbatim_gold_first": [
+      827,
+      828,
+      829
+    ],
+    "verbatim_gold": [
+      827,
+      828,
+      829
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 3,
+    "packet_sha256": "1219237e2c90e092bd7754c907a10028b52fbfc5d7361e79e6ae16459b7380d4",
+    "native_ranges": [
+      [
+        "httpx/_models.py",
+        "794-829"
+      ],
+      [
+        "httpx/_models.py",
+        "758-762"
+      ],
+      [
+        "httpx/_status_codes.py",
+        "74-75"
+      ]
+    ],
+    "followup": {
+      "status": "ok",
+      "path": "httpx/_models.py",
+      "start": 780,
+      "end": 812
+    }
+  },
+  {
+    "id": "M1",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1998,
+    "mt": 1998,
+    "bt": 0,
+    "total": 1998,
+    "verbatim_gold_first": [
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386
+    ],
+    "verbatim_gold": [
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 1,
+    "packet_sha256": "09ff77161fecdf177439e513348ab8d69b577cbedb02336eba8ac6c24997fee5",
+    "native_ranges": [
+      [
+        "more_itertools/more.py",
+        "5564-5565"
+      ],
+      [
+        "more_itertools/recipes.py",
+        "350-388"
+      ],
+      [
+        "more_itertools/more.py",
+        "1920-1956"
+      ],
+      [
+        "more_itertools/recipes.py",
+        "254-265"
+      ],
+      [
+        "more_itertools/more.py",
+        "2851-2898"
+      ],
+      [
+        "more_itertools/more.py",
+        "1301-1316"
+      ],
+      [
+        "more_itertools/more.py",
+        "1782-1824"
+      ],
+      [
+        "more_itertools/more.py",
+        "4859-4859"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "M1",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 398,
+    "mt": 398,
+    "bt": 341,
+    "total": 739,
+    "verbatim_gold_first": [
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386
+    ],
+    "verbatim_gold": [
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 1,
+    "packet_sha256": "f5733cc6770124d462bb3b355d55e61482ebeb53f2b0c9a75e3b4247f82a6bca",
+    "native_ranges": [
+      [
+        "more_itertools/more.py",
+        "5564-5565"
+      ],
+      [
+        "more_itertools/recipes.py",
+        "350-386"
+      ]
+    ],
+    "followup": {
+      "status": "ok",
+      "path": "more_itertools/recipes.py",
+      "start": 366,
+      "end": 398
+    }
+  },
+  {
+    "id": "Y2",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1998,
+    "mt": 1998,
+    "bt": 0,
+    "total": 1998,
+    "verbatim_gold_first": [
+      79,
+      80,
+      81
+    ],
+    "verbatim_gold": [
+      79,
+      80,
+      81
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 7,
+    "packet_sha256": "cebbed02fd9688132ae62b1cf50756a2582dfa8e6d38a2faf14d8e9c643f709e",
+    "native_ranges": [
+      [
+        "yaml/serializer.py",
+        "78-110"
+      ],
+      [
+        "yaml/events.py",
+        "61-62"
+      ],
+      [
+        "yaml/__init__.py",
+        "157-176"
+      ],
+      [
+        "yaml/composer.py",
+        "63-86"
+      ],
+      [
+        "yaml/serializer.py",
+        "46-58"
+      ],
+      [
+        "yaml/emitter.py",
+        "232-258"
+      ],
+      [
+        "yaml/__init__.py",
+        "178-206"
+      ],
+      [
+        "yaml/__init__.py",
+        "208-213"
+      ],
+      [
+        "yaml/composer.py",
+        "117-138"
+      ],
+      [
+        "yaml/composer.py",
+        "29-48"
+      ],
+      [
+        "yaml/parser.py",
+        "273-304"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "Y2",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 396,
+    "mt": 396,
+    "bt": 349,
+    "total": 745,
+    "verbatim_gold_first": [
+      79,
+      80,
+      81
+    ],
+    "verbatim_gold": [
+      79,
+      80,
+      81
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 1,
+    "packet_sha256": "c6520156ce9b0e0becdd174718790feafe4fd8bda0725397aa7aeaad830c1444",
+    "native_ranges": [
+      [
+        "yaml/serializer.py",
+        "78-110"
+      ],
+      [
+        "yaml/events.py",
+        "61-62"
+      ],
+      [
+        "yaml/__init__.py",
+        "157-161"
+      ]
+    ],
+    "followup": {
+      "status": "ok",
+      "path": "yaml/serializer.py",
+      "start": 65,
+      "end": 97
+    }
+  },
+  {
+    "id": "H2",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1995,
+    "mt": 1995,
+    "bt": 0,
+    "total": 1995,
+    "verbatim_gold_first": [
+      970,
+      971,
+      972,
+      973,
+      974
+    ],
+    "verbatim_gold": [
+      970,
+      971,
+      972,
+      973,
+      974
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 11,
+    "packet_sha256": "c651d23fc04a9eac910ef45869c612c5e56d2ec1ed7e150a29abe21dfa84f81a",
+    "native_ranges": [
+      [
+        "httpx/_exceptions.py",
+        "249-252"
+      ],
+      [
+        "httpx/_client.py",
+        "1679-1715"
+      ],
+      [
+        "httpx/_client.py",
+        "964-999"
+      ],
+      [
+        "httpx/_auth.py",
+        "62-85"
+      ],
+      [
+        "httpx/_client.py",
+        "1990-2006"
+      ],
+      [
+        "httpx/_transports/mock.py",
+        "19-27"
+      ],
+      [
+        "httpx/_client.py",
+        "1275-1291"
+      ],
+      [
+        "httpx/_client.py",
+        "1001-1034"
+      ],
+      [
+        "httpx/_exceptions.py",
+        "222-229"
+      ],
+      [
+        "httpx/_models.py",
+        "516-569"
+      ],
+      [
+        "httpx/_client.py",
+        "930-962"
+      ],
+      [
+        "httpx/_client.py",
+        "573-582"
+      ],
+      [
+        "httpx/_client.py",
+        "1485-1495"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "H2",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 398,
+    "mt": 398,
+    "bt": 211,
+    "total": 609,
+    "verbatim_gold_first": [
+      970,
+      971,
+      972,
+      973,
+      974
+    ],
+    "verbatim_gold": [
+      970,
+      971,
+      972,
+      973,
+      974
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 2,
+    "packet_sha256": "43a32370701c9f172d710e13416b4486a0fd32d56cb87029781019118341750d",
+    "native_ranges": [
+      [
+        "httpx/_exceptions.py",
+        "249-252"
+      ],
+      [
+        "httpx/_client.py",
+        "1679-1715"
+      ],
+      [
+        "httpx/_client.py",
+        "964-990"
+      ]
+    ],
+    "followup": {
+      "status": "ok",
+      "path": "httpx/_exceptions.py",
+      "start": 233,
+      "end": 265
+    }
+  },
+  {
+    "id": "M2",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1991,
+    "mt": 1991,
+    "bt": 0,
+    "total": 1991,
+    "verbatim_gold_first": [
+      780,
+      781,
+      782,
+      783,
+      784
+    ],
+    "verbatim_gold": [
+      780,
+      781,
+      782,
+      783,
+      784
+    ],
+    "full": true,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 1,
+    "packet_sha256": "c33f58f77198c787ec7450eab276756f78b63daae7979895882283bdd8c22dd7",
+    "native_ranges": [
+      [
+        "more_itertools/more.py",
+        "5564-5565"
+      ],
+      [
+        "more_itertools/more.py",
+        "1920-1956"
+      ],
+      [
+        "more_itertools/more.py",
+        "2851-2898"
+      ],
+      [
+        "more_itertools/more.py",
+        "2901-2940"
+      ],
+      [
+        "more_itertools/recipes.py",
+        "771-784"
+      ],
+      [
+        "more_itertools/more.py",
+        "1892-1917"
+      ],
+      [
+        "more_itertools/more.py",
+        "2177-2190"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "M2",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 388,
+    "mt": 388,
+    "bt": 0,
+    "total": 388,
+    "verbatim_gold_first": [],
+    "verbatim_gold": [],
+    "full": false,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 1,
+    "packet_sha256": "2128b058669cff9c0afc1adb23a417f612b49a1dcb4b4edc5b62598750dae247",
+    "native_ranges": [
+      [
+        "more_itertools/more.py",
+        "5564-5565"
+      ],
+      [
+        "more_itertools/more.py",
+        "1920-1953"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "A",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1990,
+    "mt": 1990,
+    "bt": 0,
+    "total": 1990,
+    "verbatim_gold_first": [],
+    "verbatim_gold": [],
+    "full": false,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 13,
+    "packet_sha256": "333f8f098e6cab16337b409d0af6f2c73ab3902a2ba5f3c04bc86f55df92bde4",
+    "native_ranges": [
+      [
+        "yaml/events.py",
+        "61-62"
+      ],
+      [
+        "yaml/emitter.py",
+        "437-455"
+      ],
+      [
+        "yaml/emitter.py",
+        "430-435"
+      ],
+      [
+        "yaml/emitter.py",
+        "260-264"
+      ],
+      [
+        "yaml/scanner.py",
+        "601-610"
+      ],
+      [
+        "yaml/scanner.py",
+        "731-748"
+      ],
+      [
+        "yaml/emitter.py",
+        "38-104"
+      ],
+      [
+        "yaml/dumper.py",
+        "47-61"
+      ],
+      [
+        "yaml/representer.py",
+        "131-132"
+      ],
+      [
+        "yaml/emitter.py",
+        "469-492"
+      ],
+      [
+        "yaml/composer.py",
+        "63-86"
+      ],
+      [
+        "yaml/emitter.py",
+        "170-171"
+      ],
+      [
+        "yaml/emitter.py",
+        "426-428"
+      ],
+      [
+        "yaml/composer.py",
+        "16-22"
+      ],
+      [
+        "yaml/__init__.py",
+        "157-168"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "A",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 395,
+    "mt": 395,
+    "bt": 256,
+    "total": 651,
+    "verbatim_gold_first": [],
+    "verbatim_gold": [],
+    "full": false,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 4,
+    "packet_sha256": "a5feea7be4a61f3b5a4707b49d13a1aad9838174d1cceb8ff357735ec73b6af7",
+    "native_ranges": [
+      [
+        "yaml/events.py",
+        "61-62"
+      ],
+      [
+        "yaml/emitter.py",
+        "437-455"
+      ],
+      [
+        "yaml/emitter.py",
+        "430-435"
+      ],
+      [
+        "yaml/emitter.py",
+        "260-264"
+      ],
+      [
+        "yaml/scanner.py",
+        "601-606"
+      ]
+    ],
+    "followup": {
+      "status": "ok",
+      "path": "yaml/events.py",
+      "start": 45,
+      "end": 77
+    }
+  },
+  {
+    "id": "N",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1988,
+    "mt": 1988,
+    "bt": 0,
+    "total": 1988,
+    "verbatim_gold_first": [],
+    "verbatim_gold": [],
+    "full": false,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 4,
+    "packet_sha256": "77b8033e92edb5e378fcac93b8e1f9fdc9bac923e6fd12610645ff5d68be465d",
+    "native_ranges": [
+      [
+        "httpx/_main.py",
+        "212-248"
+      ],
+      [
+        "httpx/_client.py",
+        "125-136"
+      ],
+      [
+        "httpx/__version__.py",
+        "1-3"
+      ],
+      [
+        "httpx/_client.py",
+        "573-582"
+      ],
+      [
+        "httpx/_client.py",
+        "879-928"
+      ],
+      [
+        "httpx/_client.py",
+        "94-111"
+      ],
+      [
+        "httpx/_client.py",
+        "1594-1643"
+      ],
+      [
+        "httpx/_client.py",
+        "1474-1483"
+      ],
+      [
+        "httpx/_main.py",
+        "452-506"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "N",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 400,
+    "mt": 400,
+    "bt": 0,
+    "total": 400,
+    "verbatim_gold_first": [],
+    "verbatim_gold": [],
+    "full": false,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 0,
+    "packet_sha256": "bb955e95ab3c6321451609fba61f1e36bec0132df87aded700bae8edd1d9625c",
+    "native_ranges": [
+      [
+        "httpx/_main.py",
+        "212-244"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "P",
+    "cap": 2000,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 1996,
+    "mt": 1996,
+    "bt": 0,
+    "total": 1996,
+    "verbatim_gold_first": [],
+    "verbatim_gold": [],
+    "full": false,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 11,
+    "packet_sha256": "798b64173e95f584d1fb401aa0c87933983491f2781161d9e82591b0e561686e",
+    "native_ranges": [
+      [
+        "yaml/constructor.py",
+        "565-570"
+      ],
+      [
+        "yaml/constructor.py",
+        "540-563"
+      ],
+      [
+        "yaml/constructor.py",
+        "718-719"
+      ],
+      [
+        "yaml/constructor.py",
+        "525-538"
+      ],
+      [
+        "yaml/composer.py",
+        "16-22"
+      ],
+      [
+        "yaml/constructor.py",
+        "579-593"
+      ],
+      [
+        "yaml/resolver.py",
+        "38-89"
+      ],
+      [
+        "yaml/constructor.py",
+        "426-429"
+      ],
+      [
+        "yaml/resolver.py",
+        "120-141"
+      ],
+      [
+        "yaml/__init__.py",
+        "302-313"
+      ],
+      [
+        "yaml/constructor.py",
+        "117-122"
+      ],
+      [
+        "yaml/__init__.py",
+        "315-327"
+      ],
+      [
+        "yaml/parser.py",
+        "273-288"
+      ]
+    ],
+    "followup": null
+  },
+  {
+    "id": "P",
+    "cap": 400,
+    "tokenizer": "cl100k_base",
+    "status": "full",
+    "reported": 397,
+    "mt": 397,
+    "bt": 0,
+    "total": 397,
+    "verbatim_gold_first": [],
+    "verbatim_gold": [],
+    "full": false,
+    "nonempty": true,
+    "boundary_whitespace_only_lines_not_credited": 4,
+    "packet_sha256": "44fbca8f58eb49532fe4d8e11f7bbc9b9f85adcbcfcb243311ac17a0bc1da6ab",
+    "native_ranges": [
+      [
+        "yaml/constructor.py",
+        "565-570"
+      ],
+      [
+        "yaml/constructor.py",
+        "540-563"
+      ],
+      [
+        "yaml/constructor.py",
+        "718-719"
+      ],
+      [
+        "yaml/constructor.py",
+        "525-527"
+      ]
+    ],
+    "followup": null
+  }
+]

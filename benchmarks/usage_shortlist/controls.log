@@ -1,0 +1,21 @@
+test_combining_mark_boundary_and_formfeed (test_shortlist.UsageTest.test_combining_mark_boundary_and_formfeed) ... ok
+test_group_and_cite_two_separated_hits (test_shortlist.UsageTest.test_group_and_cite_two_separated_hits) ... ok
+test_hard_manifest_and_scan_limits (test_shortlist.UsageTest.test_hard_manifest_and_scan_limits) ... ok
+test_invalid_id_or_anchor_returns_no_source (test_shortlist.UsageTest.test_invalid_id_or_anchor_returns_no_source) ... ok
+test_lexical_exact_and_qualified_duplicate_owners (test_shortlist.UsageTest.test_lexical_exact_and_qualified_duplicate_owners) ... ok
+test_live_interactive_cli_and_metadata_only_cli (test_shortlist.UsageTest.test_live_interactive_cli_and_metadata_only_cli) ... ok
+test_no_partial_line_echo_if_one_line_too_large (test_shortlist.UsageTest.test_no_partial_line_echo_if_one_line_too_large) ... ok
+test_no_symlink_escape (test_shortlist.UsageTest.test_no_symlink_escape) ... ok
+test_oversize_first_owner_does_not_hide_compact_second (test_shortlist.UsageTest.test_oversize_first_owner_does_not_hide_compact_second) ... ok
+test_owner_cap_and_visibility (test_shortlist.UsageTest.test_owner_cap_and_visibility) ... ok
+test_recursive_decorator_and_same_line_deduplication (test_shortlist.UsageTest.test_recursive_decorator_and_same_line_deduplication) ... ok
+test_removal_rename_and_nested_live_ignore (test_shortlist.UsageTest.test_removal_rename_and_nested_live_ignore) ... ok
+test_scope_and_skips (test_shortlist.UsageTest.test_scope_and_skips) ... ok
+test_stale_same_bytes_length_and_timestamp (test_shortlist.UsageTest.test_stale_same_bytes_length_and_timestamp) ... ok
+test_transcript_cap_and_one_shot (test_shortlist.UsageTest.test_transcript_cap_and_one_shot) ... ok
+test_unrelated_file_edit_does_not_invalidate_read (test_shortlist.UsageTest.test_unrelated_file_edit_does_not_invalidate_read) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.541s
+
+OK
