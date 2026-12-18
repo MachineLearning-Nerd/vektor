@@ -1,0 +1,4869 @@
+{
+  "schema": 1,
+  "cap": 2000,
+  "ranker_sha256": "3ad81106b993807b1531ba57c0668c450850f728f5fff0d298b1e2acd5013662",
+  "tokenizer": "cl100k_base",
+  "manifest_sha256": "7573b3d9a918ace77b8d0c2d15f9d3fa6703a2148f1e5a6535038970d31e3896",
+  "anchors_sha256": "1705fa47ccd4b4860b56cfeaee75c6acd72ec532809148cd52ef57cc39a6fc0b",
+  "native_measured": true,
+  "rows": [
+    {
+      "id": "ex01",
+      "gold": 4,
+      "neutral_query_tokens": 29,
+      "arms": {
+        "stock": {
+          "tokens": 1992,
+          "render_sha256": "8373aad70dccb376cbc0d33701504e6cb2e2413c704d07025bf2d85df458a736",
+          "support": [
+            {
+              "path": "src/dotenv/main.py",
+              "start": 125,
+              "end": 135,
+              "source_sha256": "364f379e646f1771fab856db095151e48366959d12742ad86f74ee5cbcc2430f",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.md",
+              "start": 193,
+              "end": 232,
+              "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.md",
+              "start": 1,
+              "end": 40,
+              "source_sha256": "ec262ca04f618072e97897ed65b531fad1f38821cb5d5184f62c4fcad074800a",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dotenv/__init__.py",
+              "start": 12,
+              "end": 39,
+              "source_sha256": "812475dbd6d140f35ef2759cfe368512c95e36060fadc52eec1a16ef8fe73f51",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_cli.py",
+              "start": 71,
+              "end": 74,
+              "source_sha256": "5f7551c65ec91cdf45d6a0e8f61ce960f518e614f14a417be46360a5c68761fc",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_cli.py",
+              "start": 63,
+              "end": 68,
+              "source_sha256": "5ab3ee49f416d00959f918e919d2fbcadc98e4200a029574c7518ad30b1cbf1b",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_utils.py",
+              "start": 4,
+              "end": 19,
+              "source_sha256": "1fc186c14d9e41b8a5c27c235e73c1dfe0dedcec3dc62eb5d47dbb4b182b66f6",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dotenv/cli.py",
+              "start": 62,
+              "end": 64,
+              "source_sha256": "724e87fb9998b8bbb8ea484f02750374b6cf0539f8ffc1d736aa029d373efb24",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dotenv/cli.py",
+              "start": 137,
+              "end": 148,
+              "source_sha256": "ba4bee310b5f841491bf7733c7b4c5ab9338ad629e16c9414afe89b71ddef0bf",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dotenv/main.py",
+              "start": 112,
+              "end": 122,
+              "source_sha256": "01decc1064672d39def10ee3305f8a909ab7c64562276fa52c51505689977025",
+              "alignable": true,
+              "boundary_trimmed": [
+                112
+              ]
+            },
+            {
+              "path": "src/dotenv/main.py",
+              "start": 97,
+              "end": 110,
+              "source_sha256": "2d4595fef0adadc6b6a9d05f444f2db1c5d00148031ac6db6bfe5a1ad105296d",
+              "alignable": true,
+              "boundary_trimmed": [
+                97
+              ]
+            },
+            {
+              "path": "tests/test_cli.py",
+              "start": 285,
+              "end": 293,
+              "source_sha256": "6875be411ca92481313e7438d41b88d7f7598377fa30c7c13c7cc014ea69b53d",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dotenv/cli.py",
+              "start": 184,
+              "end": 201,
+              "source_sha256": "9100069e165e0f947219270d89ec1d268dd702ef7cf4ef20694542254f0022bd",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_main.py",
+              "start": 249,
+              "end": 257,
+              "source_sha256": "e2f71acacdb8dc3b5f8dc690e8e5803dd2781454600ece7772a3f8135fc2396f",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "pyproject.toml",
+              "start": 1,
+              "end": 10,
+              "source_sha256": "2f7a8044ff9dc1cea3d3fe8d43b880d17375a2430267bc27d8e89f9f33b43b73",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 4,
+          "complete": true,
+          "any": true,
+          "hits": [
+            [
+              "src/dotenv/cli.py",
+              144
+            ],
+            [
+              "src/dotenv/cli.py",
+              145
+            ],
+            [
+              "src/dotenv/cli.py",
+              146
+            ],
+            [
+              "src/dotenv/cli.py",
+              147
+            ]
+          ],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1983,
+            "render_sha256": "e06dfe3466d9365a9a0f8c3e9fa370e09ba7045869abf4a069ba6a76018f4ec9",
+            "support": [
+              {
+                "path": "src/dotenv/main.py",
+                "start": 125,
+                "end": 135,
+                "source_sha256": "364f379e646f1771fab856db095151e48366959d12742ad86f74ee5cbcc2430f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 1,
+                "end": 40,
+                "source_sha256": "ec262ca04f618072e97897ed65b531fad1f38821cb5d5184f62c4fcad074800a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/__init__.py",
+                "start": 12,
+                "end": 39,
+                "source_sha256": "812475dbd6d140f35ef2759cfe368512c95e36060fadc52eec1a16ef8fe73f51",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 71,
+                "end": 74,
+                "source_sha256": "5f7551c65ec91cdf45d6a0e8f61ce960f518e614f14a417be46360a5c68761fc",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 63,
+                "end": 68,
+                "source_sha256": "5ab3ee49f416d00959f918e919d2fbcadc98e4200a029574c7518ad30b1cbf1b",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_utils.py",
+                "start": 4,
+                "end": 19,
+                "source_sha256": "1fc186c14d9e41b8a5c27c235e73c1dfe0dedcec3dc62eb5d47dbb4b182b66f6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 62,
+                "end": 64,
+                "source_sha256": "724e87fb9998b8bbb8ea484f02750374b6cf0539f8ffc1d736aa029d373efb24",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 137,
+                "end": 148,
+                "source_sha256": "ba4bee310b5f841491bf7733c7b4c5ab9338ad629e16c9414afe89b71ddef0bf",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 112,
+                "end": 122,
+                "source_sha256": "01decc1064672d39def10ee3305f8a909ab7c64562276fa52c51505689977025",
+                "alignable": true,
+                "boundary_trimmed": [
+                  112
+                ]
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 97,
+                "end": 110,
+                "source_sha256": "2d4595fef0adadc6b6a9d05f444f2db1c5d00148031ac6db6bfe5a1ad105296d",
+                "alignable": true,
+                "boundary_trimmed": [
+                  97
+                ]
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 285,
+                "end": 293,
+                "source_sha256": "6875be411ca92481313e7438d41b88d7f7598377fa30c7c13c7cc014ea69b53d",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 184,
+                "end": 201,
+                "source_sha256": "9100069e165e0f947219270d89ec1d268dd702ef7cf4ef20694542254f0022bd",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_main.py",
+                "start": 249,
+                "end": 257,
+                "source_sha256": "e2f71acacdb8dc3b5f8dc690e8e5803dd2781454600ece7772a3f8135fc2396f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "pyproject.toml",
+                "start": 1,
+                "end": 8,
+                "source_sha256": "32573407bdd98d6501b8f1d0df07c459140b12c9384fb1e5cceb502ce028f64b",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 4,
+            "complete": true,
+            "any": true,
+            "hits": [
+              [
+                "src/dotenv/cli.py",
+                144
+              ],
+              [
+                "src/dotenv/cli.py",
+                145
+              ],
+              [
+                "src/dotenv/cli.py",
+                146
+              ],
+              [
+                "src/dotenv/cli.py",
+                147
+              ]
+            ],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1983,
+            "render_sha256": "e06dfe3466d9365a9a0f8c3e9fa370e09ba7045869abf4a069ba6a76018f4ec9",
+            "support": [
+              {
+                "path": "src/dotenv/main.py",
+                "start": 125,
+                "end": 135,
+                "source_sha256": "364f379e646f1771fab856db095151e48366959d12742ad86f74ee5cbcc2430f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 1,
+                "end": 40,
+                "source_sha256": "ec262ca04f618072e97897ed65b531fad1f38821cb5d5184f62c4fcad074800a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/__init__.py",
+                "start": 12,
+                "end": 39,
+                "source_sha256": "812475dbd6d140f35ef2759cfe368512c95e36060fadc52eec1a16ef8fe73f51",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 71,
+                "end": 74,
+                "source_sha256": "5f7551c65ec91cdf45d6a0e8f61ce960f518e614f14a417be46360a5c68761fc",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 63,
+                "end": 68,
+                "source_sha256": "5ab3ee49f416d00959f918e919d2fbcadc98e4200a029574c7518ad30b1cbf1b",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_utils.py",
+                "start": 4,
+                "end": 19,
+                "source_sha256": "1fc186c14d9e41b8a5c27c235e73c1dfe0dedcec3dc62eb5d47dbb4b182b66f6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 62,
+                "end": 64,
+                "source_sha256": "724e87fb9998b8bbb8ea484f02750374b6cf0539f8ffc1d736aa029d373efb24",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 137,
+                "end": 148,
+                "source_sha256": "ba4bee310b5f841491bf7733c7b4c5ab9338ad629e16c9414afe89b71ddef0bf",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 112,
+                "end": 122,
+                "source_sha256": "01decc1064672d39def10ee3305f8a909ab7c64562276fa52c51505689977025",
+                "alignable": true,
+                "boundary_trimmed": [
+                  112
+                ]
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 97,
+                "end": 110,
+                "source_sha256": "2d4595fef0adadc6b6a9d05f444f2db1c5d00148031ac6db6bfe5a1ad105296d",
+                "alignable": true,
+                "boundary_trimmed": [
+                  97
+                ]
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 285,
+                "end": 293,
+                "source_sha256": "6875be411ca92481313e7438d41b88d7f7598377fa30c7c13c7cc014ea69b53d",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 184,
+                "end": 201,
+                "source_sha256": "9100069e165e0f947219270d89ec1d268dd702ef7cf4ef20694542254f0022bd",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_main.py",
+                "start": 249,
+                "end": 257,
+                "source_sha256": "e2f71acacdb8dc3b5f8dc690e8e5803dd2781454600ece7772a3f8135fc2396f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "pyproject.toml",
+                "start": 1,
+                "end": 8,
+                "source_sha256": "32573407bdd98d6501b8f1d0df07c459140b12c9384fb1e5cceb502ce028f64b",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 4,
+            "complete": true,
+            "any": true,
+            "hits": [
+              [
+                "src/dotenv/cli.py",
+                144
+              ],
+              [
+                "src/dotenv/cli.py",
+                145
+              ],
+              [
+                "src/dotenv/cli.py",
+                146
+              ],
+              [
+                "src/dotenv/cli.py",
+                147
+              ]
+            ],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 221,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 150,
+            "render_sha256": "5008d97184bda53058c66789e8a7afa372e5fed1553915b90f28890cb24d9d1e",
+            "support": [
+              {
+                "path": "README.md",
+                "start": 9,
+                "end": 20,
+                "source_sha256": "81f71a12bd4cea9824bc216cb76a900973a9c12d3e160403ea2b6c0e1a6e93d0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 150,
+            "render_sha256": "5008d97184bda53058c66789e8a7afa372e5fed1553915b90f28890cb24d9d1e",
+            "support": [
+              {
+                "path": "README.md",
+                "start": 9,
+                "end": 20,
+                "source_sha256": "81f71a12bd4cea9824bc216cb76a900973a9c12d3e160403ea2b6c0e1a6e93d0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1983,
+            "render_sha256": "e06dfe3466d9365a9a0f8c3e9fa370e09ba7045869abf4a069ba6a76018f4ec9",
+            "support": [
+              {
+                "path": "src/dotenv/main.py",
+                "start": 125,
+                "end": 135,
+                "source_sha256": "364f379e646f1771fab856db095151e48366959d12742ad86f74ee5cbcc2430f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 1,
+                "end": 40,
+                "source_sha256": "ec262ca04f618072e97897ed65b531fad1f38821cb5d5184f62c4fcad074800a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/__init__.py",
+                "start": 12,
+                "end": 39,
+                "source_sha256": "812475dbd6d140f35ef2759cfe368512c95e36060fadc52eec1a16ef8fe73f51",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 71,
+                "end": 74,
+                "source_sha256": "5f7551c65ec91cdf45d6a0e8f61ce960f518e614f14a417be46360a5c68761fc",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 63,
+                "end": 68,
+                "source_sha256": "5ab3ee49f416d00959f918e919d2fbcadc98e4200a029574c7518ad30b1cbf1b",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_utils.py",
+                "start": 4,
+                "end": 19,
+                "source_sha256": "1fc186c14d9e41b8a5c27c235e73c1dfe0dedcec3dc62eb5d47dbb4b182b66f6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 62,
+                "end": 64,
+                "source_sha256": "724e87fb9998b8bbb8ea484f02750374b6cf0539f8ffc1d736aa029d373efb24",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 137,
+                "end": 148,
+                "source_sha256": "ba4bee310b5f841491bf7733c7b4c5ab9338ad629e16c9414afe89b71ddef0bf",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 112,
+                "end": 122,
+                "source_sha256": "01decc1064672d39def10ee3305f8a909ab7c64562276fa52c51505689977025",
+                "alignable": true,
+                "boundary_trimmed": [
+                  112
+                ]
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 97,
+                "end": 110,
+                "source_sha256": "2d4595fef0adadc6b6a9d05f444f2db1c5d00148031ac6db6bfe5a1ad105296d",
+                "alignable": true,
+                "boundary_trimmed": [
+                  97
+                ]
+              },
+              {
+                "path": "tests/test_cli.py",
+                "start": 285,
+                "end": 293,
+                "source_sha256": "6875be411ca92481313e7438d41b88d7f7598377fa30c7c13c7cc014ea69b53d",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/cli.py",
+                "start": 184,
+                "end": 201,
+                "source_sha256": "9100069e165e0f947219270d89ec1d268dd702ef7cf4ef20694542254f0022bd",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_main.py",
+                "start": 249,
+                "end": 257,
+                "source_sha256": "e2f71acacdb8dc3b5f8dc690e8e5803dd2781454600ece7772a3f8135fc2396f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "pyproject.toml",
+                "start": 1,
+                "end": 8,
+                "source_sha256": "32573407bdd98d6501b8f1d0df07c459140b12c9384fb1e5cceb502ce028f64b",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 4,
+            "complete": true,
+            "any": true,
+            "hits": [
+              [
+                "src/dotenv/cli.py",
+                144
+              ],
+              [
+                "src/dotenv/cli.py",
+                145
+              ],
+              [
+                "src/dotenv/cli.py",
+                146
+              ],
+              [
+                "src/dotenv/cli.py",
+                147
+              ]
+            ],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1992,
+      "stock_wire_counts": {
+        "tokens": 1992,
+        "rpc_request_tokens": 90,
+        "rpc_reply_tokens": 6698
+      }
+    },
+    {
+      "id": "ex02",
+      "gold": 2,
+      "neutral_query_tokens": 29,
+      "arms": {
+        "stock": {
+          "tokens": 2000,
+          "render_sha256": "46db4117c72956c7c0cd8bf9db061c9e7bec21a7751eb9b5f8a1687213b442c0",
+          "support": [
+            {
+              "path": "src/dotenv/parser.py",
+              "start": 125,
+              "end": 127,
+              "source_sha256": "32ea7d065eaf0fb8531371ba7838ee5f9202a7616ba976498fcaa810cfc470aa",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.md",
+              "start": 193,
+              "end": 232,
+              "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "CHANGELOG.md",
+              "start": 313,
+              "end": 352,
+              "source_sha256": "35b5341c8b5a6b770c95e5fd4894da5bf80caf2a77010e4aaa63c030c453b757",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.md",
+              "start": 169,
+              "end": 208,
+              "source_sha256": "85bf201cf56b5bee8d320387a03b1ae1d5e6beb42e56f3017575f9e8b78bc106",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "CHANGELOG.md",
+              "start": 289,
+              "end": 328,
+              "source_sha256": "7e40b8748f91e69107c4f5dd53fa1a0debc96998419893b85b4355754dc49697",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dotenv/parser.py",
+              "start": 130,
+              "end": 141,
+              "source_sha256": "24cb1dc8547cad2f2eea4cdcb660484fe8dbd7ac9533eb615891f13331c4c904",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dotenv/variables.py",
+              "start": 70,
+              "end": 86,
+              "source_sha256": "20e23013a83dd5a588170ae29dacb1004744833772e719b2c6662434423f4867",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.md",
+              "start": 217,
+              "end": 242,
+              "source_sha256": "b0afb1204128edd3befa456ca23cc8a321583e61b0002a95dfa4662f5c057333",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "CHANGELOG.md",
+              "start": 385,
+              "end": 386,
+              "source_sha256": "446f6386a3639e7ae1949de9e3175deb74ef24e3faf64cc289da6564bf92a345",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 2000,
+            "render_sha256": "7cf4d728a1cd57431703fa1eb6354d831212de1ba3ab86cede0df10bef91a8a1",
+            "support": [
+              {
+                "path": "src/dotenv/parser.py",
+                "start": 125,
+                "end": 127,
+                "source_sha256": "32ea7d065eaf0fb8531371ba7838ee5f9202a7616ba976498fcaa810cfc470aa",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 313,
+                "end": 352,
+                "source_sha256": "35b5341c8b5a6b770c95e5fd4894da5bf80caf2a77010e4aaa63c030c453b757",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 169,
+                "end": 208,
+                "source_sha256": "85bf201cf56b5bee8d320387a03b1ae1d5e6beb42e56f3017575f9e8b78bc106",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 289,
+                "end": 328,
+                "source_sha256": "7e40b8748f91e69107c4f5dd53fa1a0debc96998419893b85b4355754dc49697",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/parser.py",
+                "start": 130,
+                "end": 141,
+                "source_sha256": "24cb1dc8547cad2f2eea4cdcb660484fe8dbd7ac9533eb615891f13331c4c904",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/variables.py",
+                "start": 70,
+                "end": 86,
+                "source_sha256": "20e23013a83dd5a588170ae29dacb1004744833772e719b2c6662434423f4867",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 217,
+                "end": 242,
+                "source_sha256": "b0afb1204128edd3befa456ca23cc8a321583e61b0002a95dfa4662f5c057333",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 2000,
+            "render_sha256": "7cf4d728a1cd57431703fa1eb6354d831212de1ba3ab86cede0df10bef91a8a1",
+            "support": [
+              {
+                "path": "src/dotenv/parser.py",
+                "start": 125,
+                "end": 127,
+                "source_sha256": "32ea7d065eaf0fb8531371ba7838ee5f9202a7616ba976498fcaa810cfc470aa",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 313,
+                "end": 352,
+                "source_sha256": "35b5341c8b5a6b770c95e5fd4894da5bf80caf2a77010e4aaa63c030c453b757",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 169,
+                "end": 208,
+                "source_sha256": "85bf201cf56b5bee8d320387a03b1ae1d5e6beb42e56f3017575f9e8b78bc106",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 289,
+                "end": 328,
+                "source_sha256": "7e40b8748f91e69107c4f5dd53fa1a0debc96998419893b85b4355754dc49697",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/parser.py",
+                "start": 130,
+                "end": 141,
+                "source_sha256": "24cb1dc8547cad2f2eea4cdcb660484fe8dbd7ac9533eb615891f13331c4c904",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/variables.py",
+                "start": 70,
+                "end": 86,
+                "source_sha256": "20e23013a83dd5a588170ae29dacb1004744833772e719b2c6662434423f4867",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 217,
+                "end": 242,
+                "source_sha256": "b0afb1204128edd3befa456ca23cc8a321583e61b0002a95dfa4662f5c057333",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 229,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 150,
+            "render_sha256": "3e405eb7b9792e40efa785af2e3b29c47d1a873fe88ff21e7958446c63030be2",
+            "support": [
+              {
+                "path": "CHANGELOG.md",
+                "start": 313,
+                "end": 324,
+                "source_sha256": "dc5b64b637c73267717b598e938a8466cbe84ab73a9eb77bd95d86ed3a5db122",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 150,
+            "render_sha256": "3e405eb7b9792e40efa785af2e3b29c47d1a873fe88ff21e7958446c63030be2",
+            "support": [
+              {
+                "path": "CHANGELOG.md",
+                "start": 313,
+                "end": 324,
+                "source_sha256": "dc5b64b637c73267717b598e938a8466cbe84ab73a9eb77bd95d86ed3a5db122",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 2000,
+            "render_sha256": "7cf4d728a1cd57431703fa1eb6354d831212de1ba3ab86cede0df10bef91a8a1",
+            "support": [
+              {
+                "path": "src/dotenv/parser.py",
+                "start": 125,
+                "end": 127,
+                "source_sha256": "32ea7d065eaf0fb8531371ba7838ee5f9202a7616ba976498fcaa810cfc470aa",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 313,
+                "end": 352,
+                "source_sha256": "35b5341c8b5a6b770c95e5fd4894da5bf80caf2a77010e4aaa63c030c453b757",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 169,
+                "end": 208,
+                "source_sha256": "85bf201cf56b5bee8d320387a03b1ae1d5e6beb42e56f3017575f9e8b78bc106",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 289,
+                "end": 328,
+                "source_sha256": "7e40b8748f91e69107c4f5dd53fa1a0debc96998419893b85b4355754dc49697",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/parser.py",
+                "start": 130,
+                "end": 141,
+                "source_sha256": "24cb1dc8547cad2f2eea4cdcb660484fe8dbd7ac9533eb615891f13331c4c904",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/variables.py",
+                "start": 70,
+                "end": 86,
+                "source_sha256": "20e23013a83dd5a588170ae29dacb1004744833772e719b2c6662434423f4867",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 217,
+                "end": 242,
+                "source_sha256": "b0afb1204128edd3befa456ca23cc8a321583e61b0002a95dfa4662f5c057333",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 2000,
+      "stock_wire_counts": {
+        "tokens": 2000,
+        "rpc_request_tokens": 90,
+        "rpc_reply_tokens": 5745
+      }
+    },
+    {
+      "id": "ex03",
+      "gold": 1,
+      "neutral_query_tokens": 35,
+      "arms": {
+        "stock": {
+          "tokens": 1999,
+          "render_sha256": "a12499f657cf7dcaa8e73f0b582e65d3d186e3cea85b8b266c043ebf7ffb0aa3",
+          "support": [
+            {
+              "path": "tests/test_main.py",
+              "start": 589,
+              "end": 595,
+              "source_sha256": "8b3c2b6e09725c7b8a55d34367f8c56d0373e19a9ae9f01a091e6f6fc4ec6caf",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.md",
+              "start": 193,
+              "end": 232,
+              "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.md",
+              "start": 169,
+              "end": 208,
+              "source_sha256": "85bf201cf56b5bee8d320387a03b1ae1d5e6beb42e56f3017575f9e8b78bc106",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "CHANGELOG.md",
+              "start": 193,
+              "end": 232,
+              "source_sha256": "a9ae45e7de9d42d1446f648fd0a6d0e7a6c2a98bfa9836f0b973bf968910f9c3",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.md",
+              "start": 217,
+              "end": 256,
+              "source_sha256": "5f8538884fd0d7569d421f6d447a682294fe94699fb309657bf0f7649f9c413c",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dotenv/main.py",
+              "start": 383,
+              "end": 430,
+              "source_sha256": "e945ae46e39b43d6491c3435d188d44996acb2637dca7a7cea6ab999841a7594",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "CHANGELOG.md",
+              "start": 217,
+              "end": 239,
+              "source_sha256": "9185e1ef2db2298816c0c75c2650641273366a514e39f76ba01c668da5248b2e",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1837,
+            "render_sha256": "9e7b6c92838a818658ed241ff196edd553ea40884ab2c030e08add1abae60e97",
+            "support": [
+              {
+                "path": "tests/test_main.py",
+                "start": 589,
+                "end": 595,
+                "source_sha256": "8b3c2b6e09725c7b8a55d34367f8c56d0373e19a9ae9f01a091e6f6fc4ec6caf",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 169,
+                "end": 208,
+                "source_sha256": "85bf201cf56b5bee8d320387a03b1ae1d5e6beb42e56f3017575f9e8b78bc106",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "a9ae45e7de9d42d1446f648fd0a6d0e7a6c2a98bfa9836f0b973bf968910f9c3",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 217,
+                "end": 256,
+                "source_sha256": "5f8538884fd0d7569d421f6d447a682294fe94699fb309657bf0f7649f9c413c",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 383,
+                "end": 430,
+                "source_sha256": "e945ae46e39b43d6491c3435d188d44996acb2637dca7a7cea6ab999841a7594",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1837,
+            "render_sha256": "9e7b6c92838a818658ed241ff196edd553ea40884ab2c030e08add1abae60e97",
+            "support": [
+              {
+                "path": "tests/test_main.py",
+                "start": 589,
+                "end": 595,
+                "source_sha256": "8b3c2b6e09725c7b8a55d34367f8c56d0373e19a9ae9f01a091e6f6fc4ec6caf",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 169,
+                "end": 208,
+                "source_sha256": "85bf201cf56b5bee8d320387a03b1ae1d5e6beb42e56f3017575f9e8b78bc106",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "a9ae45e7de9d42d1446f648fd0a6d0e7a6c2a98bfa9836f0b973bf968910f9c3",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 217,
+                "end": 256,
+                "source_sha256": "5f8538884fd0d7569d421f6d447a682294fe94699fb309657bf0f7649f9c413c",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 383,
+                "end": 430,
+                "source_sha256": "e945ae46e39b43d6491c3435d188d44996acb2637dca7a7cea6ab999841a7594",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 203,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 134,
+            "render_sha256": "a4a2607de616d6c90e2fdb613407dbaab2ba10c2f7dc8e127bba3f34e0c6a243",
+            "support": [
+              {
+                "path": "README.md",
+                "start": 41,
+                "end": 52,
+                "source_sha256": "75a13c8f8c91f3aa1658a966f9c9fe62659d3d21bb9bb28936661fe848f9e08e",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 134,
+            "render_sha256": "a4a2607de616d6c90e2fdb613407dbaab2ba10c2f7dc8e127bba3f34e0c6a243",
+            "support": [
+              {
+                "path": "README.md",
+                "start": 41,
+                "end": 52,
+                "source_sha256": "75a13c8f8c91f3aa1658a966f9c9fe62659d3d21bb9bb28936661fe848f9e08e",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1837,
+            "render_sha256": "9e7b6c92838a818658ed241ff196edd553ea40884ab2c030e08add1abae60e97",
+            "support": [
+              {
+                "path": "tests/test_main.py",
+                "start": 589,
+                "end": 595,
+                "source_sha256": "8b3c2b6e09725c7b8a55d34367f8c56d0373e19a9ae9f01a091e6f6fc4ec6caf",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "997c2f7b8f2d877d41dd77b24284695e862f9ee40a1cf81bb6669dc07676ebcb",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 169,
+                "end": 208,
+                "source_sha256": "85bf201cf56b5bee8d320387a03b1ae1d5e6beb42e56f3017575f9e8b78bc106",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "CHANGELOG.md",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "a9ae45e7de9d42d1446f648fd0a6d0e7a6c2a98bfa9836f0b973bf968910f9c3",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.md",
+                "start": 217,
+                "end": 256,
+                "source_sha256": "5f8538884fd0d7569d421f6d447a682294fe94699fb309657bf0f7649f9c413c",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dotenv/main.py",
+                "start": 383,
+                "end": 430,
+                "source_sha256": "e945ae46e39b43d6491c3435d188d44996acb2637dca7a7cea6ab999841a7594",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1999,
+      "stock_wire_counts": {
+        "tokens": 1999,
+        "rpc_request_tokens": 96,
+        "rpc_reply_tokens": 5679
+      }
+    },
+    {
+      "id": "ex04",
+      "gold": 1,
+      "neutral_query_tokens": 28,
+      "arms": {
+        "stock": {
+          "tokens": 1998,
+          "render_sha256": "e92fd4ef5e86351fcb88caef5e87d2dceca826aa1ae039186ac33beeab5bf989",
+          "support": [
+            {
+              "path": "src/platformdirs/_paths.py",
+              "start": 46,
+              "end": 57,
+              "source_sha256": "40683b116dd94898b6b142ca23f4aaa863bf81df21a419f9c6fca1d3fb6f4357",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/platformdirs/__main__.py",
+              "start": 70,
+              "end": 75,
+              "source_sha256": "3e4ffc30fc30c4b08094518d123a377ac8dcd82e3121a313ca767341ac4baac1",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/platformdirs/_paths.py",
+              "start": 108,
+              "end": 114,
+              "source_sha256": "876bf951228600a0f19588c01b20e696ba3fcd9b45c386d774eb7b3b38cb896d",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_api.py",
+              "start": 727,
+              "end": 730,
+              "source_sha256": "247c981159b389546b9932d7a8c9e3443f7c526b7b8c71c2702f2ffc86536fa0",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/changelog.rst",
+              "start": 1441,
+              "end": 1480,
+              "source_sha256": "9f283581ee9ca9485ac5907368d1812b54330919516f9992dee3fc0b5a2b80e6",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_testing.py",
+              "start": 171,
+              "end": 173,
+              "source_sha256": "cf3879c12f4d1173ede7bdd98aaab7033ed8a752d5572faa2ec1861298fdd7aa",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/changelog.rst",
+              "start": 817,
+              "end": 856,
+              "source_sha256": "c99aae0823eab3115a788f46ba7a0eced9151e8b778969a4c7f3064e3e2cf58a",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_unix.py",
+              "start": 1806,
+              "end": 1810,
+              "source_sha256": "6992f028d17f1b6e7fb2d4b6c8001af4487b68a8bb4026e1d6dc4e52fd4f16a6",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_testing.py",
+              "start": 166,
+              "end": 168,
+              "source_sha256": "7821494e095c4da90715c46d3ce824cb3cb11cda6eb8872f87cc0dc78142a940",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_testing.py",
+              "start": 252,
+              "end": 277,
+              "source_sha256": "c8ddcbfbede655b7c674509cf443889438bf9f2af1ee201d12c235debc077d46",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_api.py",
+              "start": 346,
+              "end": 350,
+              "source_sha256": "5831d601a1ea0e592fb1281a97c7bae93cc39859e1a5d4c8f55b0b5342fdc735",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_testing.py",
+              "start": 189,
+              "end": 192,
+              "source_sha256": "16ecda47c323ae5b0fffa29fd685cf08b274045a44b0fe9ef6495428c333911e",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/howto.rst",
+              "start": 73,
+              "end": 105,
+              "source_sha256": "83f6c86cb52f1bf348276dace5315137a8ca76e967308a48fc95949449f69191",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tox.toml",
+              "start": 121,
+              "end": 124,
+              "source_sha256": "437329f0289d83c08e4bd837754006fd3ce4168fe1513c1768be3b7feb35d770",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 1,
+          "complete": true,
+          "any": true,
+          "hits": [
+            [
+              "src/platformdirs/__main__.py",
+              74
+            ]
+          ],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1997,
+            "render_sha256": "fcda8c30b42548e830ac520468691a28a67d7a0eb7825bbaed7a8987dc4a1ba3",
+            "support": [
+              {
+                "path": "src/platformdirs/_paths.py",
+                "start": 46,
+                "end": 57,
+                "source_sha256": "40683b116dd94898b6b142ca23f4aaa863bf81df21a419f9c6fca1d3fb6f4357",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/platformdirs/__main__.py",
+                "start": 70,
+                "end": 75,
+                "source_sha256": "3e4ffc30fc30c4b08094518d123a377ac8dcd82e3121a313ca767341ac4baac1",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/platformdirs/_paths.py",
+                "start": 108,
+                "end": 114,
+                "source_sha256": "876bf951228600a0f19588c01b20e696ba3fcd9b45c386d774eb7b3b38cb896d",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 727,
+                "end": 730,
+                "source_sha256": "247c981159b389546b9932d7a8c9e3443f7c526b7b8c71c2702f2ffc86536fa0",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 1441,
+                "end": 1480,
+                "source_sha256": "9f283581ee9ca9485ac5907368d1812b54330919516f9992dee3fc0b5a2b80e6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 171,
+                "end": 173,
+                "source_sha256": "cf3879c12f4d1173ede7bdd98aaab7033ed8a752d5572faa2ec1861298fdd7aa",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 817,
+                "end": 856,
+                "source_sha256": "c99aae0823eab3115a788f46ba7a0eced9151e8b778969a4c7f3064e3e2cf58a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_unix.py",
+                "start": 1806,
+                "end": 1810,
+                "source_sha256": "6992f028d17f1b6e7fb2d4b6c8001af4487b68a8bb4026e1d6dc4e52fd4f16a6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 166,
+                "end": 168,
+                "source_sha256": "7821494e095c4da90715c46d3ce824cb3cb11cda6eb8872f87cc0dc78142a940",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 252,
+                "end": 277,
+                "source_sha256": "c8ddcbfbede655b7c674509cf443889438bf9f2af1ee201d12c235debc077d46",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 346,
+                "end": 350,
+                "source_sha256": "5831d601a1ea0e592fb1281a97c7bae93cc39859e1a5d4c8f55b0b5342fdc735",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 189,
+                "end": 192,
+                "source_sha256": "16ecda47c323ae5b0fffa29fd685cf08b274045a44b0fe9ef6495428c333911e",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/howto.rst",
+                "start": 73,
+                "end": 105,
+                "source_sha256": "83f6c86cb52f1bf348276dace5315137a8ca76e967308a48fc95949449f69191",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 1,
+            "complete": true,
+            "any": true,
+            "hits": [
+              [
+                "src/platformdirs/__main__.py",
+                74
+              ]
+            ],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1997,
+            "render_sha256": "fcda8c30b42548e830ac520468691a28a67d7a0eb7825bbaed7a8987dc4a1ba3",
+            "support": [
+              {
+                "path": "src/platformdirs/_paths.py",
+                "start": 46,
+                "end": 57,
+                "source_sha256": "40683b116dd94898b6b142ca23f4aaa863bf81df21a419f9c6fca1d3fb6f4357",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/platformdirs/__main__.py",
+                "start": 70,
+                "end": 75,
+                "source_sha256": "3e4ffc30fc30c4b08094518d123a377ac8dcd82e3121a313ca767341ac4baac1",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/platformdirs/_paths.py",
+                "start": 108,
+                "end": 114,
+                "source_sha256": "876bf951228600a0f19588c01b20e696ba3fcd9b45c386d774eb7b3b38cb896d",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 727,
+                "end": 730,
+                "source_sha256": "247c981159b389546b9932d7a8c9e3443f7c526b7b8c71c2702f2ffc86536fa0",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 1441,
+                "end": 1480,
+                "source_sha256": "9f283581ee9ca9485ac5907368d1812b54330919516f9992dee3fc0b5a2b80e6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 171,
+                "end": 173,
+                "source_sha256": "cf3879c12f4d1173ede7bdd98aaab7033ed8a752d5572faa2ec1861298fdd7aa",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 817,
+                "end": 856,
+                "source_sha256": "c99aae0823eab3115a788f46ba7a0eced9151e8b778969a4c7f3064e3e2cf58a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_unix.py",
+                "start": 1806,
+                "end": 1810,
+                "source_sha256": "6992f028d17f1b6e7fb2d4b6c8001af4487b68a8bb4026e1d6dc4e52fd4f16a6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 166,
+                "end": 168,
+                "source_sha256": "7821494e095c4da90715c46d3ce824cb3cb11cda6eb8872f87cc0dc78142a940",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 252,
+                "end": 277,
+                "source_sha256": "c8ddcbfbede655b7c674509cf443889438bf9f2af1ee201d12c235debc077d46",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 346,
+                "end": 350,
+                "source_sha256": "5831d601a1ea0e592fb1281a97c7bae93cc39859e1a5d4c8f55b0b5342fdc735",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 189,
+                "end": 192,
+                "source_sha256": "16ecda47c323ae5b0fffa29fd685cf08b274045a44b0fe9ef6495428c333911e",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/howto.rst",
+                "start": 73,
+                "end": 105,
+                "source_sha256": "83f6c86cb52f1bf348276dace5315137a8ca76e967308a48fc95949449f69191",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 1,
+            "complete": true,
+            "any": true,
+            "hits": [
+              [
+                "src/platformdirs/__main__.py",
+                74
+              ]
+            ],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 323,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 246,
+            "render_sha256": "47e713b94ca7bbc7a58e148fb483d8a585d29448b9047884713ce4eaabb01fb9",
+            "support": [
+              {
+                "path": "docs/changelog.rst",
+                "start": 41,
+                "end": 52,
+                "source_sha256": "7c5c5b9df35c1341481c3c2483c692f883fc8a68b732ed915a2b67be59bab4b0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 246,
+            "render_sha256": "47e713b94ca7bbc7a58e148fb483d8a585d29448b9047884713ce4eaabb01fb9",
+            "support": [
+              {
+                "path": "docs/changelog.rst",
+                "start": 41,
+                "end": 52,
+                "source_sha256": "7c5c5b9df35c1341481c3c2483c692f883fc8a68b732ed915a2b67be59bab4b0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1997,
+            "render_sha256": "fcda8c30b42548e830ac520468691a28a67d7a0eb7825bbaed7a8987dc4a1ba3",
+            "support": [
+              {
+                "path": "src/platformdirs/_paths.py",
+                "start": 46,
+                "end": 57,
+                "source_sha256": "40683b116dd94898b6b142ca23f4aaa863bf81df21a419f9c6fca1d3fb6f4357",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/platformdirs/__main__.py",
+                "start": 70,
+                "end": 75,
+                "source_sha256": "3e4ffc30fc30c4b08094518d123a377ac8dcd82e3121a313ca767341ac4baac1",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/platformdirs/_paths.py",
+                "start": 108,
+                "end": 114,
+                "source_sha256": "876bf951228600a0f19588c01b20e696ba3fcd9b45c386d774eb7b3b38cb896d",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 727,
+                "end": 730,
+                "source_sha256": "247c981159b389546b9932d7a8c9e3443f7c526b7b8c71c2702f2ffc86536fa0",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 1441,
+                "end": 1480,
+                "source_sha256": "9f283581ee9ca9485ac5907368d1812b54330919516f9992dee3fc0b5a2b80e6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 171,
+                "end": 173,
+                "source_sha256": "cf3879c12f4d1173ede7bdd98aaab7033ed8a752d5572faa2ec1861298fdd7aa",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 817,
+                "end": 856,
+                "source_sha256": "c99aae0823eab3115a788f46ba7a0eced9151e8b778969a4c7f3064e3e2cf58a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_unix.py",
+                "start": 1806,
+                "end": 1810,
+                "source_sha256": "6992f028d17f1b6e7fb2d4b6c8001af4487b68a8bb4026e1d6dc4e52fd4f16a6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 166,
+                "end": 168,
+                "source_sha256": "7821494e095c4da90715c46d3ce824cb3cb11cda6eb8872f87cc0dc78142a940",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 252,
+                "end": 277,
+                "source_sha256": "c8ddcbfbede655b7c674509cf443889438bf9f2af1ee201d12c235debc077d46",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 346,
+                "end": 350,
+                "source_sha256": "5831d601a1ea0e592fb1281a97c7bae93cc39859e1a5d4c8f55b0b5342fdc735",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_testing.py",
+                "start": 189,
+                "end": 192,
+                "source_sha256": "16ecda47c323ae5b0fffa29fd685cf08b274045a44b0fe9ef6495428c333911e",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/howto.rst",
+                "start": 73,
+                "end": 105,
+                "source_sha256": "83f6c86cb52f1bf348276dace5315137a8ca76e967308a48fc95949449f69191",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 1,
+            "complete": true,
+            "any": true,
+            "hits": [
+              [
+                "src/platformdirs/__main__.py",
+                74
+              ]
+            ],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1998,
+      "stock_wire_counts": {
+        "tokens": 1998,
+        "rpc_request_tokens": 89,
+        "rpc_reply_tokens": 6447
+      }
+    },
+    {
+      "id": "ex05",
+      "gold": 3,
+      "neutral_query_tokens": 31,
+      "arms": {
+        "stock": {
+          "tokens": 1991,
+          "render_sha256": "db8f2ddd43acdb8764de2a431fcc5f4260a1a8cbc949c32406fbf3f94596216c",
+          "support": [
+            {
+              "path": "tests/test_unix.py",
+              "start": 1962,
+              "end": 1966,
+              "source_sha256": "b504e43c8372a3090b9a31f4de220a8b28ced663ae5461e1e1183a907f60c636",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/platforms.rst",
+              "start": 289,
+              "end": 328,
+              "source_sha256": "1aba4676e3dcb352fc748486f0e488dbacf858d827404f30b63220d97147974f",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_api.py",
+              "start": 583,
+              "end": 587,
+              "source_sha256": "72d244a606c89692f9144f14366ba2b395b5fe3c670f7763fdbdac18adbe7294",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/platforms.rst",
+              "start": 265,
+              "end": 304,
+              "source_sha256": "8918a6b5006cbccb38fc565ae111ffa2e00257951977988d37068b809dea5e45",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_api.py",
+              "start": 345,
+              "end": 347,
+              "source_sha256": "ad58781b9a93d30ac38fbbc88a4c1bf9b9df8cc0c10966e2156cb612ac73b408",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/changelog.rst",
+              "start": 241,
+              "end": 280,
+              "source_sha256": "6bda029d33d32ea48a972e9026c2603bfc13d015f23aea3336a3238faeded09a",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/changelog.rst",
+              "start": 97,
+              "end": 134,
+              "source_sha256": "799388cf7d1a42404e0f57e713b68be4f31807cd9e5ec78eaceb65337be87a1b",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1981,
+            "render_sha256": "d80c547f44133795c773bde29d3bd2a8e4ef9b7bbd8c73ce69b03f459383d059",
+            "support": [
+              {
+                "path": "tests/test_unix.py",
+                "start": 1962,
+                "end": 1966,
+                "source_sha256": "b504e43c8372a3090b9a31f4de220a8b28ced663ae5461e1e1183a907f60c636",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/platforms.rst",
+                "start": 289,
+                "end": 328,
+                "source_sha256": "1aba4676e3dcb352fc748486f0e488dbacf858d827404f30b63220d97147974f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 583,
+                "end": 587,
+                "source_sha256": "72d244a606c89692f9144f14366ba2b395b5fe3c670f7763fdbdac18adbe7294",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/platforms.rst",
+                "start": 265,
+                "end": 304,
+                "source_sha256": "8918a6b5006cbccb38fc565ae111ffa2e00257951977988d37068b809dea5e45",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 345,
+                "end": 347,
+                "source_sha256": "ad58781b9a93d30ac38fbbc88a4c1bf9b9df8cc0c10966e2156cb612ac73b408",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 241,
+                "end": 280,
+                "source_sha256": "6bda029d33d32ea48a972e9026c2603bfc13d015f23aea3336a3238faeded09a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 97,
+                "end": 133,
+                "source_sha256": "dcac0196745f46ba6d61dfafccae495a152fb7e351b6e77a15894e0326a1cf87",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1981,
+            "render_sha256": "d80c547f44133795c773bde29d3bd2a8e4ef9b7bbd8c73ce69b03f459383d059",
+            "support": [
+              {
+                "path": "tests/test_unix.py",
+                "start": 1962,
+                "end": 1966,
+                "source_sha256": "b504e43c8372a3090b9a31f4de220a8b28ced663ae5461e1e1183a907f60c636",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/platforms.rst",
+                "start": 289,
+                "end": 328,
+                "source_sha256": "1aba4676e3dcb352fc748486f0e488dbacf858d827404f30b63220d97147974f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 583,
+                "end": 587,
+                "source_sha256": "72d244a606c89692f9144f14366ba2b395b5fe3c670f7763fdbdac18adbe7294",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/platforms.rst",
+                "start": 265,
+                "end": 304,
+                "source_sha256": "8918a6b5006cbccb38fc565ae111ffa2e00257951977988d37068b809dea5e45",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 345,
+                "end": 347,
+                "source_sha256": "ad58781b9a93d30ac38fbbc88a4c1bf9b9df8cc0c10966e2156cb612ac73b408",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 241,
+                "end": 280,
+                "source_sha256": "6bda029d33d32ea48a972e9026c2603bfc13d015f23aea3336a3238faeded09a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 97,
+                "end": 133,
+                "source_sha256": "dcac0196745f46ba6d61dfafccae495a152fb7e351b6e77a15894e0326a1cf87",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 245,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 173,
+            "render_sha256": "d1b013caf9c463570732fd55ea53b857aeb7c58bad3592a2a9af8f347c7a6e9b",
+            "support": [
+              {
+                "path": "docs/parameters.rst",
+                "start": 273,
+                "end": 284,
+                "source_sha256": "65505985e1b78a7f13780a18035bc838cedafc3b5f0e529a379369e62ba80f78",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 173,
+            "render_sha256": "d1b013caf9c463570732fd55ea53b857aeb7c58bad3592a2a9af8f347c7a6e9b",
+            "support": [
+              {
+                "path": "docs/parameters.rst",
+                "start": 273,
+                "end": 284,
+                "source_sha256": "65505985e1b78a7f13780a18035bc838cedafc3b5f0e529a379369e62ba80f78",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1981,
+            "render_sha256": "d80c547f44133795c773bde29d3bd2a8e4ef9b7bbd8c73ce69b03f459383d059",
+            "support": [
+              {
+                "path": "tests/test_unix.py",
+                "start": 1962,
+                "end": 1966,
+                "source_sha256": "b504e43c8372a3090b9a31f4de220a8b28ced663ae5461e1e1183a907f60c636",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/platforms.rst",
+                "start": 289,
+                "end": 328,
+                "source_sha256": "1aba4676e3dcb352fc748486f0e488dbacf858d827404f30b63220d97147974f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 583,
+                "end": 587,
+                "source_sha256": "72d244a606c89692f9144f14366ba2b395b5fe3c670f7763fdbdac18adbe7294",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/platforms.rst",
+                "start": 265,
+                "end": 304,
+                "source_sha256": "8918a6b5006cbccb38fc565ae111ffa2e00257951977988d37068b809dea5e45",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_api.py",
+                "start": 345,
+                "end": 347,
+                "source_sha256": "ad58781b9a93d30ac38fbbc88a4c1bf9b9df8cc0c10966e2156cb612ac73b408",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 241,
+                "end": 280,
+                "source_sha256": "6bda029d33d32ea48a972e9026c2603bfc13d015f23aea3336a3238faeded09a",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/changelog.rst",
+                "start": 97,
+                "end": 133,
+                "source_sha256": "dcac0196745f46ba6d61dfafccae495a152fb7e351b6e77a15894e0326a1cf87",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1991,
+      "stock_wire_counts": {
+        "tokens": 1991,
+        "rpc_request_tokens": 92,
+        "rpc_reply_tokens": 5345
+      }
+    },
+    {
+      "id": "ex06",
+      "gold": 1,
+      "neutral_query_tokens": 36,
+      "arms": {
+        "stock": {
+          "tokens": 1998,
+          "render_sha256": "f659f8022ddbcbf8b6bb367eb7ffd218badd9932ac382e00a7678af50e516e28",
+          "support": [
+            {
+              "path": "docs/platforms.rst",
+              "start": 505,
+              "end": 544,
+              "source_sha256": "ced5cf4cafa00da84b18061aab3a3269a7dde22235dad1263f6710cbc8ffbb80",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/platforms.rst",
+              "start": 529,
+              "end": 568,
+              "source_sha256": "6ef5932753fdeb1dc5ec18a8594261a40359b744a39535dd37195367d250e37f",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/platformdirs/test_windows.py",
+              "start": 140,
+              "end": 147,
+              "source_sha256": "f5476354a4dce2ee3841d67e58cf21e24b1a834600a6ee41ccfaf88f74b32121",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/explanation.rst",
+              "start": 433,
+              "end": 472,
+              "source_sha256": "9e27c258932f954d1803e6cddaa315fac1bfaea8ae6c38a8d129f8d628b72241",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/explanation.rst",
+              "start": 553,
+              "end": 592,
+              "source_sha256": "889fa5b3d05f57640f597139600f5476136287f041b4a8267f0ffbdcf133a823",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/platformdirs/test_windows.py",
+              "start": 391,
+              "end": 398,
+              "source_sha256": "8e41c15b49791c2f2e5e6a80e6cfde96d89d065fb8b92bfa18611ce399692e47",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/platformdirs/android.py",
+              "start": 129,
+              "end": 131,
+              "source_sha256": "99e5969f7fce417d72ecefa52255b8dadbbb8746d6c34b7dbb6a09c422177681",
+              "alignable": true,
+              "boundary_trimmed": [
+                129
+              ]
+            },
+            {
+              "path": "docs/parameters.rst",
+              "start": 217,
+              "end": 228,
+              "source_sha256": "65b53d51192671f5c34f273e5906cde202b429c80938c54189c6a0c4f3af0fdb",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1850,
+            "render_sha256": "b5b4b51eb26814c610caa376d357732478debf8eba862c451c741ec405af1692",
+            "support": [
+              {
+                "path": "docs/platforms.rst",
+                "start": 505,
+                "end": 544,
+                "source_sha256": "ced5cf4cafa00da84b18061aab3a3269a7dde22235dad1263f6710cbc8ffbb80",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/platforms.rst",
+                "start": 529,
+                "end": 568,
+                "source_sha256": "6ef5932753fdeb1dc5ec18a8594261a40359b744a39535dd37195367d250e37f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/platformdirs/test_windows.py",
+                "start": 140,
+                "end": 147,
+                "source_sha256": "f5476354a4dce2ee3841d67e58cf21e24b1a834600a6ee41ccfaf88f74b32121",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/explanation.rst",
+                "start": 433,
+                "end": 472,
+                "source_sha256": "9e27c258932f954d1803e6cddaa315fac1bfaea8ae6c38a8d129f8d628b72241",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/explanation.rst",
+                "start": 553,
+                "end": 592,
+                "source_sha256": "889fa5b3d05f57640f597139600f5476136287f041b4a8267f0ffbdcf133a823",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/platformdirs/test_windows.py",
+                "start": 391,
+                "end": 398,
+                "source_sha256": "8e41c15b49791c2f2e5e6a80e6cfde96d89d065fb8b92bfa18611ce399692e47",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/platformdirs/android.py",
+                "start": 129,
+                "end": 131,
+                "source_sha256": "99e5969f7fce417d72ecefa52255b8dadbbb8746d6c34b7dbb6a09c422177681",
+                "alignable": true,
+                "boundary_trimmed": [
+                  129
+                ]
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 319,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 236,
+            "render_sha256": "38dabcba044622743f2e25103d1544090776d6e7f2f6ce6c57d3d408b8dad4da",
+            "support": [
+              {
+                "path": "src/platformdirs/macos.py",
+                "start": 253,
+                "end": 276,
+                "source_sha256": "bccb4022984fa2b6e3e1cf1238a413128a54042f2d7572969a740bf8a3c4f828",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 236,
+            "render_sha256": "38dabcba044622743f2e25103d1544090776d6e7f2f6ce6c57d3d408b8dad4da",
+            "support": [
+              {
+                "path": "src/platformdirs/macos.py",
+                "start": 253,
+                "end": 276,
+                "source_sha256": "bccb4022984fa2b6e3e1cf1238a413128a54042f2d7572969a740bf8a3c4f828",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 262,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 188,
+            "render_sha256": "28878647b9b267b9f35137cc98d3885e5f3e9818a6cb4e6beab6c758fbc40a42",
+            "support": [
+              {
+                "path": "docs/parameters.rst",
+                "start": 233,
+                "end": 244,
+                "source_sha256": "6edc13c0415607ea4804a89a908343eab3e5ae363db63a18df8b4fb1f513f003",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 188,
+            "render_sha256": "28878647b9b267b9f35137cc98d3885e5f3e9818a6cb4e6beab6c758fbc40a42",
+            "support": [
+              {
+                "path": "docs/parameters.rst",
+                "start": 233,
+                "end": 244,
+                "source_sha256": "6edc13c0415607ea4804a89a908343eab3e5ae363db63a18df8b4fb1f513f003",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1850,
+            "render_sha256": "b5b4b51eb26814c610caa376d357732478debf8eba862c451c741ec405af1692",
+            "support": [
+              {
+                "path": "docs/platforms.rst",
+                "start": 505,
+                "end": 544,
+                "source_sha256": "ced5cf4cafa00da84b18061aab3a3269a7dde22235dad1263f6710cbc8ffbb80",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/platforms.rst",
+                "start": 529,
+                "end": 568,
+                "source_sha256": "6ef5932753fdeb1dc5ec18a8594261a40359b744a39535dd37195367d250e37f",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/platformdirs/test_windows.py",
+                "start": 140,
+                "end": 147,
+                "source_sha256": "f5476354a4dce2ee3841d67e58cf21e24b1a834600a6ee41ccfaf88f74b32121",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/explanation.rst",
+                "start": 433,
+                "end": 472,
+                "source_sha256": "9e27c258932f954d1803e6cddaa315fac1bfaea8ae6c38a8d129f8d628b72241",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "docs/explanation.rst",
+                "start": 553,
+                "end": 592,
+                "source_sha256": "889fa5b3d05f57640f597139600f5476136287f041b4a8267f0ffbdcf133a823",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/platformdirs/test_windows.py",
+                "start": 391,
+                "end": 398,
+                "source_sha256": "8e41c15b49791c2f2e5e6a80e6cfde96d89d065fb8b92bfa18611ce399692e47",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/platformdirs/android.py",
+                "start": 129,
+                "end": 131,
+                "source_sha256": "99e5969f7fce417d72ecefa52255b8dadbbb8746d6c34b7dbb6a09c422177681",
+                "alignable": true,
+                "boundary_trimmed": [
+                  129
+                ]
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1998,
+      "stock_wire_counts": {
+        "tokens": 1998,
+        "rpc_request_tokens": 97,
+        "rpc_reply_tokens": 5692
+      }
+    },
+    {
+      "id": "ex07",
+      "gold": 1,
+      "neutral_query_tokens": 32,
+      "arms": {
+        "stock": {
+          "tokens": 1998,
+          "render_sha256": "fbe91a730951cb5a2fd08aa4beb7c10ac664cb02211a4d72afb6a359ab83035b",
+          "support": [
+            {
+              "path": "README.rst",
+              "start": 481,
+              "end": 520,
+              "source_sha256": "8b697436b12075bdd977fae7bc1c1b6cef0cec972ca48beb4ef1960fca969949",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "inflect/__init__.py",
+              "start": 2351,
+              "end": 2379,
+              "source_sha256": "17abc658877b7d4a40bfe3f2b9c2bb49ff0e243109f1716ae7da98447faa88c7",
+              "alignable": true,
+              "boundary_trimmed": [
+                2351
+              ]
+            },
+            {
+              "path": "README.rst",
+              "start": 433,
+              "end": 472,
+              "source_sha256": "a38ec17905aa435d5a0f4e2ebf451a9231eee08e9541c79e9f0de86df4bddff6",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "inflect/__init__.py",
+              "start": 2413,
+              "end": 2431,
+              "source_sha256": "c71ede96db5064b6893f6ad8c85452a19b740568d2ee70f07fe33ae0e5f3188f",
+              "alignable": true,
+              "boundary_trimmed": [
+                2413
+              ]
+            },
+            {
+              "path": "README.rst",
+              "start": 457,
+              "end": 496,
+              "source_sha256": "a42d8e914839ea417be6f3e7271ec92b4222a31efc1128b4877507780da5f862",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "inflect/__init__.py",
+              "start": 2389,
+              "end": 2410,
+              "source_sha256": "2be7848897fcf124994b3b97974e6d0e6ce1c83f6f37b92d572dc4c98ec14f94",
+              "alignable": true,
+              "boundary_trimmed": [
+                2389
+              ]
+            },
+            {
+              "path": "inflect/__init__.py",
+              "start": 2508,
+              "end": 2520,
+              "source_sha256": "481437b1d56829c3ff9b078a22ce1a187a124eecd76957996f1e6e83b13aa883",
+              "alignable": true,
+              "boundary_trimmed": [
+                2508
+              ]
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1987,
+            "render_sha256": "da99ebe1e62691ca1b9b50b397d9b2d84c7ba00d995e2574679e53f9c6dc1ceb",
+            "support": [
+              {
+                "path": "README.rst",
+                "start": 481,
+                "end": 520,
+                "source_sha256": "8b697436b12075bdd977fae7bc1c1b6cef0cec972ca48beb4ef1960fca969949",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "inflect/__init__.py",
+                "start": 2351,
+                "end": 2379,
+                "source_sha256": "17abc658877b7d4a40bfe3f2b9c2bb49ff0e243109f1716ae7da98447faa88c7",
+                "alignable": true,
+                "boundary_trimmed": [
+                  2351
+                ]
+              },
+              {
+                "path": "README.rst",
+                "start": 433,
+                "end": 472,
+                "source_sha256": "a38ec17905aa435d5a0f4e2ebf451a9231eee08e9541c79e9f0de86df4bddff6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "inflect/__init__.py",
+                "start": 2413,
+                "end": 2431,
+                "source_sha256": "c71ede96db5064b6893f6ad8c85452a19b740568d2ee70f07fe33ae0e5f3188f",
+                "alignable": true,
+                "boundary_trimmed": [
+                  2413
+                ]
+              },
+              {
+                "path": "README.rst",
+                "start": 457,
+                "end": 496,
+                "source_sha256": "a42d8e914839ea417be6f3e7271ec92b4222a31efc1128b4877507780da5f862",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "inflect/__init__.py",
+                "start": 2389,
+                "end": 2410,
+                "source_sha256": "2be7848897fcf124994b3b97974e6d0e6ce1c83f6f37b92d572dc4c98ec14f94",
+                "alignable": true,
+                "boundary_trimmed": [
+                  2389
+                ]
+              },
+              {
+                "path": "inflect/__init__.py",
+                "start": 2508,
+                "end": 2516,
+                "source_sha256": "990931f087d42d37fd0000ba3edbd32af31e900b30b587a2cb0e72a6a98ec7c7",
+                "alignable": true,
+                "boundary_trimmed": [
+                  2508
+                ]
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 262,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 173,
+            "render_sha256": "63306d9d2067395260d0dee8c54d327445268ef564f1a975cc2b1192c6711304",
+            "support": [
+              {
+                "path": "inflect/__init__.py",
+                "start": 2088,
+                "end": 2111,
+                "source_sha256": "020ea70b3109a6cba68c32fee3c0b2d63e6ad16f51af1c22c9469ae084c76ba0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 173,
+            "render_sha256": "63306d9d2067395260d0dee8c54d327445268ef564f1a975cc2b1192c6711304",
+            "support": [
+              {
+                "path": "inflect/__init__.py",
+                "start": 2088,
+                "end": 2111,
+                "source_sha256": "020ea70b3109a6cba68c32fee3c0b2d63e6ad16f51af1c22c9469ae084c76ba0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 233,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 157,
+            "render_sha256": "ceddb5311500f24a7f9191803ef85a80ad4144453a3b224d1ac3f4f709a7eb95",
+            "support": [
+              {
+                "path": "README.rst",
+                "start": 513,
+                "end": 524,
+                "source_sha256": "efa6267ef6a454efc99079ad1b1dd27a41e9d1aa6c8efd906fba35e22fc7d2fe",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 157,
+            "render_sha256": "ceddb5311500f24a7f9191803ef85a80ad4144453a3b224d1ac3f4f709a7eb95",
+            "support": [
+              {
+                "path": "README.rst",
+                "start": 513,
+                "end": 524,
+                "source_sha256": "efa6267ef6a454efc99079ad1b1dd27a41e9d1aa6c8efd906fba35e22fc7d2fe",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1987,
+            "render_sha256": "da99ebe1e62691ca1b9b50b397d9b2d84c7ba00d995e2574679e53f9c6dc1ceb",
+            "support": [
+              {
+                "path": "README.rst",
+                "start": 481,
+                "end": 520,
+                "source_sha256": "8b697436b12075bdd977fae7bc1c1b6cef0cec972ca48beb4ef1960fca969949",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "inflect/__init__.py",
+                "start": 2351,
+                "end": 2379,
+                "source_sha256": "17abc658877b7d4a40bfe3f2b9c2bb49ff0e243109f1716ae7da98447faa88c7",
+                "alignable": true,
+                "boundary_trimmed": [
+                  2351
+                ]
+              },
+              {
+                "path": "README.rst",
+                "start": 433,
+                "end": 472,
+                "source_sha256": "a38ec17905aa435d5a0f4e2ebf451a9231eee08e9541c79e9f0de86df4bddff6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "inflect/__init__.py",
+                "start": 2413,
+                "end": 2431,
+                "source_sha256": "c71ede96db5064b6893f6ad8c85452a19b740568d2ee70f07fe33ae0e5f3188f",
+                "alignable": true,
+                "boundary_trimmed": [
+                  2413
+                ]
+              },
+              {
+                "path": "README.rst",
+                "start": 457,
+                "end": 496,
+                "source_sha256": "a42d8e914839ea417be6f3e7271ec92b4222a31efc1128b4877507780da5f862",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "inflect/__init__.py",
+                "start": 2389,
+                "end": 2410,
+                "source_sha256": "2be7848897fcf124994b3b97974e6d0e6ce1c83f6f37b92d572dc4c98ec14f94",
+                "alignable": true,
+                "boundary_trimmed": [
+                  2389
+                ]
+              },
+              {
+                "path": "inflect/__init__.py",
+                "start": 2508,
+                "end": 2516,
+                "source_sha256": "990931f087d42d37fd0000ba3edbd32af31e900b30b587a2cb0e72a6a98ec7c7",
+                "alignable": true,
+                "boundary_trimmed": [
+                  2508
+                ]
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1998,
+      "stock_wire_counts": {
+        "tokens": 1998,
+        "rpc_request_tokens": 93,
+        "rpc_reply_tokens": 5701
+      }
+    },
+    {
+      "id": "ex08",
+      "gold": 9,
+      "neutral_query_tokens": 29,
+      "arms": {
+        "stock": {
+          "tokens": 1994,
+          "render_sha256": "c7fa697c027f147996647a8e7aa97a14a4e45450a63d35c20e49ea666c0fc44d",
+          "support": [
+            {
+              "path": "README.rst",
+              "start": 409,
+              "end": 448,
+              "source_sha256": "a9f97c0a799d385ac14a5bc6ab5237f869704cfa3d118a98192d7fe48a64b7b5",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.rst",
+              "start": 625,
+              "end": 664,
+              "source_sha256": "431824282ed6704a80a1a775db83f34126d2d240b49e912f6035b1caa3a48ed3",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.rst",
+              "start": 433,
+              "end": 472,
+              "source_sha256": "a38ec17905aa435d5a0f4e2ebf451a9231eee08e9541c79e9f0de86df4bddff6",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.rst",
+              "start": 385,
+              "end": 424,
+              "source_sha256": "74f85489cd351eb98dbe0a15f701843266d90ab8fd439ac2513711c4731df083",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "NEWS.rst",
+              "start": 385,
+              "end": 423,
+              "source_sha256": "d749ce0f2cc0266c365d0a70dda36db7ebf56796298be01cb1ac83ed464b923e",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_classical_zero.py",
+              "start": 4,
+              "end": 4,
+              "source_sha256": "ca88f0ab706ea6b05f78f2af3a4a69e02ef5fce34ad61b7d4333641142ffe303",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1989,
+            "render_sha256": "50ffc51012fb08bc075c04600ab028618eceae1345cfdc5d923e75494da2c4db",
+            "support": [
+              {
+                "path": "README.rst",
+                "start": 409,
+                "end": 448,
+                "source_sha256": "a9f97c0a799d385ac14a5bc6ab5237f869704cfa3d118a98192d7fe48a64b7b5",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.rst",
+                "start": 625,
+                "end": 664,
+                "source_sha256": "431824282ed6704a80a1a775db83f34126d2d240b49e912f6035b1caa3a48ed3",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.rst",
+                "start": 433,
+                "end": 472,
+                "source_sha256": "a38ec17905aa435d5a0f4e2ebf451a9231eee08e9541c79e9f0de86df4bddff6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.rst",
+                "start": 385,
+                "end": 424,
+                "source_sha256": "74f85489cd351eb98dbe0a15f701843266d90ab8fd439ac2513711c4731df083",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "NEWS.rst",
+                "start": 385,
+                "end": 423,
+                "source_sha256": "d749ce0f2cc0266c365d0a70dda36db7ebf56796298be01cb1ac83ed464b923e",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 287,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 206,
+            "render_sha256": "304ff79b7506163d2fb8a0673c1e8fd1d1b0c17db9915a66a6710c3c263f2adc",
+            "support": [
+              {
+                "path": "inflect/__init__.py",
+                "start": 2482,
+                "end": 2505,
+                "source_sha256": "155449224210369fc23a66752d545eb5dcdd14e9485e6f0b70554427bfa0ad7f",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 206,
+            "render_sha256": "304ff79b7506163d2fb8a0673c1e8fd1d1b0c17db9915a66a6710c3c263f2adc",
+            "support": [
+              {
+                "path": "inflect/__init__.py",
+                "start": 2482,
+                "end": 2505,
+                "source_sha256": "155449224210369fc23a66752d545eb5dcdd14e9485e6f0b70554427bfa0ad7f",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 206,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 130,
+            "render_sha256": "5d18eb9123f61fe53d40feccb345f2e769207fa823ca7346545bda6c30fdbca6",
+            "support": [
+              {
+                "path": "README.rst",
+                "start": 417,
+                "end": 428,
+                "source_sha256": "01eed36aebd29adf5201eab99b2854e1cfd625fd092f07e2d82f9e8912954ee5",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 130,
+            "render_sha256": "5d18eb9123f61fe53d40feccb345f2e769207fa823ca7346545bda6c30fdbca6",
+            "support": [
+              {
+                "path": "README.rst",
+                "start": 417,
+                "end": 428,
+                "source_sha256": "01eed36aebd29adf5201eab99b2854e1cfd625fd092f07e2d82f9e8912954ee5",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 1989,
+            "render_sha256": "50ffc51012fb08bc075c04600ab028618eceae1345cfdc5d923e75494da2c4db",
+            "support": [
+              {
+                "path": "README.rst",
+                "start": 409,
+                "end": 448,
+                "source_sha256": "a9f97c0a799d385ac14a5bc6ab5237f869704cfa3d118a98192d7fe48a64b7b5",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.rst",
+                "start": 625,
+                "end": 664,
+                "source_sha256": "431824282ed6704a80a1a775db83f34126d2d240b49e912f6035b1caa3a48ed3",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.rst",
+                "start": 433,
+                "end": 472,
+                "source_sha256": "a38ec17905aa435d5a0f4e2ebf451a9231eee08e9541c79e9f0de86df4bddff6",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "README.rst",
+                "start": 385,
+                "end": 424,
+                "source_sha256": "74f85489cd351eb98dbe0a15f701843266d90ab8fd439ac2513711c4731df083",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "NEWS.rst",
+                "start": 385,
+                "end": 423,
+                "source_sha256": "d749ce0f2cc0266c365d0a70dda36db7ebf56796298be01cb1ac83ed464b923e",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1994,
+      "stock_wire_counts": {
+        "tokens": 1994,
+        "rpc_request_tokens": 90,
+        "rpc_reply_tokens": 5398
+      }
+    },
+    {
+      "id": "ex09",
+      "gold": 3,
+      "neutral_query_tokens": 30,
+      "arms": {
+        "stock": {
+          "tokens": 2000,
+          "render_sha256": "aa0e98743c803f538bfa54f69132a84b56b4dfd05eeaba6f8a5b8433458ac734",
+          "support": [
+            {
+              "path": "README.rst",
+              "start": 481,
+              "end": 520,
+              "source_sha256": "8b697436b12075bdd977fae7bc1c1b6cef0cec972ca48beb4ef1960fca969949",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.rst",
+              "start": 457,
+              "end": 496,
+              "source_sha256": "a42d8e914839ea417be6f3e7271ec92b4222a31efc1128b4877507780da5f862",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_compounds.py",
+              "start": 66,
+              "end": 76,
+              "source_sha256": "7bbc3106b44b1bcf9f3cbb7c1404ea477a76da67cb0a9cd1852df44ffcefeddb",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "README.rst",
+              "start": 73,
+              "end": 112,
+              "source_sha256": "6848329cb2d910dd5261f069526247128b0ca518832c381ba8c07c54b8dc1601",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "inflect/__init__.py",
+              "start": 2351,
+              "end": 2379,
+              "source_sha256": "17abc658877b7d4a40bfe3f2b9c2bb49ff0e243109f1716ae7da98447faa88c7",
+              "alignable": true,
+              "boundary_trimmed": [
+                2351
+              ]
+            },
+            {
+              "path": "inflect/__init__.py",
+              "start": 2413,
+              "end": 2431,
+              "source_sha256": "c71ede96db5064b6893f6ad8c85452a19b740568d2ee70f07fe33ae0e5f3188f",
+              "alignable": true,
+              "boundary_trimmed": [
+                2413
+              ]
+            },
+            {
+              "path": "README.rst",
+              "start": 505,
+              "end": 531,
+              "source_sha256": "32f447b0900a8fdcb3c8384b017e003099287f663704e8e6163a027780c8a5e2",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 262,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 173,
+            "render_sha256": "63306d9d2067395260d0dee8c54d327445268ef564f1a975cc2b1192c6711304",
+            "support": [
+              {
+                "path": "inflect/__init__.py",
+                "start": 2088,
+                "end": 2111,
+                "source_sha256": "020ea70b3109a6cba68c32fee3c0b2d63e6ad16f51af1c22c9469ae084c76ba0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 173,
+            "render_sha256": "63306d9d2067395260d0dee8c54d327445268ef564f1a975cc2b1192c6711304",
+            "support": [
+              {
+                "path": "inflect/__init__.py",
+                "start": 2088,
+                "end": 2111,
+                "source_sha256": "020ea70b3109a6cba68c32fee3c0b2d63e6ad16f51af1c22c9469ae084c76ba0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 262,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 173,
+            "render_sha256": "63306d9d2067395260d0dee8c54d327445268ef564f1a975cc2b1192c6711304",
+            "support": [
+              {
+                "path": "inflect/__init__.py",
+                "start": 2088,
+                "end": 2111,
+                "source_sha256": "020ea70b3109a6cba68c32fee3c0b2d63e6ad16f51af1c22c9469ae084c76ba0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 173,
+            "render_sha256": "63306d9d2067395260d0dee8c54d327445268ef564f1a975cc2b1192c6711304",
+            "support": [
+              {
+                "path": "inflect/__init__.py",
+                "start": 2088,
+                "end": 2111,
+                "source_sha256": "020ea70b3109a6cba68c32fee3c0b2d63e6ad16f51af1c22c9469ae084c76ba0",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 257,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 178,
+            "render_sha256": "b8940a8cafe5f0e7d4188ab677fb994178394fa734fdba6da014f0cfb47953ef",
+            "support": [
+              {
+                "path": "tests/test_classical_ancient.py",
+                "start": 4,
+                "end": 22,
+                "source_sha256": "7127509959ee43321420eafb628a574042161ce4990632b1af57a99f2107d135",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 178,
+            "render_sha256": "b8940a8cafe5f0e7d4188ab677fb994178394fa734fdba6da014f0cfb47953ef",
+            "support": [
+              {
+                "path": "tests/test_classical_ancient.py",
+                "start": 4,
+                "end": 22,
+                "source_sha256": "7127509959ee43321420eafb628a574042161ce4990632b1af57a99f2107d135",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 257,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 178,
+            "render_sha256": "b8940a8cafe5f0e7d4188ab677fb994178394fa734fdba6da014f0cfb47953ef",
+            "support": [
+              {
+                "path": "tests/test_classical_ancient.py",
+                "start": 4,
+                "end": 22,
+                "source_sha256": "7127509959ee43321420eafb628a574042161ce4990632b1af57a99f2107d135",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 178,
+            "render_sha256": "b8940a8cafe5f0e7d4188ab677fb994178394fa734fdba6da014f0cfb47953ef",
+            "support": [
+              {
+                "path": "tests/test_classical_ancient.py",
+                "start": 4,
+                "end": 22,
+                "source_sha256": "7127509959ee43321420eafb628a574042161ce4990632b1af57a99f2107d135",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 2000,
+      "stock_wire_counts": {
+        "tokens": 2000,
+        "rpc_request_tokens": 91,
+        "rpc_reply_tokens": 5969
+      }
+    },
+    {
+      "id": "ex10",
+      "gold": 1,
+      "neutral_query_tokens": 24,
+      "arms": {
+        "stock": {
+          "tokens": 1999,
+          "render_sha256": "b28434858f2b8ae1b1905f5850d7506b803102c747648296f93beb182e19e9e6",
+          "support": [
+            {
+              "path": "src/dateutil/tz/_tzfile.py",
+              "start": 1225,
+              "end": 1240,
+              "source_sha256": "a05fe30f169fa1aae74e34a4922c8070c0690793e2ac6916d001ee9f134a11d3",
+              "alignable": true,
+              "boundary_trimmed": [
+                1225
+              ]
+            },
+            {
+              "path": "src/dateutil/parser/_parser.py",
+              "start": 468,
+              "end": 559,
+              "source_sha256": "2f6c87cf55ddce1f18332b1116bcb65f5dfeaf7f369ee745a2f1dafcd256d4d4",
+              "alignable": true,
+              "boundary_trimmed": [
+                468
+              ]
+            },
+            {
+              "path": "src/dateutil/tz/_tzfile.py",
+              "start": 1205,
+              "end": 1208,
+              "source_sha256": "b645be09ca418c6d94249a5db0b666f1a3f2a5e68b4f8e0582469670eff581aa",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_isoparser.py",
+              "start": 63,
+              "end": 66,
+              "source_sha256": "da5a63ce0c3395d92cb25444b71040231bf77bccabecd3f654c8e530575b6486",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_parser.py",
+              "start": 815,
+              "end": 819,
+              "source_sha256": "802e6d0f639494053202befc8d24daf1f76a08fd4611fe07ca763824932b97db",
+              "alignable": true,
+              "boundary_trimmed": [
+                815
+              ]
+            },
+            {
+              "path": "src/dateutil/rrule.py",
+              "start": 1138,
+              "end": 1216,
+              "source_sha256": "5f8a611561a0325d20c1402d12c9a26645dc8322cbbf8128493e1effd79b5541",
+              "alignable": true,
+              "boundary_trimmed": [
+                1138
+              ]
+            },
+            {
+              "path": "tests/test_isoparser.py",
+              "start": 53,
+              "end": 53,
+              "source_sha256": "9c3cf08316724f7a6fb875d567069858df07cf61285cb4b7922761c23f5ebd5c",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 296,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 222,
+            "render_sha256": "099038e33214ea5dcecf68dc1c5fdda3b37d5f1761e76feb9e97b754ddea685e",
+            "support": [
+              {
+                "path": "src/dateutil/relativedelta.py",
+                "start": 60,
+                "end": 83,
+                "source_sha256": "edd496f84ff5607353ae5f6c602423e392c887f49c3b10294d87ed7204e0bf37",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 222,
+            "render_sha256": "099038e33214ea5dcecf68dc1c5fdda3b37d5f1761e76feb9e97b754ddea685e",
+            "support": [
+              {
+                "path": "src/dateutil/relativedelta.py",
+                "start": 60,
+                "end": 83,
+                "source_sha256": "edd496f84ff5607353ae5f6c602423e392c887f49c3b10294d87ed7204e0bf37",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 296,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 222,
+            "render_sha256": "099038e33214ea5dcecf68dc1c5fdda3b37d5f1761e76feb9e97b754ddea685e",
+            "support": [
+              {
+                "path": "src/dateutil/relativedelta.py",
+                "start": 60,
+                "end": 83,
+                "source_sha256": "edd496f84ff5607353ae5f6c602423e392c887f49c3b10294d87ed7204e0bf37",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 222,
+            "render_sha256": "099038e33214ea5dcecf68dc1c5fdda3b37d5f1761e76feb9e97b754ddea685e",
+            "support": [
+              {
+                "path": "src/dateutil/relativedelta.py",
+                "start": 60,
+                "end": 83,
+                "source_sha256": "edd496f84ff5607353ae5f6c602423e392c887f49c3b10294d87ed7204e0bf37",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 121,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 57,
+            "render_sha256": "d942a4796ec38774f8529c2f391069c902863e9a9afd212eace507936918463f",
+            "support": [
+              {
+                "path": "tests/test_relativedelta.py",
+                "start": 124,
+                "end": 126,
+                "source_sha256": "91fdb0b4e275ef2aea9907d6e3aa0ae13f2f3b0d1a897342f5b9a964cda7f7ea",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 57,
+            "render_sha256": "d942a4796ec38774f8529c2f391069c902863e9a9afd212eace507936918463f",
+            "support": [
+              {
+                "path": "tests/test_relativedelta.py",
+                "start": 124,
+                "end": 126,
+                "source_sha256": "91fdb0b4e275ef2aea9907d6e3aa0ae13f2f3b0d1a897342f5b9a964cda7f7ea",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 121,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 57,
+            "render_sha256": "d942a4796ec38774f8529c2f391069c902863e9a9afd212eace507936918463f",
+            "support": [
+              {
+                "path": "tests/test_relativedelta.py",
+                "start": 124,
+                "end": 126,
+                "source_sha256": "91fdb0b4e275ef2aea9907d6e3aa0ae13f2f3b0d1a897342f5b9a964cda7f7ea",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 57,
+            "render_sha256": "d942a4796ec38774f8529c2f391069c902863e9a9afd212eace507936918463f",
+            "support": [
+              {
+                "path": "tests/test_relativedelta.py",
+                "start": 124,
+                "end": 126,
+                "source_sha256": "91fdb0b4e275ef2aea9907d6e3aa0ae13f2f3b0d1a897342f5b9a964cda7f7ea",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1999,
+      "stock_wire_counts": {
+        "tokens": 1999,
+        "rpc_request_tokens": 85,
+        "rpc_reply_tokens": 5557
+      }
+    },
+    {
+      "id": "ex11",
+      "gold": 1,
+      "neutral_query_tokens": 30,
+      "arms": {
+        "stock": {
+          "tokens": 2000,
+          "render_sha256": "8ff80a1ee18c65ba1ae45b4d00d196e8f724edfb4efe435e5d70fcd96edd014d",
+          "support": [
+            {
+              "path": "src/dateutil/tz/_tzfile.py",
+              "start": 577,
+              "end": 608,
+              "source_sha256": "13fa0ad65ced7d235408d4dfab86895729c66ab93159fb31f7fbeef7e71ee3f2",
+              "alignable": true,
+              "boundary_trimmed": [
+                577
+              ]
+            },
+            {
+              "path": "docs/examples.rst",
+              "start": 1369,
+              "end": 1408,
+              "source_sha256": "d429103ec9441d62fc49ba59593fae1977d0c0de1d639cfd57b4e656aa9cd2b9",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "tests/test_tz.py",
+              "start": 572,
+              "end": 603,
+              "source_sha256": "1278236dcba8f1681610cc3bf606250baed787474119b270f7278bbfb90dc73b",
+              "alignable": true,
+              "boundary_trimmed": [
+                572
+              ]
+            },
+            {
+              "path": "docs/exercises/index.rst",
+              "start": 193,
+              "end": 232,
+              "source_sha256": "78bd3d92590679c2368c354461342518b72916803c070c85d218092a4a73409c",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "changelog.d/1130.bugfix.rst",
+              "start": 1,
+              "end": 6,
+              "source_sha256": "fedae51f8eb9ba97809cc7b687e7a2e4cbf7e04d8d4ae281e57dbaae5198b308",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dateutil/parser/isoparser.py",
+              "start": 383,
+              "end": 412,
+              "source_sha256": "d9bf2376213bf7fb065273ce83c48aac4a719b790e429eb9b2432ee4338f5865",
+              "alignable": true,
+              "boundary_trimmed": [
+                383
+              ]
+            },
+            {
+              "path": "src/dateutil/tz/_common.py",
+              "start": 207,
+              "end": 213,
+              "source_sha256": "bdeb7bcd835d0e3830f7e09cea72c6cb67c493fa31ba4837c72c6f1b3e2da4e4",
+              "alignable": true,
+              "boundary_trimmed": [
+                207
+              ]
+            },
+            {
+              "path": "docs/examples.rst",
+              "start": 1345,
+              "end": 1346,
+              "source_sha256": "85b1c5af067833762ecb4bca37dd9ccd4c2daf6d793aa6e2807cd391b1a61038",
+              "alignable": true,
+              "boundary_trimmed": []
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 2000,
+            "render_sha256": "4271a4031496c91d6952690f371705fec64eb157bb38d51b7c73fe261c2d60f0",
+            "support": [
+              {
+                "path": "src/dateutil/tz/_tzfile.py",
+                "start": 577,
+                "end": 608,
+                "source_sha256": "13fa0ad65ced7d235408d4dfab86895729c66ab93159fb31f7fbeef7e71ee3f2",
+                "alignable": true,
+                "boundary_trimmed": [
+                  577
+                ]
+              },
+              {
+                "path": "docs/examples.rst",
+                "start": 1369,
+                "end": 1408,
+                "source_sha256": "d429103ec9441d62fc49ba59593fae1977d0c0de1d639cfd57b4e656aa9cd2b9",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_tz.py",
+                "start": 572,
+                "end": 603,
+                "source_sha256": "1278236dcba8f1681610cc3bf606250baed787474119b270f7278bbfb90dc73b",
+                "alignable": true,
+                "boundary_trimmed": [
+                  572
+                ]
+              },
+              {
+                "path": "docs/exercises/index.rst",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "78bd3d92590679c2368c354461342518b72916803c070c85d218092a4a73409c",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "changelog.d/1130.bugfix.rst",
+                "start": 1,
+                "end": 6,
+                "source_sha256": "fedae51f8eb9ba97809cc7b687e7a2e4cbf7e04d8d4ae281e57dbaae5198b308",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dateutil/parser/isoparser.py",
+                "start": 383,
+                "end": 412,
+                "source_sha256": "d9bf2376213bf7fb065273ce83c48aac4a719b790e429eb9b2432ee4338f5865",
+                "alignable": true,
+                "boundary_trimmed": [
+                  383
+                ]
+              },
+              {
+                "path": "src/dateutil/tz/_common.py",
+                "start": 207,
+                "end": 213,
+                "source_sha256": "bdeb7bcd835d0e3830f7e09cea72c6cb67c493fa31ba4837c72c6f1b3e2da4e4",
+                "alignable": true,
+                "boundary_trimmed": [
+                  207
+                ]
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 2000,
+            "render_sha256": "4271a4031496c91d6952690f371705fec64eb157bb38d51b7c73fe261c2d60f0",
+            "support": [
+              {
+                "path": "src/dateutil/tz/_tzfile.py",
+                "start": 577,
+                "end": 608,
+                "source_sha256": "13fa0ad65ced7d235408d4dfab86895729c66ab93159fb31f7fbeef7e71ee3f2",
+                "alignable": true,
+                "boundary_trimmed": [
+                  577
+                ]
+              },
+              {
+                "path": "docs/examples.rst",
+                "start": 1369,
+                "end": 1408,
+                "source_sha256": "d429103ec9441d62fc49ba59593fae1977d0c0de1d639cfd57b4e656aa9cd2b9",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_tz.py",
+                "start": 572,
+                "end": 603,
+                "source_sha256": "1278236dcba8f1681610cc3bf606250baed787474119b270f7278bbfb90dc73b",
+                "alignable": true,
+                "boundary_trimmed": [
+                  572
+                ]
+              },
+              {
+                "path": "docs/exercises/index.rst",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "78bd3d92590679c2368c354461342518b72916803c070c85d218092a4a73409c",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "changelog.d/1130.bugfix.rst",
+                "start": 1,
+                "end": 6,
+                "source_sha256": "fedae51f8eb9ba97809cc7b687e7a2e4cbf7e04d8d4ae281e57dbaae5198b308",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dateutil/parser/isoparser.py",
+                "start": 383,
+                "end": 412,
+                "source_sha256": "d9bf2376213bf7fb065273ce83c48aac4a719b790e429eb9b2432ee4338f5865",
+                "alignable": true,
+                "boundary_trimmed": [
+                  383
+                ]
+              },
+              {
+                "path": "src/dateutil/tz/_common.py",
+                "start": 207,
+                "end": 213,
+                "source_sha256": "bdeb7bcd835d0e3830f7e09cea72c6cb67c493fa31ba4837c72c6f1b3e2da4e4",
+                "alignable": true,
+                "boundary_trimmed": [
+                  207
+                ]
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 341,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 265,
+            "render_sha256": "454a97464b557e4eb2dec2354a70443412274423c2320334b660ad4582494520",
+            "support": [
+              {
+                "path": "tests/property/test_tz_prop.py",
+                "start": 73,
+                "end": 96,
+                "source_sha256": "3f6060d5c9052d57c0f4607c5cb3f585946b2b9c10f0a0b2ab71d65356cdea04",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 265,
+            "render_sha256": "454a97464b557e4eb2dec2354a70443412274423c2320334b660ad4582494520",
+            "support": [
+              {
+                "path": "tests/property/test_tz_prop.py",
+                "start": 73,
+                "end": 96,
+                "source_sha256": "3f6060d5c9052d57c0f4607c5cb3f585946b2b9c10f0a0b2ab71d65356cdea04",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "no_verified_target",
+          "fallback": true,
+          "raw_output_tokens": 15,
+          "attempt_receipt_tokens": 15,
+          "direct": {
+            "tokens": 0,
+            "render_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "support": [],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 2000,
+            "render_sha256": "4271a4031496c91d6952690f371705fec64eb157bb38d51b7c73fe261c2d60f0",
+            "support": [
+              {
+                "path": "src/dateutil/tz/_tzfile.py",
+                "start": 577,
+                "end": 608,
+                "source_sha256": "13fa0ad65ced7d235408d4dfab86895729c66ab93159fb31f7fbeef7e71ee3f2",
+                "alignable": true,
+                "boundary_trimmed": [
+                  577
+                ]
+              },
+              {
+                "path": "docs/examples.rst",
+                "start": 1369,
+                "end": 1408,
+                "source_sha256": "d429103ec9441d62fc49ba59593fae1977d0c0de1d639cfd57b4e656aa9cd2b9",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "tests/test_tz.py",
+                "start": 572,
+                "end": 603,
+                "source_sha256": "1278236dcba8f1681610cc3bf606250baed787474119b270f7278bbfb90dc73b",
+                "alignable": true,
+                "boundary_trimmed": [
+                  572
+                ]
+              },
+              {
+                "path": "docs/exercises/index.rst",
+                "start": 193,
+                "end": 232,
+                "source_sha256": "78bd3d92590679c2368c354461342518b72916803c070c85d218092a4a73409c",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "changelog.d/1130.bugfix.rst",
+                "start": 1,
+                "end": 6,
+                "source_sha256": "fedae51f8eb9ba97809cc7b687e7a2e4cbf7e04d8d4ae281e57dbaae5198b308",
+                "alignable": true,
+                "boundary_trimmed": []
+              },
+              {
+                "path": "src/dateutil/parser/isoparser.py",
+                "start": 383,
+                "end": 412,
+                "source_sha256": "d9bf2376213bf7fb065273ce83c48aac4a719b790e429eb9b2432ee4338f5865",
+                "alignable": true,
+                "boundary_trimmed": [
+                  383
+                ]
+              },
+              {
+                "path": "src/dateutil/tz/_common.py",
+                "start": 207,
+                "end": 213,
+                "source_sha256": "bdeb7bcd835d0e3830f7e09cea72c6cb67c493fa31ba4837c72c6f1b3e2da4e4",
+                "alignable": true,
+                "boundary_trimmed": [
+                  207
+                ]
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 1,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 2000,
+      "stock_wire_counts": {
+        "tokens": 2000,
+        "rpc_request_tokens": 91,
+        "rpc_reply_tokens": 5833
+      }
+    },
+    {
+      "id": "ex12",
+      "gold": 3,
+      "neutral_query_tokens": 40,
+      "arms": {
+        "stock": {
+          "tokens": 1996,
+          "render_sha256": "7d122bec2446e5620a1d91919259de9f9e4c9ec73b72a7ee05b16f4b6bdea48d",
+          "support": [
+            {
+              "path": "src/dateutil/tz/tz.py",
+              "start": 458,
+              "end": 480,
+              "source_sha256": "c8d4d7a2c8cb867e52eaa01c3b0ccc4473bcac4aabf72cc6cb8ebbd0baddc263",
+              "alignable": true,
+              "boundary_trimmed": [
+                458
+              ]
+            },
+            {
+              "path": "src/dateutil/tz/win.py",
+              "start": 163,
+              "end": 192,
+              "source_sha256": "76dcbabac4c062c3881fbde97c06781eb419b5856d2696d10d9b0f66b62bd7bf",
+              "alignable": true,
+              "boundary_trimmed": [
+                163
+              ]
+            },
+            {
+              "path": "tests/test_tzfile.py",
+              "start": 1746,
+              "end": 1780,
+              "source_sha256": "a0e53aa846b2abc8ddced38ef49892e9cfcdc2e62462d0c8bd51cd9cf06c8826",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "docs/examples.rst",
+              "start": 1273,
+              "end": 1312,
+              "source_sha256": "bb373718736421c4e39fa6eba9fb3b617474af9436e8ffd3f6bc6068913b0a41",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dateutil/tz/_common.py",
+              "start": 352,
+              "end": 372,
+              "source_sha256": "e4aad7848e73e80f90bbf18f31de5c88cc709a2a87291f997959671d044bfefb",
+              "alignable": true,
+              "boundary_trimmed": [
+                352
+              ]
+            },
+            {
+              "path": "tests/test_tzfile.py",
+              "start": 1916,
+              "end": 1919,
+              "source_sha256": "3fb4774b385ec8b415ea0b5a0285d44f4f113ec8b7546a243818a0129b55d7db",
+              "alignable": true,
+              "boundary_trimmed": []
+            },
+            {
+              "path": "src/dateutil/tz/_tzfile.py",
+              "start": 1319,
+              "end": 1359,
+              "source_sha256": "1679730364e09a261165cd391fd845e2746bb095cc67dfbc945c313a02d6a472",
+              "alignable": true,
+              "boundary_trimmed": [
+                1319
+              ]
+            }
+          ],
+          "unaligned_blocks": 0,
+          "clipped_or_omitted_tail_blocks": 0,
+          "hit_count": 0,
+          "complete": false,
+          "any": false,
+          "hits": [],
+          "trimmed_gold_only": []
+        },
+        "pivot": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 289,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 222,
+            "render_sha256": "31f9dfe5451e478e35572a73719b9002b3e28f8c1f5b8b29d6942c4e1e599676",
+            "support": [
+              {
+                "path": "src/dateutil/relativedelta.py",
+                "start": 62,
+                "end": 85,
+                "source_sha256": "edd496f84ff5607353ae5f6c602423e392c887f49c3b10294d87ed7204e0bf37",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 222,
+            "render_sha256": "31f9dfe5451e478e35572a73719b9002b3e28f8c1f5b8b29d6942c4e1e599676",
+            "support": [
+              {
+                "path": "src/dateutil/relativedelta.py",
+                "start": 62,
+                "end": 85,
+                "source_sha256": "edd496f84ff5607353ae5f6c602423e392c887f49c3b10294d87ed7204e0bf37",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "lexical": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 289,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 222,
+            "render_sha256": "31f9dfe5451e478e35572a73719b9002b3e28f8c1f5b8b29d6942c4e1e599676",
+            "support": [
+              {
+                "path": "src/dateutil/relativedelta.py",
+                "start": 62,
+                "end": 85,
+                "source_sha256": "edd496f84ff5607353ae5f6c602423e392c887f49c3b10294d87ed7204e0bf37",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 222,
+            "render_sha256": "31f9dfe5451e478e35572a73719b9002b3e28f8c1f5b8b29d6942c4e1e599676",
+            "support": [
+              {
+                "path": "src/dateutil/relativedelta.py",
+                "start": 62,
+                "end": 85,
+                "source_sha256": "edd496f84ff5607353ae5f6c602423e392c887f49c3b10294d87ed7204e0bf37",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "example-only": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 119,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 57,
+            "render_sha256": "ac06900feac2f5ff82cdd9749d034b6818a7c282ef2b2515464c146054314e91",
+            "support": [
+              {
+                "path": "tests/test_relativedelta.py",
+                "start": 126,
+                "end": 128,
+                "source_sha256": "91fdb0b4e275ef2aea9907d6e3aa0ae13f2f3b0d1a897342f5b9a964cda7f7ea",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 57,
+            "render_sha256": "ac06900feac2f5ff82cdd9749d034b6818a7c282ef2b2515464c146054314e91",
+            "support": [
+              {
+                "path": "tests/test_relativedelta.py",
+                "start": 126,
+                "end": 128,
+                "source_sha256": "91fdb0b4e275ef2aea9907d6e3aa0ae13f2f3b0d1a897342f5b9a964cda7f7ea",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        },
+        "matched-no-follow": {
+          "status": "ok",
+          "fallback": false,
+          "raw_output_tokens": 119,
+          "attempt_receipt_tokens": 0,
+          "direct": {
+            "tokens": 57,
+            "render_sha256": "ac06900feac2f5ff82cdd9749d034b6818a7c282ef2b2515464c146054314e91",
+            "support": [
+              {
+                "path": "tests/test_relativedelta.py",
+                "start": 126,
+                "end": 128,
+                "source_sha256": "91fdb0b4e275ef2aea9907d6e3aa0ae13f2f3b0d1a897342f5b9a964cda7f7ea",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          },
+          "served": {
+            "tokens": 57,
+            "render_sha256": "ac06900feac2f5ff82cdd9749d034b6818a7c282ef2b2515464c146054314e91",
+            "support": [
+              {
+                "path": "tests/test_relativedelta.py",
+                "start": 126,
+                "end": 128,
+                "source_sha256": "91fdb0b4e275ef2aea9907d6e3aa0ae13f2f3b0d1a897342f5b9a964cda7f7ea",
+                "alignable": true,
+                "boundary_trimmed": []
+              }
+            ],
+            "unaligned_blocks": 0,
+            "clipped_or_omitted_tail_blocks": 0,
+            "hit_count": 0,
+            "complete": false,
+            "any": false,
+            "hits": [],
+            "trimmed_gold_only": []
+          }
+        }
+      },
+      "stock_native_tokens": 1996,
+      "stock_wire_counts": {
+        "tokens": 1996,
+        "rpc_request_tokens": 101,
+        "rpc_reply_tokens": 5659
+      }
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "native_stock": {
+    "gold": 30,
+    "lines": 5,
+    "complete": 2,
+    "any": 2,
+    "tokens": 23965,
+    "query_tokens": 373,
+    "native_rendered_tokens": 23965,
+    "unaligned_blocks": 0
+  },
+  "pivot": {
+    "lost_vs_stock": 0,
+    "gained_vs_stock": 0,
+    "statuses": {
+      "no_verified_target": 9,
+      "ok": 3
+    },
+    "fallback_n": 9,
+    "attempt_tokens": 135,
+    "direct": {
+      "lines": 0,
+      "complete": 0,
+      "any": 0,
+      "tokens": 617,
+      "unaligned_blocks": 0
+    },
+    "served": {
+      "lines": 5,
+      "complete": 2,
+      "any": 2,
+      "tokens": 18241,
+      "unaligned_blocks": 0
+    },
+    "neutral_query_tokens": 373,
+    "lines_vs_stock": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "complete_vs_stock": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "lines_vs_lexical": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "complete_vs_lexical": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "lines_vs_no_follow": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    }
+  },
+  "lexical": {
+    "lost_vs_stock": 0,
+    "gained_vs_stock": 0,
+    "statuses": {
+      "no_verified_target": 6,
+      "ok": 6
+    },
+    "fallback_n": 6,
+    "attempt_tokens": 90,
+    "direct": {
+      "lines": 0,
+      "complete": 0,
+      "any": 0,
+      "tokens": 1232,
+      "unaligned_blocks": 0
+    },
+    "served": {
+      "lines": 5,
+      "complete": 2,
+      "any": 2,
+      "tokens": 13030,
+      "unaligned_blocks": 0
+    },
+    "neutral_query_tokens": 373,
+    "lines_vs_stock": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "complete_vs_stock": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "lines_vs_lexical": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "complete_vs_lexical": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "lines_vs_no_follow": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    }
+  },
+  "example-only": {
+    "lost_vs_stock": 5,
+    "gained_vs_stock": 0,
+    "statuses": {
+      "ok": 12
+    },
+    "fallback_n": 0,
+    "attempt_tokens": 0,
+    "direct": {
+      "lines": 0,
+      "complete": 0,
+      "any": 0,
+      "tokens": 1885,
+      "unaligned_blocks": 0
+    },
+    "served": {
+      "lines": 0,
+      "complete": 0,
+      "any": 0,
+      "tokens": 1885,
+      "unaligned_blocks": 0
+    },
+    "neutral_query_tokens": 373,
+    "lines_vs_stock": {
+      "wins": 0,
+      "ties": 10,
+      "losses": 2
+    },
+    "complete_vs_stock": {
+      "wins": 0,
+      "ties": 10,
+      "losses": 2
+    },
+    "lines_vs_lexical": {
+      "wins": 0,
+      "ties": 10,
+      "losses": 2
+    },
+    "complete_vs_lexical": {
+      "wins": 0,
+      "ties": 10,
+      "losses": 2
+    },
+    "lines_vs_no_follow": {
+      "wins": 0,
+      "ties": 10,
+      "losses": 2
+    }
+  },
+  "matched-no-follow": {
+    "lost_vs_stock": 0,
+    "gained_vs_stock": 0,
+    "statuses": {
+      "no_verified_target": 9,
+      "ok": 3
+    },
+    "fallback_n": 9,
+    "attempt_tokens": 135,
+    "direct": {
+      "lines": 0,
+      "complete": 0,
+      "any": 0,
+      "tokens": 292,
+      "unaligned_blocks": 0
+    },
+    "served": {
+      "lines": 5,
+      "complete": 2,
+      "any": 2,
+      "tokens": 17916,
+      "unaligned_blocks": 0
+    },
+    "neutral_query_tokens": 373,
+    "lines_vs_stock": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "complete_vs_stock": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "lines_vs_lexical": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "complete_vs_lexical": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    },
+    "lines_vs_no_follow": {
+      "wins": 0,
+      "ties": 12,
+      "losses": 0
+    }
+  }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "ex01",
+    "project": "theskumar/python-dotenv",
+    "base": "58f2d7c112235b347040bb5cb579d4ebc0a0ad91",
+    "tree": "b55a743de991a2bc13cdcd8181a3c82a9d3912e6",
+    "query": "Getting an environment variable from the command line reports failure when its value is an empty string, even though the key is present."
+  },
+  {
+    "id": "ex02",
+    "project": "theskumar/python-dotenv",
+    "base": "49515afee2d50c33cad9419b3800b3a0dc93fc59",
+    "tree": "9f09ba7d32886ef8fe773ae9e1461a34f3bca55b",
+    "query": "An unquoted variable with an empty value and a trailing comment takes the comment as its value. It should still be empty."
+  },
+  {
+    "id": "ex03",
+    "project": "theskumar/python-dotenv",
+    "base": "68ea2d10dd8e97e6dea67c32742085f27729e3fe",
+    "tree": "1ecaf64f849babcd1976fa238a5e016da81d812e",
+    "query": "When an editor saves an environment file with a UTF-8 byte-order mark, the first variable disappears when I look it up. Later variables still work."
+  },
+  {
+    "id": "ex04",
+    "project": "platformdirs/platformdirs",
+    "base": "bb4a85a1bb959fdd9c336a60a3b9f4636f620276",
+    "tree": "ed48e8005b1ebfddb1a37dcb6902a01356dbe241",
+    "query": "The command line directory report stops completely when there is no usable temporary folder. It should still show the other available directories."
+  },
+  {
+    "id": "ex05",
+    "project": "platformdirs/platformdirs",
+    "base": "56c0e310ed2c7ab31ecdfd834dda7c39698fa12c",
+    "tree": "2d58ba63b9e642003fe96892765e2db44ce41a92",
+    "query": "On Unix, an unquoted user directory setting with an escaped space comes back with a literal backslash instead of the expected folder name."
+  },
+  {
+    "id": "ex06",
+    "project": "platformdirs/platformdirs",
+    "base": "67b79290b3134c3e8f31a92f0847938c0289f127",
+    "tree": "5597212ae6da292d4dba49579bd56a44d2108f83",
+    "query": "On Windows with a redirected home and no public-folder environment setting, the shared public folder is looked up beside the user’s home rather than on the system drive."
+  },
+  {
+    "id": "ex07",
+    "project": "jaraco/inflect",
+    "base": "262a247d2d99a47a520cdb2d46adb90df88b4326",
+    "tree": "8ed12f507614873a802af56da40e3c1035602dd9",
+    "query": "Capitalizing the first word of a compound noun also changes how its lowercase ending is pluralized. The same ending should keep its normal plural."
+  },
+  {
+    "id": "ex08",
+    "project": "jaraco/inflect",
+    "base": "262a247d2d99a47a520cdb2d46adb90df88b4326",
+    "tree": "8ed12f507614873a802af56da40e3c1035602dd9",
+    "query": "After comparing two words for singular and plural equivalence, later inflections unexpectedly use classical forms even though the previous setting was modern."
+  },
+  {
+    "id": "ex09",
+    "project": "jaraco/inflect",
+    "base": "262a247d2d99a47a520cdb2d46adb90df88b4326",
+    "tree": "8ed12f507614873a802af56da40e3c1035602dd9",
+    "query": "Asking for the plural of brother-in-law returns brothers and loses the in-law part. The rest of the phrase should remain."
+  },
+  {
+    "id": "ex10",
+    "project": "dateutil/dateutil",
+    "base": "5391455e7c7839e300b63649041806fb5219432e",
+    "tree": "919ac951aa3af75a8638e50395c127f421c80372",
+    "query": "In a leap year the 366th day resolves to December 30 instead of December 31."
+  },
+  {
+    "id": "ex11",
+    "project": "dateutil/dateutil",
+    "base": "d7bf2e478ee5d7dd72a07b2c9c5558bc71dcd09a",
+    "tree": "11d09474adc7a8b5e4b0c06de66b1120f8ad1237",
+    "query": "In a time zone with a single backward clock change, converting from UTC into the repeated local hour and back gives a different instant."
+  },
+  {
+    "id": "ex12",
+    "project": "dateutil/dateutil",
+    "base": "208f5872937a3578058736708318b712aff29d6a",
+    "tree": "e129ffd20f1f8960ee12d5c05b11161ab853e803",
+    "query": "For a time zone rule using a zero-based day of the year, the clock change happens a day early. The leap-year transition near the end of February can also be wrong."
+  }
+]

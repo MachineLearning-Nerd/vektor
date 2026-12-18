@@ -1,0 +1,20 @@
+{
+  "source_url": "https://github.com/MachineLearning-Nerd/vektor",
+  "commit": "dbfd9ae3cbf3760e4bd9e12d6bf825bdfd5cd0b4",
+  "tree": "f4cfae02d08f08fb7d5ae6a214d84bddf6a3bccb",
+  "cargo_lock_sha256": "5b8481b85c32c3a7f35f9ad7139ed50c1d7cccd3b0a3e6bfd2ec331bfc8389cf",
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "executable_sha256": "4ccdd956d1f77251c040190f98d1affdf33097c59c318dcb1041060913a235ce",
+  "onnxruntime_sha256": "ffc84d48e845cf0b562ba4ea5ca32aaafc0d4069019fef4f63095b307d0270ad",
+  "onnxruntime_version": "1.24.2",
+  "model": "BAAI/bge-small-en-v1.5",
+  "onnx_sha256": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+  "tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+  "profile": "Rust 1.91.0 default features, dev debug=0, product package strip=symbols and incremental=false. Cached Cargo deps; wrapper redirected the final linker output into tmpfs, marking its successful linked binary, then returned a sentinel to prevent Cargo duplicating it on almost-full persistent volume. Executable verified by native CLI and MCP.",
+  "cap": 2000,
+  "mode": "rendered",
+  "token_encoding": "cl100k_base",
+  "token_checksum": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7",
+  "queries_sha256": "7573b3d9a918ace77b8d0c2d15f9d3fa6703a2148f1e5a6535038970d31e3896",
+  "wall_times_comparable": false
+}
