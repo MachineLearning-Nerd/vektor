@@ -2128,6 +2128,14 @@ mod tests {
     use crate::vector_store::{ChunkRow, VectorStore};
     use serde_json::json;
 
+    #[tokio::test]
+    async fn trace_floor_and_clip_controls() {
+        crate::context::stage_trace::controls(|package| {
+            context_package_to_json(package, Vec::new())
+        })
+        .await;
+    }
+
     const TEST_DIM: usize = 8;
     const TEST_MODEL: &str = "fake-embedder";
 
