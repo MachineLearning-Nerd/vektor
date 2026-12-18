@@ -1,0 +1,98 @@
+[
+  {
+    "id": "t01",
+    "project": "python-semver/python-semver",
+    "base": "2777256e4004ea48be9b94514012252e1897bbc0",
+    "scope": "src/semver",
+    "query": "Constructing a version accepts numeric components with surrounding spaces or embedded underscores. Only plain integer text should be accepted.",
+    "tree": "0990232ec55d25e2a5451a46d7a97f26e017e935"
+  },
+  {
+    "id": "t02",
+    "project": "python-semver/python-semver",
+    "base": "72aba3e5f24239a1e7e6494d4a0845c59e33559e",
+    "scope": "src/semver",
+    "query": "Slicing the parts of a release that has no prerelease or build metadata silently returns a shorter tuple instead of reporting that a selected part is missing.",
+    "tree": "3888ffbfccf0ef66aa90632fa484cac7bdbffc97"
+  },
+  {
+    "id": "t03",
+    "project": "python-semver/python-semver",
+    "base": "49a14e0872c877ae20fdcaa207a25975173ad14b",
+    "scope": "src/semver",
+    "query": "Two releases with equivalent numeric prerelease labels compare equal, but a set can keep both and looking one up by the other in a dictionary can fail.",
+    "tree": "1bc2b8faea14ebb39d119c5890fb71468811151d"
+  },
+  {
+    "id": "t04",
+    "project": "python-poetry/tomlkit",
+    "base": "ce90030aad6f76495469a308547111dd3e5c770e",
+    "scope": "tomlkit",
+    "query": "Serializing a string subclass whose printable representation differs from its underlying characters writes the display text instead of the actual content.",
+    "tree": "b5ffcbea2dfe321355f0eb547834576eecba7224"
+  },
+  {
+    "id": "t05",
+    "project": "python-poetry/tomlkit",
+    "base": "3cdcbde4f35afd83010fcd0a29e5f3665d674628",
+    "scope": "tomlkit",
+    "query": "Deleting one of several nested dotted keys inside an inline table leaves a document that cannot be parsed again, or drops the surviving sibling.",
+    "tree": "1a1b6cb9453e18ac881668796d78cc439f8484e2"
+  },
+  {
+    "id": "t06",
+    "project": "python-poetry/tomlkit",
+    "base": "bb7cdd58acee26a95b647294e1b51e862014eb91",
+    "scope": "tomlkit",
+    "query": "Rounding a parsed floating point value without a precision produces a float rather than an integer, so the rounded result cannot be used where an integer is required.",
+    "tree": "0ed71e289fbdbe96f2158a712f0ec9f7d8989830"
+  },
+  {
+    "id": "t07",
+    "project": "pallets-eco/blinker",
+    "base": "dcce3e97743494433025e0b68f742f3582b6ba6a",
+    "scope": "src/blinker",
+    "query": "Exiting the interpreter sometimes prints an ignored exception from a weak reference callback after signal operations have finished. The shutdown should be quiet.",
+    "tree": "28fd246c47f78513269e8ae7467d6a05d0468ede"
+  },
+  {
+    "id": "t08",
+    "project": "pallets-eco/blinker",
+    "base": "d15107cc65925d446f67bf9a74a8cb98aef9ce8e",
+    "scope": "src/blinker",
+    "query": "Importing the old global notification for connected receivers now fails immediately instead of returning the backwards-compatible object with a deprecation warning.",
+    "tree": "cc08e1351e905425958b9dd2f6f636b4c57d3d6d"
+  },
+  {
+    "id": "t09",
+    "project": "pallets-eco/blinker",
+    "base": "3f5023f85766852cc7a35ee5ace1cf430f7c8cda",
+    "scope": "blinker",
+    "query": "Registering a signal sender on Python 3 raises a name error while calculating its identity; strings and ordinary senders should both work.",
+    "tree": "31b4a9cf37a6beb50989079a1f970c9fd9ce33c3"
+  },
+  {
+    "id": "t10",
+    "project": "un33k/python-slugify",
+    "base": "548b14fab321ae9bfcb6db7fd990f6ddd7d3192b",
+    "scope": "slugify",
+    "query": "When building uppercase replacements, a malformed pair later in the list raises an error but leaves the caller’s original list partly modified.",
+    "tree": "0a128ade64ee282a02e9674206849f41151bcce3"
+  },
+  {
+    "id": "t11",
+    "project": "un33k/python-slugify",
+    "base": "4091b444746032847ccce0d5c6a0cd5b1bb73d81",
+    "scope": "slugify",
+    "query": "Ignoring common words stops working with a custom output separator. The ignored words should be removed regardless of the chosen delimiter.",
+    "tree": "596981fffaca82fbdf86147d3294caca0667a5a1"
+  },
+  {
+    "id": "t12",
+    "project": "un33k/python-slugify",
+    "base": "b91081447b68517081089aeb758628036fd79222",
+    "scope": "slugify",
+    "query": "When text replacements introduce repeated separators, shortening at a word boundary collapses the separators even when the complete retained words and their separators fit.",
+    "tree": "bb5d49fae20e486da00f3afb65b91437396653b2"
+  }
+]

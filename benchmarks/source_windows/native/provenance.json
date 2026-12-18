@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/MachineLearning-Nerd/vektor",
+  "commit": "dbfd9ae3cbf3760e4bd9e12d6bf825bdfd5cd0b4",
+  "tree": "f4cfae02d08f08fb7d5ae6a214d84bddf6a3bccb",
+  "cargo_lock_sha256": "5b8481b85c32c3a7f35f9ad7139ed50c1d7cccd3b0a3e6bfd2ec331bfc8389cf",
+  "platform": "x86_64-unknown-linux-gnu",
+  "rust": "1.91.0",
+  "profile": "dev, stripped executable; compilation used cached locked dependencies, redirected final rustc link output",
+  "features": [
+    "ranking-trace"
+  ],
+  "executable_sha256": "e97dc3335a9a4bb2d0a292145257df8ce6ab1c675fa014e48e088ba9179f7f76",
+  "onnxruntime_version": "1.24.2",
+  "onnxruntime_sha256": "ffc84d48e845cf0b562ba4ea5ca32aaafc0d4069019fef4f63095b307d0270ad",
+  "model": "BAAI/bge-small-en-v1.5",
+  "model_sha256": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+  "tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+  "tiktoken": "0.12.0",
+  "cl100k_sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7",
+  "queries_sha256": "d830067880ae2ec1d17dbc8a823d82f613564b740db369ed81d0089385a5a59f",
+  "replay_sha256": "7ef77f6d48d31ed01db8c5d93f7b4a097864be95c290dd5b418392c492f9f3b9",
+  "audit_script_sha256": "21517e340f83e815ae8d3076a1d3b56badf703b007e93cc0d389b15cdd5fd397"
+}

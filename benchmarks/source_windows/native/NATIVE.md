@@ -1,0 +1,16 @@
+# Authentic native comparators
+
+Use Vektor **dbfd9ae3cbf3760e4bd9e12d6bf825bdfd5cd0b4** from the unmodified public repository, with the optional `ranking-trace` feature compiled in (`cargo build --locked --features ranking-trace --bin vektor`). The Rust toolchain used was 1.91.0, and the locally staged ONNX Runtime CPU library was 1.24.2. Select BGE small v1.5 instead of Vektor’s default Jina model. The replay uses fresh isolated full indexes for every case, the same source checks and 2,000 rendered cl100k budget in both native arms. It requires Git, Python 3.11+, tiktoken 0.12.0, and locally cached cl100k/BGE artifacts. Use the approved public, clean pre-fix worktrees, not customer code. The runner executes Vektor, not project code, and never reads gold labels.
+
+Set `VEKTOR` to the native binary, `MODELS` to the pre-staged directory containing `BAAI--bge-small-en-v1.5`, `ORT` to the native runtime library directory, `TIKTOKEN_CACHE_DIR` to the offline cl100k cache and `SNAPSHOTS` to the worktrees (one subdirectory per case). The required model, tokenizer and cl100k resource SHA-256s are checked by the runner. Use fresh empty working and packet directories outside the checkouts. Scoped queries require the panel's predeclared production path (no oracle-provided filenames).
+
+```sh
+python native_replay.py --queries queries.json --snapshots "$SNAPSHOTS" \
+  --binary "$VEKTOR" --models "$MODELS" --ort "$ORT" \
+  --work "$RUN/indexes" --output "$RUN/native" --cap 2000 --workers 1
+python stock_audit.py "$RUN/native" queries.json "$RUN/native_audit.json"
+```
+
+Global baseline is ordinary MCP `get_context_for_prompt` with `bypass_cache=true`, rendered mode, explicit path/query/budget, and otherwise unmodified defaults. Each query also requests the ordered, non-preview pre-assembly ranges on the same full index and verifies the global package's context equals the plain result. Trace rows cover the retriever candidate pool, not all eligible files or later related expansions. `indexed_paths` is selected from the published state database's indexed statuses; paths still require candidate-side filtering. The scoped arm additionally sets `scope` to the known package root and `include_docs=false` (which also excludes documentation extensions inside that scope). Native scope is applied **after global candidate retrieval** with limited widening if a full pool has zero allowed paths, not a separately reindexed production-only corpus. No native ranks are synthesized for unmatched windows.
+
+Each case’s Git revision/tree, zero indexing failures, query SHA, noncached/full response, source boundaries, independent cl100k retokenization, and rendered cap are checked. Exact equality and outer-boundary whitespace normalization are reported separately; substantive mismatches are not credited by the grader. Native JSON-RPC sizes, rendered bytes, and actual model token spend are different metrics; no model, repair, billing, or wall-time comparison is implied. Raw packets contain third-party source and environment-specific metadata and should stay local. Only the source-free native audit is distributable. Multiple cold runs may compete for CPUs; their wall times are not a benchmark.

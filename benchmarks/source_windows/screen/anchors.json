@@ -1,0 +1,134 @@
+[
+  {
+    "id": "t01",
+    "fix": "bcf1812bd11af3068a7badea30439d87b5c1a25a",
+    "gold": {
+      "src/semver/version.py": [
+        105,
+        106,
+        188,
+        189
+      ]
+    }
+  },
+  {
+    "id": "t02",
+    "fix": "011d37aced80bd24b6744717132b0126aa537967",
+    "gold": {
+      "src/semver/version.py": [
+        733,
+        734,
+        735,
+        739,
+        740
+      ]
+    }
+  },
+  {
+    "id": "t03",
+    "fix": "a4b7d337b1eb699ad4bad532a4b3fc68f8ec2408",
+    "gold": {
+      "src/semver/version.py": [
+        201,
+        202,
+        203,
+        204,
+        205,
+        207,
+        208,
+        212,
+        213,
+        215,
+        216,
+        681
+      ]
+    }
+  },
+  {
+    "id": "t04",
+    "fix": "cb9cb4c4a434463891592479e1c01cabe5d68e06",
+    "gold": {
+      "tomlkit/_utils.py": [
+        150
+      ]
+    }
+  },
+  {
+    "id": "t05",
+    "fix": "87fc86a8d1b4d920a7ed277eaea947c6228729ed",
+    "gold": {
+      "tomlkit/container.py": [
+        1239
+      ]
+    }
+  },
+  {
+    "id": "t06",
+    "fix": "dee4dccd45309ff68f7675edbcfb909c259a5318",
+    "gold": {
+      "tomlkit/items.py": [
+        973
+      ]
+    }
+  },
+  {
+    "id": "t07",
+    "fix": "42561fdf065032f5c39aea04d8c3fb4db93f73f3",
+    "gold": {
+      "src/blinker/base.py": [
+        406
+      ]
+    }
+  },
+  {
+    "id": "t08",
+    "fix": "43132608c621510a9c2e74e2eea2785b0280966b",
+    "gold": {
+      "src/blinker/base.py": [
+        607,
+        609,
+        611
+      ]
+    }
+  },
+  {
+    "id": "t09",
+    "fix": "99fc9b5f5f7bd283e8f931ec8d5ea3654c6c67e6",
+    "gold": {
+      "blinker/_utilities.py": [
+        110
+      ]
+    }
+  },
+  {
+    "id": "t10",
+    "fix": "2f23599bfb2efe4ceecfad64997fda0a2c1f9f0d",
+    "gold": {
+      "slugify/special.py": [
+        11
+      ]
+    }
+  },
+  {
+    "id": "t11",
+    "fix": "a1543fe0ae019606bec660d6cf2e70a435ff29e4",
+    "gold": {
+      "slugify/slugify.py": [
+        132,
+        133
+      ]
+    }
+  },
+  {
+    "id": "t12",
+    "fix": "c9e9698c70c8fe1ffe6e13158bb19a6251471b8b",
+    "gold": {
+      "slugify/slugify.py": [
+        84,
+        87,
+        89,
+        94
+      ]
+    }
+  }
+]
