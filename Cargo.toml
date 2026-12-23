@@ -29,7 +29,8 @@ tree-sitter-go = "0.25"
 
 # Embedding — ort is primary, tokenizers for input prep
 ort = "=2.0.0-rc.12"               # Pinned exactly; ort 2.x is RC but actively maintained (wraps ONNX Runtime 1.24). Revisit at GA.
-tokenizers = "0.23"                # HuggingFace tokenizer for ONNX model input construction
+# Inference does not need the C++ trainer, which forces /MT on MSVC.
+tokenizers = { version = "0.23", default-features = false, features = ["onig", "progressbar"] }
 tiktoken-rs = "0.11"               # Precise token counting for two-pass budget verification (v2.3)
 # Pinned to the same major as lance-namespace-reqwest-client's transitive
 # reqwest so cargo unifies them — 0.13 here compiled a SECOND full
