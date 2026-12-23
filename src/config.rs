@@ -115,13 +115,20 @@ impl Default for ServerConfig {
 
 impl Config {
     pub fn load(override_path: Option<PathBuf>) -> Result<Self> {
+        Self::load_with_home(override_path, dirs::home_dir)
+    }
+
+    fn load_with_home(
+        override_path: Option<PathBuf>,
+        home_dir: impl FnOnce() -> Option<PathBuf>,
+    ) -> Result<Self> {
         let defaults =
             config::Config::try_from(&Self::default()).map_err(config_error_to_vektor)?;
         let mut builder = config::Config::builder().add_source(defaults);
 
         let explicit_override = override_path.is_some();
         let file_path = override_path
-            .or_else(|| dirs::home_dir().map(|home| home.join(".vektor").join("config.toml")));
+            .or_else(|| home_dir().map(|home| home.join(".vektor").join("config.toml")));
 
         if let Some(path) = file_path {
             if path.exists() {
@@ -257,8 +264,9 @@ mod tests {
     fn test_missing_default_config_uses_defaults() {
         let fake_home = tempfile::tempdir().expect("create fake home");
 
-        temp_env::with_vars(isolated_env(fake_home.path(), &[]), || {
-            let config = Config::load(None).expect("load defaults");
+        temp_env::with_vars(cleared_vektor_env(), || {
+            let config = Config::load_with_home(None, || Some(fake_home.path().to_owned()))
+                .expect("load defaults");
 
             assert_eq!(config.embedding.backend, "onnx");
             assert_eq!(config.server.mode, "stdio");
@@ -270,12 +278,10 @@ mod tests {
         let fake_home = tempfile::tempdir().expect("create fake home");
 
         temp_env::with_vars(
-            isolated_env(
-                fake_home.path(),
-                &[("VEKTOR__EMBEDDING__BACKEND", "ollama")],
-            ),
+            isolated_env(&[("VEKTOR__EMBEDDING__BACKEND", "ollama")]),
             || {
-                let config = Config::load(None).expect("load config");
+                let config = Config::load_with_home(None, || Some(fake_home.path().to_owned()))
+                    .expect("load config");
 
                 assert_eq!(config.embedding.backend, "ollama");
             },
@@ -287,12 +293,10 @@ mod tests {
         let fake_home = tempfile::tempdir().expect("create fake home");
 
         temp_env::with_vars(
-            isolated_env(
-                fake_home.path(),
-                &[("VEKTOR__EMBEDDING__OPENAI_API_KEY", "sk-test")],
-            ),
+            isolated_env(&[("VEKTOR__EMBEDDING__OPENAI_API_KEY", "sk-test")]),
             || {
-                let config = Config::load(None).expect("load config");
+                let config = Config::load_with_home(None, || Some(fake_home.path().to_owned()))
+                    .expect("load config");
 
                 assert_eq!(config.embedding.openai_api_key, "sk-test");
             },
@@ -300,14 +304,9 @@ mod tests {
     }
 
     fn isolated_env(
-        fake_home: &std::path::Path,
         overrides: &[(&'static str, &'static str)],
     ) -> Vec<(&'static str, Option<String>)> {
         let mut vars = cleared_vektor_env();
-        let home = fake_home.to_string_lossy().into_owned();
-
-        vars.push(("HOME", Some(home.clone())));
-        vars.push(("USERPROFILE", Some(home)));
 
         for (key, value) in overrides {
             vars.push((*key, Some((*value).to_string())));

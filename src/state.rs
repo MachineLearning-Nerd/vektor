@@ -327,9 +327,10 @@ mod tests {
 
     #[test]
     fn hash_store_creates_project_scoped_state_db_under_expanded_data_dir() {
-        let fake_home = tempfile::tempdir().expect("create fake home");
         let project = tempfile::tempdir().expect("create project");
-        let config = Config {
+        let project_key = hash_content(&project.path().canonicalize().unwrap().to_string_lossy());
+        let suffix = Path::new(&project_key).join("state.db");
+        let mut config = Config {
             index: crate::config::IndexConfig {
                 data_dir: "~/.vektor-test".into(),
                 ..Default::default()
@@ -337,15 +338,20 @@ mod tests {
             ..Default::default()
         };
 
-        temp_env::with_vars(isolated_home(fake_home.path()), || {
-            let store = HashStore::open(project.path(), &config).expect("open hash store");
-            let db_path = store.db_path();
+        // Resolve the native home read-only: on Windows it is a Known Folder,
+        // not the value of either HOME or USERPROFILE.
+        let home = dirs::home_dir().expect("resolve native home");
+        assert_eq!(
+            project_state_db_path(project.path(), &config).expect("resolve state path"),
+            home.join(".vektor-test").join(&suffix)
+        );
 
-            assert!(db_path.starts_with(fake_home.path().join(".vektor-test")));
-            assert!(db_path.ends_with("state.db"));
-            assert!(db_path.exists());
-            assert_ne!(db_path.parent(), Some(fake_home.path()));
-        });
+        // Exercise real SQLite creation only inside a disposable directory.
+        let data_dir = tempfile::tempdir().expect("create data dir");
+        config.index.data_dir = data_dir.path().to_str().unwrap().to_owned();
+        let store = HashStore::open(project.path(), &config).expect("open hash store");
+        assert_eq!(store.db_path(), data_dir.path().join(&suffix));
+        assert!(store.db_path().is_file());
     }
 
     #[test]
@@ -431,10 +437,5 @@ mod tests {
             },
             ..Default::default()
         }
-    }
-
-    fn isolated_home(fake_home: &Path) -> Vec<(&'static str, Option<String>)> {
-        let home = fake_home.to_string_lossy().into_owned();
-        vec![("HOME", Some(home.clone())), ("USERPROFILE", Some(home))]
     }
 }

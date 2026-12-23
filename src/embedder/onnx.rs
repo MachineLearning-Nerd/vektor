@@ -910,25 +910,15 @@ mod tests {
 
     #[test]
     fn onnx_embedder_model_dir_expands_home_like_state() {
-        let fake_home = tempfile::tempdir().expect("create fake home");
         let config = config_with(Path::new("~/.vektor-test"), "BAAI/bge-small-en-v1.5");
-
-        let dir = temp_env::with_vars(
-            [
-                (
-                    "HOME",
-                    Some(fake_home.path().to_string_lossy().into_owned()),
-                ),
-                (
-                    "USERPROFILE",
-                    Some(fake_home.path().to_string_lossy().into_owned()),
-                ),
-            ],
-            || model_dir(&config).expect("resolve model dir"),
+        // Path construction only; no reads or writes under the native home.
+        let home = dirs::home_dir().expect("resolve native home");
+        assert_eq!(
+            model_dir(&config).expect("resolve model dir"),
+            home.join(".vektor-test")
+                .join("models")
+                .join("BAAI--bge-small-en-v1.5")
         );
-
-        assert!(dir.starts_with(fake_home.path().join(".vektor-test")));
-        assert!(dir.ends_with(Path::new("models").join("BAAI--bge-small-en-v1.5")));
     }
 
     #[test]
