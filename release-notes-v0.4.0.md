@@ -7,7 +7,7 @@
 ## Summary
 
 `v0.4.0` is the first launch-polish milestone for Vektor's Stage 2 core engine.
-It brings together the three primary MCP tools, token-budgeted context assembly,
+It brings together five MCP tools, token-budgeted context assembly,
 agent registration via `vektor init`, release workflow scaffolding for signed
 multi-platform binaries, and the first checked-in retrieval benchmark baseline.
 
@@ -18,10 +18,12 @@ multi-platform binaries, and the first checked-in retrieval benchmark baseline.
 - Context assembly now includes deduplication, related expansion, recency
   weighting, query caching, token-budget checks, confidence, gaps, and result
   clusters.
-- Release workflow scaffolding builds the 5-platform matrix:
-  macOS x86_64, macOS aarch64, Linux x86_64, Linux aarch64, and Windows x86_64.
-- Release artifacts are configured for SHA-256 checksums, Sigstore signing,
-  cargo-metadata SBOM output, and provenance placeholders.
+- The [release checklist](release-checklist-v0.4.0.md) tracks four unverified
+  candidates: macOS arm64, Linux x86_64 and arm64, and Windows x86_64.
+  Intel macOS has no prebuilt runtime for the pinned ORT version.
+- Manual runs test unsigned archives. A matching new version tag is required
+  for Sigstore signing and publication. Archives include a Cargo package
+  inventory and build metadata; each has a SHA-256 sidecar.
 - `BENCHMARKS.md` records the v0.4.0 launch baseline:
   `Precision@5=0.200`, `Recall@5=1.000`, `MRR=0.975` on 20 checked-in Tokio
   fixture queries.
